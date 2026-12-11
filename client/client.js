@@ -1235,9 +1235,12 @@ var Rows = classMap["Rows"];
 var SessionAppearanceEditor = classMap["SessionAppearanceEditor"];
 var WorkSwitcher = classMap["WorkSwitcher"];
 function injectStyles() {
-  if (document.getElementById("dsh-work-switcher-css")) return;
-  const style = document.createElement("style");
-  style.id = "dsh-work-switcher-css";
+  let style = document.getElementById("dsh-work-switcher-css");
+  if (style === null) {
+    style = document.createElement("style");
+    style.id = "dsh-work-switcher-css";
+    document.head.appendChild(style);
+  }
   style.textContent = `/* Right-panel Issues page: a fixed header, the scrolling issue list, and an
    action footer that always shows the current Session's binding. */
 .ws_8fb4a0 {
@@ -1299,22 +1302,25 @@ function injectStyles() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 8px 10px;
 }
 
 .ws_b9a2f8 {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   width: 100%;
-  min-height: 32px;
-  padding: 4px 8px;
+  padding: 7px 8px;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--dsw-radius-md);
   background: transparent;
   color: var(--dsw-alias-label-primary);
   text-align: left;
   cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
 }
 
 @media (hover: hover) {
@@ -1325,14 +1331,20 @@ function injectStyles() {
 
 .ws_1b325e {
   background: var(--dsw-alias-button-ghost-active-fill);
-  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l2);
+  box-shadow: inset 2px 0 0 0 var(--dsw-alias-brand-primary), inset 0 0 0 0.5px var(--dsw-alias-border-l2);
 }
 
 .ws_a42b9f {
   flex: none;
+  margin-top: 1px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-layer-2);
   /* GitHub issue-link blue, matching the Session row's #n prefix. */
   color: light-dark(#0969da, #4493f8);
-  font-size: 11px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1340,7 +1352,8 @@ function injectStyles() {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1467,18 +1480,27 @@ function injectStyles() {
 }
 
 .ws_6fd8ae {
-  padding: 2px 8px;
+  padding: 2px 9px;
   border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-sm);
+  border-radius: 999px;
   background: transparent;
   color: var(--dsw-alias-label-secondary);
   font-size: 11px;
   line-height: 18px;
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .ws_6fd8ae:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
 }
 
 .ws_ecedad {
   background: var(--dsw-alias-button-ghost-active-fill);
+  border-color: var(--dsw-alias-border-l3);
   color: var(--dsw-alias-label-primary);
 }
 
@@ -1504,13 +1526,13 @@ function injectStyles() {
 
 .ws_f88cb5 {
   --dsh-label-color: var(--dsw-alias-label-tertiary);
-  padding: 0 6px;
+  padding: 0 7px;
   border: 1px solid color-mix(in srgb, var(--dsh-label-color) 32%, transparent);
-  border-radius: var(--dsw-radius-sm);
+  border-radius: 999px;
   background: color-mix(in srgb, var(--dsh-label-color) 16%, transparent);
   color: var(--dsh-label-color);
-  font-size: 10px;
-  line-height: 16px;
+  font-size: 10.5px;
+  line-height: 17px;
 }
 
 
@@ -1553,8 +1575,9 @@ function injectStyles() {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-top: 1px;
   color: var(--dsw-alias-label-tertiary);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .ws_2f5e10 {
@@ -1580,6 +1603,7 @@ function injectStyles() {
   -webkit-user-select: none;
   user-select: none;
   color: var(--dsw-alias-label-primary);
+  transition: background-color 120ms ease, box-shadow 120ms ease;
 }
 
 @media (hover: hover) {
@@ -1590,6 +1614,7 @@ function injectStyles() {
 
 .ws_8a6a4a.ws_211d22 {
   background-color: var(--dsw-alias-interactive-bg-hover);
+  box-shadow: inset 2px 0 0 0 var(--dsw-alias-brand-primary);
 }
 
 .ws_a70870 {
@@ -1688,7 +1713,7 @@ function injectStyles() {
 
 /* Session titles share the workspace icon slot and compact label gap. */
 .ws_8a6a4a {
-  height: 32px;
+  height: 34px;
   gap: 0;
 }
 
@@ -1785,8 +1810,9 @@ function injectStyles() {
 
 .ws_6d87de {
   flex: none;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 16px;
+  font-variant-numeric: tabular-nums;
   color: var(--dsw-alias-label-tertiary);
   margin-inline-end: -1px;
 }
@@ -2737,7 +2763,6 @@ function injectStyles() {
   bottom: 6px;
 }
 `;
-  document.head.appendChild(style);
 }
 
 // ws-css-module:./Rows.module.css
@@ -4444,6 +4469,7 @@ function IssuesPanel2({
         {
           type: "button",
           className: clsx_default(IssuesPanel_default.filter, !excludedLabels.has(NO_LABEL) && IssuesPanel_default.filterActive),
+          "aria-pressed": !excludedLabels.has(NO_LABEL),
           onClick: () => {
             toggleExcluded(NO_LABEL);
           },
@@ -4455,6 +4481,7 @@ function IssuesPanel2({
         {
           type: "button",
           className: clsx_default(IssuesPanel_default.filter, !excludedLabels.has(label) && IssuesPanel_default.filterActive),
+          "aria-pressed": !excludedLabels.has(label),
           onClick: () => {
             toggleExcluded(label);
           },

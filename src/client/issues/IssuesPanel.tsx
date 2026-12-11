@@ -209,6 +209,7 @@ export function IssuesPanel({
           <button
             type="button"
             className={clsx(css.filter, !excludedLabels.has(NO_LABEL) && css.filterActive)}
+            aria-pressed={!excludedLabels.has(NO_LABEL)}
             onClick={() => { toggleExcluded(NO_LABEL) }}
           >
             {noLabelText}
@@ -218,6 +219,7 @@ export function IssuesPanel({
               key={label}
               type="button"
               className={clsx(css.filter, !excludedLabels.has(label) && css.filterActive)}
+              aria-pressed={!excludedLabels.has(label)}
               onClick={() => { toggleExcluded(label) }}
             >
               {label}

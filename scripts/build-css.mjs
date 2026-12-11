@@ -92,12 +92,16 @@ for (const file of cssFiles) {
 }
 
 const classMapLiteral = JSON.stringify(classMap, null, 2)
+// Rewrite the existing <style> tag in place on every apply so client-plugin
+// hot reloads pick up CSS changes too (a plain guard would keep stale rules).
 const injectStyles = `export function injectStyles() {
-  if (document.getElementById('dsh-work-switcher-css')) return
-  const style = document.createElement('style')
-  style.id = 'dsh-work-switcher-css'
+  let style = document.getElementById('dsh-work-switcher-css')
+  if (style === null) {
+    style = document.createElement('style')
+    style.id = 'dsh-work-switcher-css'
+    document.head.appendChild(style)
+  }
   style.textContent = ${JSON.stringify(styleChunks.join('\n'))}
-  document.head.appendChild(style)
 }
 `
 
