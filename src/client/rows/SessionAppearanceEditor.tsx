@@ -39,8 +39,7 @@ export function SessionAppearanceEditor({ request, settle, save, t }: Props): Re
     if (saving) return
     settle()
   }, [saving, settle])
-  const clearColor = useCallback((): void => { setColor(undefined) }, [])
-  const clearIcon = useCallback((): void => { setIcon(undefined); setCustom('') }, [])
+  const clearAll = useCallback((): void => { setColor(undefined); setIcon(undefined); setCustom('') }, [])
   const confirm = useCallback((): void => {
     setSaving(true)
     setError(false)
@@ -65,6 +64,9 @@ export function SessionAppearanceEditor({ request, settle, save, t }: Props): Re
       description={request.displayTitle}
       footer={(
         <>
+          <Button variant="ghost" className={css.footerClear} disabled={saving} onClick={clearAll}>
+            {t('menu.clearAppearance')}
+          </Button>
           <Button variant="outline" disabled={saving} onClick={close}>{t('cancel')}</Button>
           <Button variant="primary" disabled={saving} onClick={confirm}>{t('save')}</Button>
         </>
@@ -86,18 +88,15 @@ export function SessionAppearanceEditor({ request, settle, save, t }: Props): Re
               />
             ))}
           </div>
-          <div className={css.row}>
-            <label className={css.custom}>
-              <span>{t('appearance.customColor')}</span>
-              <input
-                type="color"
-                value={color ?? '#3b82f6'}
-                onChange={(event) => { setColor(event.target.value) }}
-              />
-            </label>
-            <Button variant="outline" onClick={clearColor}>
-              {t('menu.clearAppearance')}
-            </Button>
+          <div className={css.colorRow}>
+            <span className={css.rowLabel}>{t('appearance.customColor')}</span>
+            <input
+              type="color"
+              className={css.colorInput}
+              value={color ?? '#3b82f6'}
+              aria-label={t('appearance.customColor')}
+              onChange={(event) => { setColor(event.target.value) }}
+            />
           </div>
         </section>
 
@@ -137,9 +136,6 @@ export function SessionAppearanceEditor({ request, settle, save, t }: Props): Re
               }}
             />
           </label>
-          <Button variant="outline" onClick={clearIcon}>
-            {t('menu.clearAppearance')}
-          </Button>
         </section>
         {error && <div className={css.error}>{t('appearance.saveFailed')}</div>}
       </div>

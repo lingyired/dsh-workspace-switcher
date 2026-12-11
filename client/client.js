@@ -1279,14 +1279,17 @@ var classMap = {
     "heading": "ws_10674e",
     "swatches": "ws_1b3fa3",
     "swatch": "ws_c28875",
-    "row": "ws_7266d2",
+    "colorRow": "ws_b3cdae",
+    "rowLabel": "ws_6700b9",
+    "colorInput": "ws_00623e",
     "custom": "ws_6ba5cb",
     "search": "ws_9a583d",
     "input": "ws_988f53",
     "icons": "ws_d2dcd1",
     "iconButton": "ws_e1a442",
     "note": "ws_dd5b5f",
-    "error": "ws_188b4f"
+    "error": "ws_188b4f",
+    "footerClear": "ws_19c0d3"
   },
   "WorkSwitcher": {
     "root": "ws_09fdfc",
@@ -2280,48 +2283,83 @@ function injectStyles() {
 .ws_38de50 {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .ws_7be816 {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
+  gap: 10px;
 }
 
 .ws_10674e {
   margin: 0;
-  color: var(--dsw-alias-label-primary);
-  font-size: 13px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .ws_1b3fa3 {
   display: grid;
-  grid-template-columns: repeat(9, 22px);
-  gap: 6px;
+  grid-template-columns: repeat(9, 24px);
+  gap: 8px;
 }
 
-/* Each swatch paints its own preset; the ring marks the current choice. */
+/* Each swatch paints its own preset; a ring marks the current choice. */
 .ws_c28875 {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--dsw-radius-md);
   background: var(--dsh-swatch);
   cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+@media (hover: hover) {
+  .ws_c28875:hover {
+    transform: scale(1.08);
+  }
 }
 
 .swatch[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--dsw-alias-label-primary);
+  outline: 2px solid var(--dsw-alias-label-primary);
+  outline-offset: 2px;
 }
 
-.ws_7266d2 {
+.ws_b3cdae {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.ws_6700b9 {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Compact native colour well: trim the browser chrome into a tidy swatch. */
+.ws_00623e {
+  width: 46px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.ws_00623e::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+
+.ws_00623e::-webkit-color-swatch {
+  border: none;
+  border-radius: calc(var(--dsw-radius-md) - 3px);
 }
 
 .ws_6ba5cb {
@@ -2347,42 +2385,57 @@ function injectStyles() {
 .ws_988f53 {
   box-sizing: border-box;
   width: 100%;
-  padding: 5px 8px;
+  height: 32px;
+  padding: 0 10px;
   border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--dsw-radius-md);
   background: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-primary);
-  font-size: 12px;
+  font-size: 12.5px;
+}
+
+.ws_9a583d:focus,
+.ws_988f53:focus {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+  border-color: transparent;
 }
 
 .ws_d2dcd1 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  max-height: 200px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 32px);
+  gap: 6px;
+  max-height: 216px;
   overflow: auto;
-}
-
-.ws_7be816 > button {
-  align-self: flex-start;
-  white-space: nowrap;
+  padding: 2px;
 }
 
 .ws_e1a442 {
-  width: 30px;
-  height: 30px;
-  color: var(--dsw-alias-label-primary);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border: 1px solid transparent;
+  border-radius: var(--dsw-radius-md);
   background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
   font-size: 17px;
   line-height: 1;
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .ws_e1a442:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--dsw-alias-border-l2);
+  }
 }
 
 .iconButton[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--dsw-alias-label-primary);
+  color: var(--dsw-alias-brand-primary);
+  box-shadow: inset 0 0 0 2px var(--dsw-alias-brand-primary);
 }
 
 .ws_dd5b5f,
@@ -2395,6 +2448,11 @@ function injectStyles() {
   color: var(--dsw-alias-label-error);
 }
 
+/* "Clear appearance" sits at the far left of the footer, away from the
+   primary actions. */
+.ws_19c0d3 {
+  margin-right: auto;
+}
 
 /* Brand marks carry bare paths without a fill; inherit the button's colour
    while Lucide bodies keep their own fill="none". */
@@ -4567,10 +4625,8 @@ function SessionAppearanceEditor2({ request, settle, save, t }) {
     if (saving) return;
     settle();
   }, [saving, settle]);
-  const clearColor = (0, import_react4.useCallback)(() => {
+  const clearAll = (0, import_react4.useCallback)(() => {
     setColor(void 0);
-  }, []);
-  const clearIcon = (0, import_react4.useCallback)(() => {
     setIcon(void 0);
     setCustom("");
   }, []);
@@ -4598,6 +4654,7 @@ function SessionAppearanceEditor2({ request, settle, save, t }) {
       title: t("menu.appearance"),
       description: request.displayTitle,
       footer: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "ghost", className: SessionAppearanceEditor_default.footerClear, disabled: saving, onClick: clearAll, children: t("menu.clearAppearance") }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "outline", disabled: saving, onClick: close, children: t("cancel") }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "primary", disabled: saving, onClick: confirm, children: t("save") })
       ] }),
@@ -4618,21 +4675,20 @@ function SessionAppearanceEditor2({ request, settle, save, t }) {
             },
             preset
           )) }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: SessionAppearanceEditor_default.row, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: SessionAppearanceEditor_default.custom, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: t("appearance.customColor") }),
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-                "input",
-                {
-                  type: "color",
-                  value: color ?? "#3b82f6",
-                  onChange: (event) => {
-                    setColor(event.target.value);
-                  }
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: SessionAppearanceEditor_default.colorRow, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: SessionAppearanceEditor_default.rowLabel, children: t("appearance.customColor") }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+              "input",
+              {
+                type: "color",
+                className: SessionAppearanceEditor_default.colorInput,
+                value: color ?? "#3b82f6",
+                "aria-label": t("appearance.customColor"),
+                onChange: (event) => {
+                  setColor(event.target.value);
                 }
-              )
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "outline", onClick: clearColor, children: t("menu.clearAppearance") })
+              }
+            )
           ] })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: SessionAppearanceEditor_default.section, children: [
@@ -4681,8 +4737,7 @@ function SessionAppearanceEditor2({ request, settle, save, t }) {
                 }
               }
             )
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "outline", onClick: clearIcon, children: t("menu.clearAppearance") })
+          ] })
         ] }),
         error && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: SessionAppearanceEditor_default.error, children: t("appearance.saveFailed") })
       ] })
