@@ -37,7 +37,7 @@ export function SwitcherSettingsSection(): ReactNode {
   const rows: { key: keyof SwitcherSectionSettings; label: string; hint: string }[] = [
     { key: 'showNeedsYou', label: '待你处理', hint: '等你审批、回答或确认计划的会话。' },
     { key: 'showWorking', label: '进行中', hint: '正在生成，或已完成但你还没打开看过的会话。' },
-    { key: 'showToday', label: '今天', hint: '其余会话的默认列表。' },
+    { key: 'showToday', label: '全部会话', hint: '其余会话的默认列表（不限当天）。' },
   ]
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '2px 0' }}>
@@ -45,7 +45,7 @@ export function SwitcherSettingsSection(): ReactNode {
         工作区切换器
       </h2>
       <p style={{ margin: 0, fontSize: 12.5, lineHeight: '19px', color: 'var(--dsw-alias-label-tertiary)' }}>
-        选择左侧工作区下面显示哪些分区。关掉的分区里的会话不会丢，会按「待你处理 → 进行中 → 今天」的顺序落到下一个开着的分区。
+        选择左侧工作区下面显示哪些分区。关掉的分区里的会话不会丢，会按「待你处理 → 进行中 → 全部会话」的顺序落到下一个开着的分区。
       </p>
       <div style={{
         display: 'flex', flexDirection: 'column', marginTop: 8,

@@ -219,6 +219,49 @@ export function reconcileManualOrder(
 }
 
 /**
+ * Reconcile a manual order but slot members absent from it back in by recency
+ * instead of appending them at the end. Used by the switcher so a Session that
+ * joins the visible list (for example, one that just finished) lands where its
+ * update time places it, not at the bottom.
+ * @param memberIds - authoritative account membership.
+ * @param savedOrder - previously saved browser-local order.
+ * @param summaries - current Session metadata.
+ * @param rowState - global pin and archive membership.
+ * @returns saved positions with missing members interleaved by recency.
+ */
+export function reconcileManualOrderFilled(
+  memberIds: readonly SessionId[],
+  savedOrder: readonly string[] | undefined,
+  summaries: SessionListState['byId'],
+  rowState?: Pick<SessionRowState, 'pinnedSessionIds' | 'archivedSessionIds'>,
+): SessionId[] {
+  const members = new Set(memberIds)
+  const saved = (savedOrder ?? []).filter(id => members.has(id as SessionId))
+  const savedSet = new Set(saved)
+  const archived = new Set(rowState?.archivedSessionIds)
+  // Pinned members absent from the saved order lead, matching reconcileManualOrder.
+  const missingPinned: SessionId[] = []
+  for (const sessionId of rowState?.pinnedSessionIds ?? []) {
+    if (!members.has(sessionId) || savedSet.has(sessionId) || archived.has(sessionId)) continue
+    missingPinned.push(sessionId)
+    savedSet.add(sessionId)
+  }
+  const missingOthers = orderByRecency(
+    memberIds.filter(id => !savedSet.has(id) && !archived.has(id))
+      .filter(id => summaries[id] !== undefined),
+    summaries,
+  )
+  const merged: SessionId[] = [...saved]
+  for (const id of missingOthers) {
+    const updatedAt = summaries[id]?.updatedAt ?? Number.NEGATIVE_INFINITY
+    const at = merged.findIndex(existing => (summaries[existing]?.updatedAt ?? Number.NEGATIVE_INFINITY) < updatedAt)
+    merged.splice(at === -1 ? merged.length : at, 0, id)
+  }
+  const archives = memberIds.filter(id => archived.has(id) && !savedSet.has(id))
+  return [...missingPinned, ...merged, ...archives]
+}
+
+/**
  * Keep the selected provisional New Session ahead of either base order.
  * @param order - recency or reconciled manual order.
  * @param currentBlank - selected blank Session in this account, when present.

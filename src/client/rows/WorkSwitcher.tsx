@@ -19,7 +19,7 @@ import type { WorkspaceBrowserProps } from '../contract/slots.ts'
 import { ALL_WORKSPACES_KEY, FLAT_SESSION_ORDER_KEY, type SessionOrderBy } from '../stores.ts'
 import type { SwitcherSectionSettings } from '../settings.ts'
 import {
-  deriveFlat, orderByRecency, pinCurrentBlank, reconcileManualOrder, visibleSessionIds,
+  deriveFlat, orderByRecency, pinCurrentBlank, reconcileManualOrderFilled, visibleSessionIds,
   type SessionNode, type SessionRowState,
 } from '../tree.ts'
 import { SessionNodeItem } from './Rows.tsx'
@@ -103,6 +103,8 @@ export interface WorkSwitcherProps {
     order: readonly string[],
     initialOrders: Readonly<Record<string, readonly string[]>>,
   ) => void
+  /** Label for the catch-all session list (not date-bounded). */
+  allSessionsLabel: string
   useSessionStatus: WorkspaceBrowserProps['useSessionStatus']
   useSessionAccess: WorkspaceBrowserProps['useSessionAccess']
   useContextMenu: WorkspaceBrowserProps['useContextMenu']
@@ -137,6 +139,7 @@ export function WorkSwitcher({
   orderBy,
   sessionOrderByAccount,
   setSessionOrder,
+  allSessionsLabel,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -168,16 +171,16 @@ export function WorkSwitcher({
     return members.filter(id => visibleSet.has(id) && list.byId[id] !== undefined)
   }, [activeWorkspace, list.byId, visible, visibleSet])
   const scopedIds = useMemo(() => (orderBy === 'manual'
-    ? reconcileManualOrder(scopedMembers, sessionOrderByAccount[accountKey], list.byId, rowState)
+    ? reconcileManualOrderFilled(scopedMembers, sessionOrderByAccount[accountKey], list.byId, rowState)
     : orderByRecency(scopedMembers, list.byId)), [scopedMembers, orderBy, sessionOrderByAccount, accountKey, list.byId, rowState])
   // Per-account orders captured when a drag switches the view into manual mode.
   const initialOrders = useMemo(() => {
     const orders: Record<string, readonly string[]> = {}
     for (const workspace of workspaces) {
       const members = workspace.sessionIds.filter(id => visibleSet.has(id) && list.byId[id] !== undefined)
-      orders[workspace.workspaceId] = reconcileManualOrder(members, sessionOrderByAccount[workspace.workspaceId], list.byId, rowState)
+      orders[workspace.workspaceId] = reconcileManualOrderFilled(members, sessionOrderByAccount[workspace.workspaceId], list.byId, rowState)
     }
-    orders[FLAT_SESSION_ORDER_KEY] = reconcileManualOrder(visible, sessionOrderByAccount[FLAT_SESSION_ORDER_KEY], list.byId, rowState)
+    orders[FLAT_SESSION_ORDER_KEY] = reconcileManualOrderFilled(visible, sessionOrderByAccount[FLAT_SESSION_ORDER_KEY], list.byId, rowState)
     return orders
   }, [workspaces, visible, visibleSet, sessionOrderByAccount, list.byId, rowState])
 
@@ -450,7 +453,7 @@ export function WorkSwitcher({
 
             {today.length > 0 && (
               <section className={css.section}>
-                <h3 className={css.sectionLabel}>{t('section.today')}</h3>
+                <h3 className={css.sectionLabel}>{allSessionsLabel}</h3>
                 <div className={css.rows}>{today.map(renderRow)}</div>
               </section>
             )}

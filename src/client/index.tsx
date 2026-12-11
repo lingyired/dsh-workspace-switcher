@@ -165,6 +165,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     orderBy={orderBy}
     sessionOrderByAccount={sessionOrderByAccount}
     setSessionOrder={props.actions.setSessionOrder}
+    allSessionsLabel={(props as unknown as { allSessionsLabel?: string }).allSessionsLabel ?? ''}
     onSelectWorkspace={handleSelectWorkspace}
     onOpen={props.open}
     listIssues={props.listIssues}
@@ -289,15 +290,15 @@ export function apply(ctx: any): void {
   // Switcher-private copy (a label the built-in `workspace` namespace lacks):
   // own namespace, so it never collides with the built-in dictionary.
   const SWITCHER_NS = 'workspace-switcher'
-  const SWITCHER_TEXTS: Record<string, { noLabel: string; pinIssuesOn: string; pinIssuesOff: string }> = {
-    zh: { noLabel: '无标签', pinIssuesOn: '取消固定右侧 Issues', pinIssuesOff: '固定右侧 Issues' },
-    en: { noLabel: 'No label', pinIssuesOn: 'Unpin the Issues panel', pinIssuesOff: 'Pin the Issues panel' },
-    ja: { noLabel: 'ラベルなし', pinIssuesOn: 'Issues パネルの固定を解除', pinIssuesOff: 'Issues パネルを固定' },
-    es: { noLabel: 'Sin etiqueta', pinIssuesOn: 'Desfijar el panel Issues', pinIssuesOff: 'Fijar el panel Issues' },
-    fr: { noLabel: 'Sans étiquette', pinIssuesOn: 'Détacher le panneau Issues', pinIssuesOff: 'Épingler le panneau Issues' },
-    de: { noLabel: 'Ohne Label', pinIssuesOn: 'Issues-Fenster lösen', pinIssuesOff: 'Issues-Fenster anheften' },
-    ru: { noLabel: 'Без метки', pinIssuesOn: 'Открепить панель Issues', pinIssuesOff: 'Закрепить панель Issues' },
-    pt: { noLabel: 'Sem rótulo', pinIssuesOn: 'Desafixar o painel Issues', pinIssuesOff: 'Fixar o painel Issues' },
+  const SWITCHER_TEXTS: Record<string, { noLabel: string; pinIssuesOn: string; pinIssuesOff: string; allSessions: string }> = {
+    zh: { noLabel: '无标签', pinIssuesOn: '取消固定右侧 Issues', pinIssuesOff: '固定右侧 Issues', allSessions: '全部会话' },
+    en: { noLabel: 'No label', pinIssuesOn: 'Unpin the Issues panel', pinIssuesOff: 'Pin the Issues panel', allSessions: 'All sessions' },
+    ja: { noLabel: 'ラベルなし', pinIssuesOn: 'Issues パネルの固定を解除', pinIssuesOff: 'Issues パネルを固定', allSessions: 'すべてのセッション' },
+    es: { noLabel: 'Sin etiqueta', pinIssuesOn: 'Desfijar el panel Issues', pinIssuesOff: 'Fijar el panel Issues', allSessions: 'Todas las sesiones' },
+    fr: { noLabel: 'Sans étiquette', pinIssuesOn: 'Détacher le panneau Issues', pinIssuesOff: 'Épingler le panneau Issues', allSessions: 'Toutes les sessions' },
+    de: { noLabel: 'Ohne Label', pinIssuesOn: 'Issues-Fenster lösen', pinIssuesOff: 'Issues-Fenster anheften', allSessions: 'Alle Sitzungen' },
+    ru: { noLabel: 'Без метки', pinIssuesOn: 'Открепить панель Issues', pinIssuesOff: 'Закрепить панель Issues', allSessions: 'Все сеансы' },
+    pt: { noLabel: 'Sem rótulo', pinIssuesOn: 'Desafixar o painel Issues', pinIssuesOff: 'Fixar o painel Issues', allSessions: 'Todas as sessões' },
   }
   for (const [locale, dict] of Object.entries(SWITCHER_TEXTS)) {
     ctx.effect(
@@ -397,6 +398,7 @@ export function apply(ctx: any): void {
     notifyArchivedNotOpenable: () => {},
     issuesPinOnLabel: tSwitcher('pinIssuesOn'),
     issuesPinOffLabel: tSwitcher('pinIssuesOff'),
+    allSessionsLabel: tSwitcher('allSessions'),
     renameWorkspace: (workspaceId: WorkspaceId, title: string) =>
       workspaces.rename(workspaceId, title),
     deleteWorkspace: (workspaceId: WorkspaceId) => workspaces.delete(workspaceId),

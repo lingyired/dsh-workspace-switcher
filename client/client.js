@@ -100,11 +100,11 @@ function SwitcherSettingsSection() {
   const rows = [
     { key: "showNeedsYou", label: "\u5F85\u4F60\u5904\u7406", hint: "\u7B49\u4F60\u5BA1\u6279\u3001\u56DE\u7B54\u6216\u786E\u8BA4\u8BA1\u5212\u7684\u4F1A\u8BDD\u3002" },
     { key: "showWorking", label: "\u8FDB\u884C\u4E2D", hint: "\u6B63\u5728\u751F\u6210\uFF0C\u6216\u5DF2\u5B8C\u6210\u4F46\u4F60\u8FD8\u6CA1\u6253\u5F00\u770B\u8FC7\u7684\u4F1A\u8BDD\u3002" },
-    { key: "showToday", label: "\u4ECA\u5929", hint: "\u5176\u4F59\u4F1A\u8BDD\u7684\u9ED8\u8BA4\u5217\u8868\u3002" }
+    { key: "showToday", label: "\u5168\u90E8\u4F1A\u8BDD", hint: "\u5176\u4F59\u4F1A\u8BDD\u7684\u9ED8\u8BA4\u5217\u8868\uFF08\u4E0D\u9650\u5F53\u5929\uFF09\u3002" }
   ];
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: "2px 0" }, children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600, lineHeight: "28px", color: "var(--dsw-alias-label-primary)" }, children: "\u5DE5\u4F5C\u533A\u5207\u6362\u5668" }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { style: { margin: 0, fontSize: 12.5, lineHeight: "19px", color: "var(--dsw-alias-label-tertiary)" }, children: "\u9009\u62E9\u5DE6\u4FA7\u5DE5\u4F5C\u533A\u4E0B\u9762\u663E\u793A\u54EA\u4E9B\u5206\u533A\u3002\u5173\u6389\u7684\u5206\u533A\u91CC\u7684\u4F1A\u8BDD\u4E0D\u4F1A\u4E22\uFF0C\u4F1A\u6309\u300C\u5F85\u4F60\u5904\u7406 \u2192 \u8FDB\u884C\u4E2D \u2192 \u4ECA\u5929\u300D\u7684\u987A\u5E8F\u843D\u5230\u4E0B\u4E00\u4E2A\u5F00\u7740\u7684\u5206\u533A\u3002" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { style: { margin: 0, fontSize: 12.5, lineHeight: "19px", color: "var(--dsw-alias-label-tertiary)" }, children: "\u9009\u62E9\u5DE6\u4FA7\u5DE5\u4F5C\u533A\u4E0B\u9762\u663E\u793A\u54EA\u4E9B\u5206\u533A\u3002\u5173\u6389\u7684\u5206\u533A\u91CC\u7684\u4F1A\u8BDD\u4E0D\u4F1A\u4E22\uFF0C\u4F1A\u6309\u300C\u5F85\u4F60\u5904\u7406 \u2192 \u8FDB\u884C\u4E2D \u2192 \u5168\u90E8\u4F1A\u8BDD\u300D\u7684\u987A\u5E8F\u843D\u5230\u4E0B\u4E00\u4E2A\u5F00\u7740\u7684\u5206\u533A\u3002" }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
       display: "flex",
       flexDirection: "column",
@@ -1000,6 +1000,30 @@ function reconcileManualOrder(memberIds, savedOrder, summaries, rowState) {
     else ordinary.push(id);
   }
   return [...pins, ...ordered, ...ordinary, ...archives];
+}
+function reconcileManualOrderFilled(memberIds, savedOrder, summaries, rowState) {
+  const members = new Set(memberIds);
+  const saved = (savedOrder ?? []).filter((id) => members.has(id));
+  const savedSet = new Set(saved);
+  const archived = new Set(rowState?.archivedSessionIds);
+  const missingPinned = [];
+  for (const sessionId of rowState?.pinnedSessionIds ?? []) {
+    if (!members.has(sessionId) || savedSet.has(sessionId) || archived.has(sessionId)) continue;
+    missingPinned.push(sessionId);
+    savedSet.add(sessionId);
+  }
+  const missingOthers = orderByRecency(
+    memberIds.filter((id) => !savedSet.has(id) && !archived.has(id)).filter((id) => summaries[id] !== void 0),
+    summaries
+  );
+  const merged = [...saved];
+  for (const id of missingOthers) {
+    const updatedAt = summaries[id]?.updatedAt ?? Number.NEGATIVE_INFINITY;
+    const at = merged.findIndex((existing) => (summaries[existing]?.updatedAt ?? Number.NEGATIVE_INFINITY) < updatedAt);
+    merged.splice(at === -1 ? merged.length : at, 0, id);
+  }
+  const archives = memberIds.filter((id) => archived.has(id) && !savedSet.has(id));
+  return [...missingPinned, ...merged, ...archives];
 }
 function pinCurrentBlank(order, currentBlank) {
   if (currentBlank === void 0) return [...order];
@@ -4332,6 +4356,7 @@ function WorkSwitcher2({
   orderBy,
   sessionOrderByAccount,
   setSessionOrder,
+  allSessionsLabel,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -4359,14 +4384,14 @@ function WorkSwitcher2({
     const members = activeWorkspace === void 0 ? visible : activeWorkspace.sessionIds;
     return members.filter((id) => visibleSet.has(id) && list.byId[id] !== void 0);
   }, [activeWorkspace, list.byId, visible, visibleSet]);
-  const scopedIds = (0, import_react3.useMemo)(() => orderBy === "manual" ? reconcileManualOrder(scopedMembers, sessionOrderByAccount[accountKey], list.byId, rowState) : orderByRecency(scopedMembers, list.byId), [scopedMembers, orderBy, sessionOrderByAccount, accountKey, list.byId, rowState]);
+  const scopedIds = (0, import_react3.useMemo)(() => orderBy === "manual" ? reconcileManualOrderFilled(scopedMembers, sessionOrderByAccount[accountKey], list.byId, rowState) : orderByRecency(scopedMembers, list.byId), [scopedMembers, orderBy, sessionOrderByAccount, accountKey, list.byId, rowState]);
   const initialOrders = (0, import_react3.useMemo)(() => {
     const orders = {};
     for (const workspace of workspaces) {
       const members = workspace.sessionIds.filter((id) => visibleSet.has(id) && list.byId[id] !== void 0);
-      orders[workspace.workspaceId] = reconcileManualOrder(members, sessionOrderByAccount[workspace.workspaceId], list.byId, rowState);
+      orders[workspace.workspaceId] = reconcileManualOrderFilled(members, sessionOrderByAccount[workspace.workspaceId], list.byId, rowState);
     }
-    orders[FLAT_SESSION_ORDER_KEY] = reconcileManualOrder(visible, sessionOrderByAccount[FLAT_SESSION_ORDER_KEY], list.byId, rowState);
+    orders[FLAT_SESSION_ORDER_KEY] = reconcileManualOrderFilled(visible, sessionOrderByAccount[FLAT_SESSION_ORDER_KEY], list.byId, rowState);
     return orders;
   }, [workspaces, visible, visibleSet, sessionOrderByAccount, list.byId, rowState]);
   const nodes = (0, import_react3.useMemo)(
@@ -4645,7 +4670,7 @@ function WorkSwitcher2({
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: working.map(renderRow) })
       ] }),
       today.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.today") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: allSessionsLabel }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: today.map(renderRow) })
       ] })
     ] })
@@ -5255,6 +5280,7 @@ function SwitcherSection(props) {
         orderBy,
         sessionOrderByAccount,
         setSessionOrder: props.actions.setSessionOrder,
+        allSessionsLabel: props.allSessionsLabel ?? "",
         onSelectWorkspace: handleSelectWorkspace,
         onOpen: props.open,
         listIssues: props.listIssues,
@@ -5347,14 +5373,14 @@ function apply(ctx) {
   const sidebarRightTabs = ctx.get("sidebarRightTabs");
   const SWITCHER_NS = "workspace-switcher";
   const SWITCHER_TEXTS = {
-    zh: { noLabel: "\u65E0\u6807\u7B7E", pinIssuesOn: "\u53D6\u6D88\u56FA\u5B9A\u53F3\u4FA7 Issues", pinIssuesOff: "\u56FA\u5B9A\u53F3\u4FA7 Issues" },
-    en: { noLabel: "No label", pinIssuesOn: "Unpin the Issues panel", pinIssuesOff: "Pin the Issues panel" },
-    ja: { noLabel: "\u30E9\u30D9\u30EB\u306A\u3057", pinIssuesOn: "Issues \u30D1\u30CD\u30EB\u306E\u56FA\u5B9A\u3092\u89E3\u9664", pinIssuesOff: "Issues \u30D1\u30CD\u30EB\u3092\u56FA\u5B9A" },
-    es: { noLabel: "Sin etiqueta", pinIssuesOn: "Desfijar el panel Issues", pinIssuesOff: "Fijar el panel Issues" },
-    fr: { noLabel: "Sans \xE9tiquette", pinIssuesOn: "D\xE9tacher le panneau Issues", pinIssuesOff: "\xC9pingler le panneau Issues" },
-    de: { noLabel: "Ohne Label", pinIssuesOn: "Issues-Fenster l\xF6sen", pinIssuesOff: "Issues-Fenster anheften" },
-    ru: { noLabel: "\u0411\u0435\u0437 \u043C\u0435\u0442\u043A\u0438", pinIssuesOn: "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C Issues", pinIssuesOff: "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C Issues" },
-    pt: { noLabel: "Sem r\xF3tulo", pinIssuesOn: "Desafixar o painel Issues", pinIssuesOff: "Fixar o painel Issues" }
+    zh: { noLabel: "\u65E0\u6807\u7B7E", pinIssuesOn: "\u53D6\u6D88\u56FA\u5B9A\u53F3\u4FA7 Issues", pinIssuesOff: "\u56FA\u5B9A\u53F3\u4FA7 Issues", allSessions: "\u5168\u90E8\u4F1A\u8BDD" },
+    en: { noLabel: "No label", pinIssuesOn: "Unpin the Issues panel", pinIssuesOff: "Pin the Issues panel", allSessions: "All sessions" },
+    ja: { noLabel: "\u30E9\u30D9\u30EB\u306A\u3057", pinIssuesOn: "Issues \u30D1\u30CD\u30EB\u306E\u56FA\u5B9A\u3092\u89E3\u9664", pinIssuesOff: "Issues \u30D1\u30CD\u30EB\u3092\u56FA\u5B9A", allSessions: "\u3059\u3079\u3066\u306E\u30BB\u30C3\u30B7\u30E7\u30F3" },
+    es: { noLabel: "Sin etiqueta", pinIssuesOn: "Desfijar el panel Issues", pinIssuesOff: "Fijar el panel Issues", allSessions: "Todas las sesiones" },
+    fr: { noLabel: "Sans \xE9tiquette", pinIssuesOn: "D\xE9tacher le panneau Issues", pinIssuesOff: "\xC9pingler le panneau Issues", allSessions: "Toutes les sessions" },
+    de: { noLabel: "Ohne Label", pinIssuesOn: "Issues-Fenster l\xF6sen", pinIssuesOff: "Issues-Fenster anheften", allSessions: "Alle Sitzungen" },
+    ru: { noLabel: "\u0411\u0435\u0437 \u043C\u0435\u0442\u043A\u0438", pinIssuesOn: "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C Issues", pinIssuesOff: "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C Issues", allSessions: "\u0412\u0441\u0435 \u0441\u0435\u0430\u043D\u0441\u044B" },
+    pt: { noLabel: "Sem r\xF3tulo", pinIssuesOn: "Desafixar o painel Issues", pinIssuesOff: "Fixar o painel Issues", allSessions: "Todas as sess\xF5es" }
   };
   for (const [locale, dict] of Object.entries(SWITCHER_TEXTS)) {
     ctx.effect(
@@ -5457,6 +5483,7 @@ function apply(ctx) {
     },
     issuesPinOnLabel: tSwitcher("pinIssuesOn"),
     issuesPinOffLabel: tSwitcher("pinIssuesOff"),
+    allSessionsLabel: tSwitcher("allSessions"),
     renameWorkspace: (workspaceId, title) => workspaces.rename(workspaceId, title),
     deleteWorkspace: (workspaceId) => workspaces.delete(workspaceId),
     insertWorkspaceBefore: (workspaceId, beforeWorkspaceId) => workspaces.insertBefore(workspaceId, beforeWorkspaceId),
