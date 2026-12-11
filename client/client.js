@@ -2298,6 +2298,7 @@ function injectStyles() {
   display: inline-block;
   width: 14px;
   height: 14px;
+  color: var(--dsw-alias-state-business-primary);
   border-radius: 50%;
   border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
   border-top-color: currentColor;
@@ -4186,7 +4187,7 @@ function SessionNodeItem({
           {
             className: Rows_default.slot,
             "data-leading": appearance?.icon !== void 0 || showStatus ? "filled" : "slot",
-            children: appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
+            children: !row.archived && !row.blank && node.running ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.runningSpinner, role: "img", "aria-label": t("status.running") }) : !row.archived && !row.blank && node.pendingInteraction !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionStatusDots, { statuses }) : appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(

@@ -662,11 +662,18 @@ export function SessionNodeItem({
         className={css.slot}
         data-leading={appearance?.icon !== undefined || showStatus ? 'filled' : 'slot'}
       >
-        {appearance?.icon !== undefined
-          ? <span className={css.appearanceGlyph}><AppearanceGlyph icon={appearance.icon} /></span>
-          : !row.archived && !row.blank && (showStatus
+        {/* Live activity outranks a custom glyph: a running Session shows the
+            animated spinner (covering the icon), a waiting one its status dot,
+            and the icon returns once the Session settles. */}
+        {!row.archived && !row.blank && node.running
+          ? <span className={css.runningSpinner} role="img" aria-label={t('status.running')} />
+          : !row.archived && !row.blank && node.pendingInteraction !== undefined
             ? <SessionStatusDots statuses={statuses} />
-            : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
+            : appearance?.icon !== undefined
+              ? <span className={css.appearanceGlyph}><AppearanceGlyph icon={appearance.icon} /></span>
+              : !row.archived && !row.blank && (showStatus
+                ? <SessionStatusDots statuses={statuses} />
+                : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
       </span>
       <MarqueeText
         ref={titleRef}
