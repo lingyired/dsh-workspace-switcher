@@ -15,13 +15,14 @@ export interface SwitcherSectionSettings {
   showToday: boolean
 }
 
-/** Browser-local storage key for the section settings. */
-export const SETTINGS_KEY = 'dsh-workspace-switcher:settings'
+/** Browser-local storage key for the section settings (v2: defaults changed). */
+export const SETTINGS_KEY = 'dsh-workspace-switcher:settings:v2'
 
-/** Defaults: every section on, matching the pre-settings behavior. */
+/** Defaults: only the Pinned area and one default session list; the extra
+ *  status sections are opt-in. */
 export const DEFAULT_SECTION_SETTINGS: SwitcherSectionSettings = {
-  showNeedsYou: true,
-  showWorking: true,
+  showNeedsYou: false,
+  showWorking: false,
   showToday: true,
 }
 

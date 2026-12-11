@@ -39,10 +39,10 @@ function workspaceDisplayTitle(title, localizedDefault) {
 }
 
 // src/client/settings.ts
-var SETTINGS_KEY = "dsh-workspace-switcher:settings";
+var SETTINGS_KEY = "dsh-workspace-switcher:settings:v2";
 var DEFAULT_SECTION_SETTINGS = {
-  showNeedsYou: true,
-  showWorking: true,
+  showNeedsYou: false,
+  showWorking: false,
   showToday: true
 };
 function load() {
