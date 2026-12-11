@@ -308,6 +308,8 @@ export type WorkspaceBrowserInjected = {
     shortcuts: HostObservable<readonly ShortcutCatalogEntry[]>
     /** Whether the right Issues column is pinned open. */
     issuesPinned: HostObservable<boolean>
+    /** Which status sections the switcher shows (user-configurable). */
+    switcherSettings: HostObservable<import('../settings.ts').SwitcherSectionSettings>
   }
   /** Open the browser search and focus its input. */
   requestSearch: () => void

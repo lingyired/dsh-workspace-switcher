@@ -17,6 +17,7 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
 import { ALL_WORKSPACES_KEY } from '../stores.ts'
+import type { SwitcherSectionSettings } from '../settings.ts'
 import {
   deriveFlat, visibleSessionIds, type SessionNode, type SessionRowState,
 } from '../tree.ts'
@@ -49,6 +50,8 @@ export interface WorkSwitcherProps {
   currentId: SessionId | undefined
   now: number
   home: string | undefined
+  /** Which status sections the user has enabled for this switcher. */
+  settings: SwitcherSectionSettings
   activeWorkspaceKey: string
   onSelectWorkspace: (key: string) => void
   onOpen: (id: SessionId) => void
@@ -82,6 +85,7 @@ export function WorkSwitcher({
   currentId,
   now,
   home,
+  settings,
   activeWorkspaceKey,
   onSelectWorkspace,
   onOpen,
@@ -133,17 +137,25 @@ export function WorkSwitcher({
     [list, rowState, scopedIds, statuses],
   )
   const pinned = nodes.filter(node => node.pinned)
-  const needsYou = nodes.filter(node => node.pendingInteraction !== undefined)
-  // "Active" means still working OR a completion the user has not acknowledged
-  // yet (unread done / failed). DSH clears `completionUnread` once the Session
-  // is opened, so a finished-but-unseen Session stays here until the user looks
-  // at it, then drops out.
-  const working = nodes.filter(node =>
-    node.running || node.runningSubagentCount > 0 || node.completed || node.failed,
-  )
-  // Pinned Sessions render only in the dedicated Pinned section above; the
-  // Today list keeps the unpinned remainder so a pinned row is not duplicated.
-  const today = nodes.filter(node => !node.pinned)
+  // Every Session appears in at most one section, by priority: Needs you >
+  // Working > Today. Pinned rows live only in the Pinned section above. This
+  // avoids the same row showing up three times.
+  const base = nodes.filter(node => !node.pinned)
+  const needsYou = settings.showNeedsYou
+    ? base.filter(node => node.pendingInteraction !== undefined)
+    : []
+  const needsYouIds = new Set(needsYou.map(node => node.id))
+  // "Active" is still working OR a completion the user has not acknowledged
+  // yet (unread done / failed); DSH clears `completionUnread` once the Session
+  // is opened, so a finished-but-unseen Session stays until the user looks.
+  const working = settings.showWorking
+    ? base.filter(node => (node.running || node.runningSubagentCount > 0 || node.completed || node.failed)
+      && !needsYouIds.has(node.id))
+    : []
+  const workingIds = new Set(working.map(node => node.id))
+  const today = settings.showToday
+    ? base.filter(node => !needsYouIds.has(node.id) && !workingIds.has(node.id))
+    : []
   // A Session counts as live when it is running itself or has a running
   // sub-agent. Read both the live status map and the list summary so the tile
   // badge matches the "Working" section even when one source lags.

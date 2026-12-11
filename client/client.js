@@ -30,12 +30,107 @@ __export(index_exports, {
   name: () => name
 });
 module.exports = __toCommonJS(index_exports);
-var import_react4 = require("react");
+var import_react5 = require("react");
 
 // src/client/default-workspace.ts
 var DEFAULT_WORKSPACE_DIRECTORY = "default-workspace";
 function workspaceDisplayTitle(title, localizedDefault) {
   return title === DEFAULT_WORKSPACE_DIRECTORY ? localizedDefault : title;
+}
+
+// src/client/settings.ts
+var SETTINGS_KEY = "dsh-workspace-switcher:settings";
+var DEFAULT_SECTION_SETTINGS = {
+  showNeedsYou: true,
+  showWorking: true,
+  showToday: true
+};
+function readSectionSettings() {
+  try {
+    const raw = globalThis.localStorage?.getItem(SETTINGS_KEY);
+    const parsed = raw === null || raw === void 0 ? {} : JSON.parse(raw);
+    const value = typeof parsed === "object" && parsed !== null ? parsed : {};
+    return { ...DEFAULT_SECTION_SETTINGS, ...value };
+  } catch {
+    return { ...DEFAULT_SECTION_SETTINGS };
+  }
+}
+
+// src/client/SwitcherSettingsItem.tsx
+var import_react = require("react");
+var import_jsx_runtime = require("react/jsx-runtime");
+var rowStyle = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 12,
+  padding: "10px 0",
+  borderBottom: "0.5px solid var(--dsw-alias-border-l2)",
+  fontSize: 13,
+  color: "var(--dsw-alias-label-primary)",
+  cursor: "pointer"
+};
+var checkboxStyle = {
+  width: 16,
+  height: 16,
+  accentColor: "var(--dsw-alias-brand-primary)",
+  cursor: "pointer"
+};
+function SwitcherSettingsItem(props) {
+  const settings = props.useSwitcherSettings((value) => value);
+  const { updateSettings } = props;
+  const [open, setOpen] = (0, import_react.useState)(false);
+  const rows = [
+    { key: "showNeedsYou", label: "\u663E\u793A\u300C\u5F85\u4F60\u5904\u7406\u300D\u533A" },
+    { key: "showWorking", label: "\u663E\u793A\u300C\u8FDB\u884C\u4E2D\u300D\u533A" },
+    { key: "showToday", label: "\u663E\u793A\u300C\u4ECA\u5929\u300D\u533A" }
+  ];
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { width: "100%", boxSizing: "border-box" }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          setOpen((current) => !current);
+        },
+        style: {
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          width: "100%",
+          padding: "16px 0",
+          border: "none",
+          borderBottom: "1px solid var(--dsw-alias-border-l2)",
+          background: "transparent",
+          cursor: "pointer",
+          font: "inherit",
+          color: "inherit",
+          textAlign: "left"
+        },
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { style: { display: "flex", flexDirection: "column", flex: 1, gap: 4, minWidth: 0 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 14, lineHeight: "22px", color: "var(--dsw-alias-label-primary)" }, children: "\u5DE5\u4F5C\u533A\u5207\u6362\u5668" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 12, lineHeight: "18px", color: "var(--dsw-alias-label-tertiary)" }, children: "\u9009\u62E9\u4E0B\u65B9\u663E\u793A\u54EA\u4E9B\u5206\u533A\u3002" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-tertiary)", transition: "transform .16s ease", transform: open ? "rotate(180deg)" : "none" }, children: "\u25BE" })
+        ]
+      }
+    ),
+    open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { display: "flex", flexDirection: "column", padding: "2px 0 12px" }, children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { style: rowStyle, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: row.label }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "input",
+        {
+          type: "checkbox",
+          style: checkboxStyle,
+          checked: settings[row.key],
+          onChange: (event) => {
+            updateSettings({ [row.key]: event.target.checked });
+          }
+        }
+      )
+    ] }, row.key)) })
+  ] });
 }
 
 // src/client/stores.ts
@@ -1057,7 +1152,7 @@ function createWorkspaceViewStore() {
 }
 
 // src/client/rows/WorkSwitcher.tsx
-var import_react2 = require("react");
+var import_react3 = require("react");
 
 // ../deepseek-harness/node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs
 function r(e) {
@@ -1079,7 +1174,7 @@ var clsx_default = clsx;
 var import_client3 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/rows/Rows.tsx
-var import_react = require("react");
+var import_react2 = require("react");
 var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/style.js
@@ -3735,9 +3830,9 @@ var APPEARANCE_ICONS = [
 var AppearanceGlyph_default = AppearanceGlyph;
 
 // src/client/rows/AppearanceGlyph.tsx
-var import_jsx_runtime = require("react/jsx-runtime");
+var import_jsx_runtime2 = require("react/jsx-runtime");
 function IconBody({ body, size }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
     "svg",
     {
       width: size,
@@ -3749,19 +3844,19 @@ function IconBody({ body, size }) {
   );
 }
 function AppearanceGlyph2({ icon, size = 14 }) {
-  if (icon.startsWith("data:")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { className: AppearanceGlyph_default.image, src: icon, alt: "" });
+  if (icon.startsWith("data:")) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { className: AppearanceGlyph_default.image, src: icon, alt: "" });
   if (icon.startsWith("icon:")) {
     const key = icon.slice(5);
     const body = APPEARANCE_ICON_BODIES[key];
-    if (body !== void 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBody, { body, size });
+    if (body !== void 0) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(IconBody, { body, size });
     const entry = APPEARANCE_ICONS.find((candidate) => candidate.name === key);
-    if (entry !== void 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(entry.component, { size });
+    if (entry !== void 0) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(entry.component, { size });
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: icon });
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: icon });
 }
 
 // src/client/rows/Rows.tsx
-var import_jsx_runtime2 = require("react/jsx-runtime");
+var import_jsx_runtime3 = require("react/jsx-runtime");
 var DRAG_PREVIEW_PROPERTIES = [
   "--dsh-sidebar-row-padding",
   "--dsh-sidebar-label-gap",
@@ -3835,29 +3930,29 @@ function sessionStatuses(node, t) {
   return [{ state: "idle", label: t("status.idle") }];
 }
 function SessionStatusDots({ statuses }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.StateDot, { state: statuses[0].state }),
-    statuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.visuallyHidden, children: status.label }, status.label))
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.StateDot, { state: statuses[0].state }),
+    statuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.visuallyHidden, children: status.label }, status.label))
   ] });
 }
 function PinnedIndicator({ t }) {
   const label = t("row.pinned");
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.pinIndicator, role: "img", "aria-label": label, title: label, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.IconPinFillRegular, { size: 14 }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.pinIndicator, role: "img", "aria-label": label, title: label, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.IconPinFillRegular, { size: 14 }) });
 }
 function SessionHoverContent({ node, cwd, now, renderSlot, t }) {
   const statuses = sessionStatuses(node.archived ? { ...node, completed: false } : node, t).filter((status) => !(node.archived && status.state === "idle"));
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: Rows_default.hoverContent, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: Rows_default.hoverTitle, children: displayTitle(node, t) }),
-    cwd !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: Rows_default.hoverPath, children: cwd }),
-    !node.blank && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: Rows_default.hoverTime, children: hoverTimeLabel(node.updatedAt, now, t) }),
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: Rows_default.hoverContent, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: Rows_default.hoverTitle, children: displayTitle(node, t) }),
+    cwd !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: Rows_default.hoverPath, children: cwd }),
+    !node.blank && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: Rows_default.hoverTime, children: hoverTimeLabel(node.updatedAt, now, t) }),
     renderSlot("sidebar.session.row.hover", { sessionId: node.id }),
-    statuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: Rows_default.hoverStatus, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.StateDot, { state: status.state }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: status.label })
+    statuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: Rows_default.hoverStatus, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.StateDot, { state: status.state }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: status.label })
     ] }, status.label)),
-    node.archived && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: clsx_default(Rows_default.hoverStatus, Rows_default.hoverArchived), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.IconArchiveOutlineRegular, { size: 14 }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("row.archived") })
+    node.archived && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: clsx_default(Rows_default.hoverStatus, Rows_default.hoverArchived), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.IconArchiveOutlineRegular, { size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: t("row.archived") })
     ] })
   ] });
 }
@@ -3891,33 +3986,33 @@ function SessionNodeItem({
   const reorderable = useSessionAccess(node.id, "workspace/insertSessionBefore");
   const draggable = !row.blank && !row.archived;
   const reorderDraggable = draggable && drag !== void 0 && reorderable;
-  const menuOpener = (0, import_react.useId)();
+  const menuOpener = (0, import_react2.useId)();
   const menuOpen = useContextMenuOpener((opener) => opener === menuOpener);
   const dragPreview = (0, import_client2.useRowDragPreview)(Rows_default.dragPreview, DRAG_PREVIEW_PROPERTIES);
-  const rowRef = (0, import_react.useRef)(null);
-  const titleRef = (0, import_react.useRef)(null);
-  const renameArmed = (0, import_react.useRef)(false);
-  const disarmRename = (0, import_react.useRef)(() => {
+  const rowRef = (0, import_react2.useRef)(null);
+  const titleRef = (0, import_react2.useRef)(null);
+  const renameArmed = (0, import_react2.useRef)(false);
+  const disarmRename = (0, import_react2.useRef)(() => {
     renameArmed.current = false;
   }).current;
   const marquee = (0, import_client2.useHoverMarquee)(titleRef, { hold: menuOpen });
-  (0, import_react.useEffect)(() => {
+  (0, import_react2.useEffect)(() => {
     if (onReveal === void 0) return;
     rowRef.current?.scrollIntoView({ block: "nearest" });
     onReveal(node);
   }, [node, onReveal]);
-  const armRename = (0, import_react.useCallback)((e) => {
+  const armRename = (0, import_react2.useCallback)((e) => {
     if (e.detail !== 1) return;
     renameArmed.current = true;
     window.addEventListener("blur", disarmRename, { once: true });
   }, [disarmRename]);
-  const requestRename = (0, import_react.useCallback)((e) => {
+  const requestRename = (0, import_react2.useCallback)((e) => {
     e.stopPropagation();
     if (!renameArmed.current) return;
     renameArmed.current = false;
     onRenameRequest(node.id, row.title);
   }, [node.id, onRenameRequest, row.title]);
-  const ownRow = /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+  const ownRow = /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
     "div",
     {
       ref: rowRef,
@@ -3972,15 +4067,15 @@ function SessionNodeItem({
         drag.drop(rowHalf(e));
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "span",
           {
             className: Rows_default.slot,
             "data-leading": appearance?.icon !== void 0 || showStatus ? "filled" : "slot",
-            children: appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
+            children: appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           import_client2.MarqueeText,
           {
             ref: titleRef,
@@ -3988,7 +4083,7 @@ function SessionNodeItem({
             onMouseDown: armRename,
             onDoubleClick: row.blank || !renamable ? void 0 : requestRename,
             children: [
-              issueNumber !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: Rows_default.issuePrefix, children: [
+              issueNumber !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: Rows_default.issuePrefix, children: [
                 "#",
                 issueNumber,
                 " "
@@ -3997,8 +4092,8 @@ function SessionNodeItem({
             ]
           }
         ),
-        !row.blank && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: Rows_default.rowResting, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        !row.blank && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: Rows_default.rowResting, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "span",
             {
               className: clsx_default(Rows_default.time, primaryStatus.trailingLabel === void 0 && Rows_default.timestamp),
@@ -4007,9 +4102,9 @@ function SessionNodeItem({
             }
           ),
           renderSlot("sidebar.session.row.trailing", { sessionId: node.id }),
-          row.pinned && !row.archived && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(PinnedIndicator, { t })
+          row.pinned && !row.archived && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PinnedIndicator, { t })
         ] }),
-        !row.blank && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: Rows_default.rowActions, onClick: (e) => {
+        !row.blank && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: Rows_default.rowActions, onClick: (e) => {
           e.stopPropagation();
         }, children: [
           renderFactorySlot("contextMenu.button", {
@@ -4018,7 +4113,7 @@ function SessionNodeItem({
             size: "row",
             opener: menuOpener
           }),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.rowQuickActions, children: onTogglePin !== void 0 && !row.archived && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.rowQuickActions, children: onTogglePin !== void 0 && !row.archived && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             import_client2.Tooltip,
             {
               label: t(row.pinned ? "actions.unpin" : "actions.pin"),
@@ -4026,7 +4121,7 @@ function SessionNodeItem({
               align: "end",
               delayMs: 500,
               portal: true,
-              children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -4035,7 +4130,7 @@ function SessionNodeItem({
                   onClick: () => {
                     onTogglePin(node.id, !row.pinned);
                   },
-                  children: row.pinned ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.IconPinFillRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.IconPinOutlineRegular, { size: 14 })
+                  children: row.pinned ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.IconPinFillRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.IconPinOutlineRegular, { size: 14 })
                 }
               )
             }
@@ -4044,11 +4139,11 @@ function SessionNodeItem({
       ]
     }
   );
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
     import_client2.HoverCard,
     {
       anchor: ownRow,
-      content: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      content: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         SessionHoverContent,
         {
           node,
@@ -4106,7 +4201,7 @@ function encodeWorkspaceIcon(file) {
 var WorkSwitcher_default = WorkSwitcher;
 
 // src/client/rows/WorkSwitcher.tsx
-var import_jsx_runtime3 = require("react/jsx-runtime");
+var import_jsx_runtime4 = require("react/jsx-runtime");
 var TILE_LIMIT = 3;
 function tileHalf(e) {
   const rect = e.currentTarget.getBoundingClientRect();
@@ -4121,6 +4216,7 @@ function WorkSwitcher2({
   currentId,
   now,
   home,
+  settings,
   activeWorkspaceKey,
   onSelectWorkspace,
   onOpen,
@@ -4138,19 +4234,19 @@ function WorkSwitcher2({
 }) {
   const statuses = useSessionStatus((state) => state);
   const { getTriggerProps } = useContextMenu();
-  const [tilesExpanded, setTilesExpanded] = (0, import_react2.useState)(false);
-  const iconTarget = (0, import_react2.useRef)(null);
-  const iconInput = (0, import_react2.useRef)(null);
-  const [tileDrag, setTileDrag] = (0, import_react2.useState)(null);
-  const tileDropCommitted = (0, import_react2.useRef)(false);
-  const visible = (0, import_react2.useMemo)(
+  const [tilesExpanded, setTilesExpanded] = (0, import_react3.useState)(false);
+  const iconTarget = (0, import_react3.useRef)(null);
+  const iconInput = (0, import_react3.useRef)(null);
+  const [tileDrag, setTileDrag] = (0, import_react3.useState)(null);
+  const tileDropCommitted = (0, import_react3.useRef)(false);
+  const visible = (0, import_react3.useMemo)(
     () => visibleSessionIds(list, rowState.archivedSessionIds, rowState.archivedFilter),
     [list, rowState.archivedFilter, rowState.archivedSessionIds]
   );
-  const visibleSet = (0, import_react2.useMemo)(() => new Set(visible), [visible]);
+  const visibleSet = (0, import_react3.useMemo)(() => new Set(visible), [visible]);
   const fallbackKey = activeWorkspaceKey !== ALL_WORKSPACES_KEY && !workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey) ? ALL_WORKSPACES_KEY : activeWorkspaceKey;
   const activeWorkspace = workspaces.find((workspace) => workspace.workspaceId === fallbackKey);
-  const scopedIds = (0, import_react2.useMemo)(() => {
+  const scopedIds = (0, import_react3.useMemo)(() => {
     const members = activeWorkspace === void 0 ? visible : activeWorkspace.sessionIds;
     return members.filter((id) => visibleSet.has(id) && list.byId[id] !== void 0).sort((a, b) => {
       const left = list.byId[a];
@@ -4160,16 +4256,17 @@ function WorkSwitcher2({
       return left.updatedAt === right.updatedAt ? 0 : right.updatedAt - left.updatedAt;
     });
   }, [activeWorkspace, list.byId, visible, visibleSet]);
-  const nodes = (0, import_react2.useMemo)(
+  const nodes = (0, import_react3.useMemo)(
     () => deriveFlat(list, scopedIds, rowState, statuses),
     [list, rowState, scopedIds, statuses]
   );
   const pinned = nodes.filter((node) => node.pinned);
-  const needsYou = nodes.filter((node) => node.pendingInteraction !== void 0);
-  const working = nodes.filter(
-    (node) => node.running || node.runningSubagentCount > 0 || node.completed || node.failed
-  );
-  const today = nodes.filter((node) => !node.pinned);
+  const base = nodes.filter((node) => !node.pinned);
+  const needsYou = settings.showNeedsYou ? base.filter((node) => node.pendingInteraction !== void 0) : [];
+  const needsYouIds = new Set(needsYou.map((node) => node.id));
+  const working = settings.showWorking ? base.filter((node) => (node.running || node.runningSubagentCount > 0 || node.completed || node.failed) && !needsYouIds.has(node.id)) : [];
+  const workingIds = new Set(working.map((node) => node.id));
+  const today = settings.showToday ? base.filter((node) => !needsYouIds.has(node.id) && !workingIds.has(node.id)) : [];
   const sessionRunning = (id) => {
     if ((statuses.get(id)?.running ?? list.byId[id]?.running) === true) return true;
     const catalog = list.projectionsBySession[id]?.values.subagentCatalog;
@@ -4198,16 +4295,16 @@ function WorkSwitcher2({
   const shownTiles = tilesExpanded ? tiles : tiles.slice(0, TILE_LIMIT);
   const hiddenTiles = tiles.length - shownTiles.length;
   const tileMarker = tileDrag?.over ?? null;
-  const startTileDrag = (0, import_react2.useCallback)((workspaceId, event) => {
+  const startTileDrag = (0, import_react3.useCallback)((workspaceId, event) => {
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData("application/x-dsh-workspace", workspaceId);
     setTileDrag({ workspaceId, over: null });
     tileDropCommitted.current = false;
   }, []);
-  const moveTileDrag = (0, import_react2.useCallback)((workspaceId, half) => {
+  const moveTileDrag = (0, import_react3.useCallback)((workspaceId, half) => {
     setTileDrag((drag) => drag === null || drag.workspaceId === workspaceId ? drag : { ...drag, over: { id: workspaceId, half } });
   }, []);
-  const commitTileDrag = (0, import_react2.useCallback)((event) => {
+  const commitTileDrag = (0, import_react3.useCallback)((event) => {
     event.preventDefault();
     if (tileDropCommitted.current) return;
     tileDropCommitted.current = true;
@@ -4224,10 +4321,10 @@ function WorkSwitcher2({
       console.warn("workspace reorder rejected:", reason);
     });
   }, [insertWorkspaceBefore, tileDrag, tiles]);
-  const cancelTileDrag = (0, import_react2.useCallback)(() => {
+  const cancelTileDrag = (0, import_react3.useCallback)(() => {
     setTileDrag(null);
   }, []);
-  const renderRow = (node) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+  const renderRow = (node) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
     SessionNodeItem,
     {
       node,
@@ -4248,9 +4345,9 @@ function WorkSwitcher2({
     },
     node.id
   );
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: WorkSwitcher_default.root, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: WorkSwitcher_default.tiles, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: WorkSwitcher_default.root, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: WorkSwitcher_default.tiles, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "button",
         {
           type: "button",
@@ -4259,11 +4356,11 @@ function WorkSwitcher2({
             onSelectWorkspace(ALL_WORKSPACES_KEY);
           },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.tileIcon, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.IconFolderCloseRegular, {}) }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.tileName, children: t("switcher.all") }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.tileCount, children: visible.length }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileIcon, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client3.IconFolderCloseRegular, {}) }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileName, children: t("switcher.all") }),
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileCount, children: visible.length }),
                 " ",
                 t("section.sessions")
               ] })
@@ -4271,7 +4368,7 @@ function WorkSwitcher2({
           ]
         }
       ),
-      shownTiles.map((tile) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      shownTiles.map((tile) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           role: "button",
@@ -4307,8 +4404,8 @@ function WorkSwitcher2({
           },
           title: tile.title,
           children: [
-            tileMarker?.id === tile.workspaceId && tileMarker.half === "before" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.insertMark, "data-side": "before" }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            tileMarker?.id === tile.workspaceId && tileMarker.half === "before" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.insertMark, "data-side": "before" }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "button",
               {
                 type: "button",
@@ -4320,20 +4417,20 @@ function WorkSwitcher2({
                   if (iconInput.current !== null) iconInput.current.dataset.workspaceId = tile.key;
                   iconInput.current?.click();
                 },
-                children: tile.icon === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.IconFolderCloseRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("img", { className: WorkSwitcher_default.tileImage, src: tile.icon, alt: "" })
+                children: tile.icon === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client3.IconFolderCloseRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { className: WorkSwitcher_default.tileImage, src: tile.icon, alt: "" })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.tileName, children: tile.title }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
-                tile.running && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.tileSpinner, role: "img", "aria-label": t("status.running") }),
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.tileCount, children: tile.count }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileName, children: tile.title }),
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
+                tile.running && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileSpinner, role: "img", "aria-label": t("status.running") }),
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileCount, children: tile.count }),
                 " ",
                 t("section.sessions")
               ] })
             ] }),
-            (tile.unreadFailed || tile.unreadDone || tile.pending) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.tileBadges, children: [
-              tile.unreadFailed && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            (tile.unreadFailed || tile.unreadDone || tile.pending) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileBadges, children: [
+              tile.unreadFailed && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "span",
                 {
                   className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotFailed),
@@ -4342,7 +4439,7 @@ function WorkSwitcher2({
                   title: t("status.failed")
                 }
               ),
-              tile.unreadDone && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              tile.unreadDone && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "span",
                 {
                   className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotDone),
@@ -4351,7 +4448,7 @@ function WorkSwitcher2({
                   title: t("status.unread")
                 }
               ),
-              tile.pending && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              tile.pending && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "span",
                 {
                   className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotPending),
@@ -4366,7 +4463,7 @@ function WorkSwitcher2({
         tile.key
       ))
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       "input",
       {
         ref: iconInput,
@@ -4386,7 +4483,7 @@ function WorkSwitcher2({
         }
       }
     ),
-    (hiddenTiles > 0 || tilesExpanded && tiles.length > TILE_LIMIT) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    (hiddenTiles > 0 || tilesExpanded && tiles.length > TILE_LIMIT) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       "button",
       {
         type: "button",
@@ -4397,22 +4494,22 @@ function WorkSwitcher2({
         children: tilesExpanded ? t("sessions.collapse") : t("switcher.more", { n: hiddenTiles })
       }
     ),
-    nodes.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.empty, children: t("empty.none") }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: WorkSwitcher_default.sections, children: [
-      pinned.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("row.pinned") }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.rows, children: pinned.map(renderRow) })
+    nodes.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.empty, children: t("empty.none") }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: WorkSwitcher_default.sections, children: [
+      pinned.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: WorkSwitcher_default.section, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("row.pinned") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: pinned.map(renderRow) })
       ] }),
-      needsYou.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.needsYou") }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.rows, children: needsYou.map(renderRow) })
+      needsYou.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: WorkSwitcher_default.section, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.needsYou") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: needsYou.map(renderRow) })
       ] }),
-      working.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("status.running") }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.rows, children: working.map(renderRow) })
+      working.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: WorkSwitcher_default.section, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("status.running") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: working.map(renderRow) })
       ] }),
-      today.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.today") }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.rows, children: today.map(renderRow) })
+      today.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: WorkSwitcher_default.section, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.today") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: today.map(renderRow) })
       ] })
     ] })
   ] });
@@ -4437,7 +4534,7 @@ function issuesDefinition(t) {
 }
 
 // src/client/issues/IssuesPanel.tsx
-var import_react3 = require("react");
+var import_react4 = require("react");
 var import_client4 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var import_client5 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
@@ -4445,7 +4542,7 @@ var import_client5 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var IssuesPanel_default = IssuesPanel;
 
 // src/client/issues/IssuesPanel.tsx
-var import_jsx_runtime4 = require("react/jsx-runtime");
+var import_jsx_runtime5 = require("react/jsx-runtime");
 var NO_LABEL = "__no_label__";
 var MARKDOWN_IMAGE = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu;
 function normalizeIssueImages(body) {
@@ -4461,9 +4558,9 @@ function IssueBody({ body, t }) {
   let index = 0;
   for (const match of normalized.matchAll(MARKDOWN_IMAGE)) {
     const start = match.index ?? 0;
-    if (start > cursor) parts.push(/* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor, start) }, `t${index}`));
+    if (start > cursor) parts.push(/* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor, start) }, `t${index}`));
     parts.push(
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         "img",
         {
           className: IssuesPanel_default.bodyImage,
@@ -4478,9 +4575,9 @@ function IssueBody({ body, t }) {
     cursor = start + match[0].length;
     index += 1;
   }
-  if (cursor < normalized.length) parts.push(/* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor) }, `t${index}`));
-  if (parts.length === 0) parts.push(/* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.bodyText, children: t("issues.noBody") }, "empty"));
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: parts });
+  if (cursor < normalized.length) parts.push(/* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor) }, `t${index}`));
+  if (parts.length === 0) parts.push(/* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: IssuesPanel_default.bodyText, children: t("issues.noBody") }, "empty"));
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_jsx_runtime5.Fragment, { children: parts });
 }
 function IssuesPanel2({
   sessionId,
@@ -4507,13 +4604,13 @@ function IssuesPanel2({
   const issuesPinned = useIssuesPinned((value) => value);
   const followedWorkspaceId = selectedKey !== void 0 && selectedKey !== ALL_WORKSPACES_KEY && items.some((workspace) => workspace.workspaceId === selectedKey) ? selectedKey : void 0;
   const workspaceId = followedWorkspaceId ?? params?.workspaceId ?? items.find((workspace) => workspace.sessionIds.includes(sessionId))?.workspaceId;
-  const [page, setPage] = (0, import_react3.useState)(null);
-  const [loading, setLoading] = (0, import_react3.useState)(false);
-  const [refresh, setRefresh] = (0, import_react3.useState)(0);
-  const [selected, setSelected] = (0, import_react3.useState)(null);
-  const [excludedLabels, setExcludedLabels] = (0, import_react3.useState)(() => /* @__PURE__ */ new Set());
-  const [detail, setDetail] = (0, import_react3.useState)(null);
-  const [detailLoading, setDetailLoading] = (0, import_react3.useState)(false);
+  const [page, setPage] = (0, import_react4.useState)(null);
+  const [loading, setLoading] = (0, import_react4.useState)(false);
+  const [refresh, setRefresh] = (0, import_react4.useState)(0);
+  const [selected, setSelected] = (0, import_react4.useState)(null);
+  const [excludedLabels, setExcludedLabels] = (0, import_react4.useState)(() => /* @__PURE__ */ new Set());
+  const [detail, setDetail] = (0, import_react4.useState)(null);
+  const [detailLoading, setDetailLoading] = (0, import_react4.useState)(false);
   const loadDetail = (number) => {
     if (workspaceId === void 0) return;
     setDetailLoading(true);
@@ -4527,7 +4624,7 @@ function IssuesPanel2({
       setDetailLoading(false);
     });
   };
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (workspaceId === void 0) {
       setPage(null);
       setLoading(false);
@@ -4549,7 +4646,7 @@ function IssuesPanel2({
       cancelled = true;
     };
   }, [workspaceId, refresh, listIssues]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     setExcludedLabels(/* @__PURE__ */ new Set());
     setSelected(null);
     setDetail(null);
@@ -4563,7 +4660,7 @@ function IssuesPanel2({
     });
   };
   const issues = page?.status === "ok" ? page.issues : [];
-  const labels = (0, import_react3.useMemo)(
+  const labels = (0, import_react4.useMemo)(
     () => [...new Set(issues.flatMap((issue) => issue.labels))].sort((a, b) => a.localeCompare(b)),
     [issues]
   );
@@ -4571,17 +4668,17 @@ function IssuesPanel2({
   const boundIssue = sessionIssues[sessionId];
   const selectedIssue = issues.find((issue) => issue.number === selected);
   const requestedIssue = params?.issueNumber;
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (requestedIssue === void 0 || !issues.some((issue) => issue.number === requestedIssue)) return;
     setSelected(requestedIssue);
     loadDetail(requestedIssue);
   }, [requestedIssue, page]);
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.root, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.header, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.repo, children: page?.status === "ok" ? page.repo : t("section.issues") }),
-      page?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.count, children: t("issues.openCount", { n: issues.length }) }),
-      loading && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.refreshing, children: t("issues.refreshing") }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: IssuesPanel_default.root, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: IssuesPanel_default.header, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: IssuesPanel_default.repo, children: page?.status === "ok" ? page.repo : t("section.issues") }),
+      page?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: IssuesPanel_default.count, children: t("issues.openCount", { n: issues.length }) }),
+      loading && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: IssuesPanel_default.refreshing, children: t("issues.refreshing") }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         "button",
         {
           type: "button",
@@ -4590,10 +4687,10 @@ function IssuesPanel2({
           "aria-label": issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
           title: issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
           onClick: toggleIssuesPin,
-          children: issuesPinned ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client5.IconPinFillRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client5.IconPinOutlineRegular, {})
+          children: issuesPinned ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client5.IconPinFillRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client5.IconPinOutlineRegular, {})
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         "button",
         {
           type: "button",
@@ -4604,12 +4701,12 @@ function IssuesPanel2({
           onClick: () => {
             setRefresh((value) => value + 1);
           },
-          children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client5.IconRefreshOutlineRegular, {})
+          children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client5.IconRefreshOutlineRegular, {})
         }
       )
     ] }),
-    page?.status === "ok" && issues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.filters, "aria-label": t("issues.filterLabel"), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    page?.status === "ok" && issues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: IssuesPanel_default.filters, "aria-label": t("issues.filterLabel"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         "button",
         {
           type: "button",
@@ -4621,7 +4718,7 @@ function IssuesPanel2({
           children: noLabelText
         }
       ),
-      labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         "button",
         {
           type: "button",
@@ -4634,7 +4731,7 @@ function IssuesPanel2({
         },
         label
       )),
-      excludedLabels.size > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      excludedLabels.size > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         "button",
         {
           type: "button",
@@ -4646,12 +4743,12 @@ function IssuesPanel2({
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.list, children: [
-      loading && page === null && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: IssuesPanel_default.note, children: "\u2026" }),
-      page?.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: IssuesPanel_default.note, children: page.reason === "no-repo" ? t("issues.noRepo") : page.reason === "subprocess-unavailable" ? t("issues.unavailable") : page.message === void 0 ? t("issues.failed") : page.message }),
-      page?.status === "ok" && issues.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: IssuesPanel_default.note, children: t("issues.empty") }),
-      visibleIssues.map((issue) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_react3.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: IssuesPanel_default.list, children: [
+      loading && page === null && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: IssuesPanel_default.note, children: "\u2026" }),
+      page?.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: IssuesPanel_default.note, children: page.reason === "no-repo" ? t("issues.noRepo") : page.reason === "subprocess-unavailable" ? t("issues.unavailable") : page.message === void 0 ? t("issues.failed") : page.message }),
+      page?.status === "ok" && issues.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: IssuesPanel_default.note, children: t("issues.empty") }),
+      visibleIssues.map((issue) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_react4.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
           "button",
           {
             type: "button",
@@ -4667,14 +4764,14 @@ function IssuesPanel2({
               loadDetail(issue.number);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: IssuesPanel_default.number, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: IssuesPanel_default.number, children: [
                 "#",
                 issue.number
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: IssuesPanel_default.rowText, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: IssuesPanel_default.titleLine, children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.title, children: issue.title }),
-                  issue.labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: IssuesPanel_default.rowText, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: IssuesPanel_default.titleLine, children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: IssuesPanel_default.title, children: issue.title }),
+                  issue.labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
                     "span",
                     {
                       className: IssuesPanel_default.label,
@@ -4684,8 +4781,8 @@ function IssuesPanel2({
                     label
                   ))
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: IssuesPanel_default.meta, children: [
-                  boundIssue === issue.number && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: IssuesPanel_default.bound, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: IssuesPanel_default.meta, children: [
+                  boundIssue === issue.number && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: IssuesPanel_default.bound, children: [
                     "\u25CF ",
                     t("issues.boundToCurrent")
                   ] }),
@@ -4698,24 +4795,24 @@ function IssuesPanel2({
             ]
           }
         ),
-        selected === issue.number && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.detail, children: [
-          detailLoading && detail === null && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: IssuesPanel_default.detailNote, children: "\u2026" }),
-          detail?.number === issue.number && detail.value.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: IssuesPanel_default.detailNote, children: detail.value.reason === "no-repo" ? t("issues.noRepo") : detail.value.reason === "subprocess-unavailable" ? t("issues.unavailable") : detail.value.message ?? t("issues.failed") }),
-          detail?.number === issue.number && detail.value.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.detailMeta, children: [
+        selected === issue.number && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: IssuesPanel_default.detail, children: [
+          detailLoading && detail === null && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: IssuesPanel_default.detailNote, children: "\u2026" }),
+          detail?.number === issue.number && detail.value.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: IssuesPanel_default.detailNote, children: detail.value.reason === "no-repo" ? t("issues.noRepo") : detail.value.reason === "subprocess-unavailable" ? t("issues.unavailable") : detail.value.message ?? t("issues.failed") }),
+          detail?.number === issue.number && detail.value.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: IssuesPanel_default.detailMeta, children: [
               detail.value.issue.author,
               " \xB7 ",
               detail.value.issue.state
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: IssuesPanel_default.body, children: detail.value.issue.body.trim() === "" ? t("issues.noBody") : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(IssueBody, { body: detail.value.issue.body, t }) })
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: IssuesPanel_default.body, children: detail.value.issue.body.trim() === "" ? t("issues.noBody") : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IssueBody, { body: detail.value.issue.body, t }) })
           ] })
         ] })
       ] }, issue.number))
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.footer, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: IssuesPanel_default.status, children: boundIssue !== void 0 ? t("issues.panel.current", { n: boundIssue }) : selectedIssue === void 0 ? t("issues.panel.none") : t("issues.panel.selected", { n: selectedIssue.number }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.actions, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: IssuesPanel_default.footer, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: IssuesPanel_default.status, children: boundIssue !== void 0 ? t("issues.panel.current", { n: boundIssue }) : selectedIssue === void 0 ? t("issues.panel.none") : t("issues.panel.selected", { n: selectedIssue.number }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: IssuesPanel_default.actions, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
           "button",
           {
             type: "button",
@@ -4725,12 +4822,12 @@ function IssuesPanel2({
               if (selectedIssue !== void 0) openExternal(selectedIssue.url);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client5.IconRightUpOutlineRegular, {}),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client5.IconRightUpOutlineRegular, {}),
               t("issues.openInGitHub")
             ]
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           "button",
           {
             type: "button",
@@ -4744,7 +4841,7 @@ function IssuesPanel2({
             children: t("issues.newSession")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           "button",
           {
             type: "button",
@@ -4766,7 +4863,7 @@ function IssuesPanel2({
 }
 
 // src/client/index.tsx
-var import_jsx_runtime5 = require("react/jsx-runtime");
+var import_jsx_runtime6 = require("react/jsx-runtime");
 var name = "dsh-workspace-switcher";
 var inject = [
   "slots",
@@ -4813,21 +4910,22 @@ function SwitcherSection(props) {
   const archivedFilter = props.useStore((state) => state.archivedFilter ?? "default");
   const home = props.useHostInfo((info) => info.home);
   const defaultWorkspaceName = props.t("workspace.defaultName");
-  const workspaces = (0, import_react4.useMemo)(
+  const workspaces = (0, import_react5.useMemo)(
     () => storedWorkspaces.map((workspace) => ({
       ...workspace,
       title: workspaceDisplayTitle(workspace.title, defaultWorkspaceName)
     })),
     [storedWorkspaces, defaultWorkspaceName]
   );
-  const rowState = (0, import_react4.useMemo)(
+  const rowState = (0, import_react5.useMemo)(
     () => ({ pinnedSessionIds, archivedSessionIds, archivedFilter }),
     [pinnedSessionIds, archivedSessionIds, archivedFilter]
   );
   const currentRowId = currentRowSessionId(list);
   const issuesPinned = props.useIssuesPinned((value) => value);
-  const lastSessionByWorkspace = (0, import_react4.useRef)(readLastSessionMap());
-  (0, import_react4.useEffect)(() => {
+  const sectionSettings = props.useSwitcherSettings((value) => value);
+  const lastSessionByWorkspace = (0, import_react5.useRef)(readLastSessionMap());
+  (0, import_react5.useEffect)(() => {
     if (currentRowId === void 0) return;
     const workspace = workspaces.find((candidate) => candidate.sessionIds.includes(currentRowId));
     if (workspace === void 0) return;
@@ -4851,11 +4949,11 @@ function SwitcherSection(props) {
     props.open(remembered);
   };
   const selectedWorkspaceId = activeWorkspaceKey !== ALL_WORKSPACES_KEY && workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey) ? activeWorkspaceKey : void 0;
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     if (!issuesPinned || selectedWorkspaceId === void 0) return;
     props.openIssuesPanel(selectedWorkspaceId);
   }, [issuesPinned, selectedWorkspaceId, currentRowId]);
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
     WorkSwitcher2,
     {
       list,
@@ -4866,6 +4964,7 @@ function SwitcherSection(props) {
       currentId: currentRowId,
       now: Date.now(),
       home,
+      settings: sectionSettings,
       activeWorkspaceKey,
       onSelectWorkspace: handleSelectWorkspace,
       onOpen: props.open,
@@ -4986,6 +5085,31 @@ function apply(ctx) {
     }
     for (const listener of issuesPinnedListeners) listener();
   };
+  let sectionSettingsValue = readSectionSettings();
+  const sectionSettingsListeners = /* @__PURE__ */ new Set();
+  const sectionSettings = {
+    getSnapshot: () => sectionSettingsValue,
+    subscribe: (listener) => {
+      sectionSettingsListeners.add(listener);
+      return () => {
+        sectionSettingsListeners.delete(listener);
+      };
+    }
+  };
+  const updateSectionSettings = (patch) => {
+    sectionSettingsValue = { ...sectionSettingsValue, ...patch };
+    try {
+      globalThis.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(sectionSettingsValue));
+    } catch {
+    }
+    for (const listener of sectionSettingsListeners) listener();
+  };
+  ctx.effect(() => ctx.slots.inject("settings.general.item", () => ctx.slots.register({
+    name: "settings.general.item",
+    id: "dsh-workspace-switcher",
+    order: 300,
+    inject: () => ({ hooks: { switcherSettings: sectionSettings }, updateSettings: updateSectionSettings })
+  }, SwitcherSettingsItem)), "dsh-workspace-switcher: settings item");
   if (sidebarRight !== void 0 && sidebarRightTabs !== void 0) {
     const t = ctx.locale.bind("workspace");
     const issuePanelInjected = () => ({
@@ -5068,7 +5192,8 @@ function apply(ctx) {
       hostInfo,
       workspaceShortcuts: constantObservable({}),
       shortcuts: constantObservable([]),
-      issuesPinned
+      issuesPinned,
+      switcherSettings: sectionSettings
     }
   });
   ctx.slots.inject("sidebar.workspaces", () => ctx.slots.register(
