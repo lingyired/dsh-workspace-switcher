@@ -1090,6 +1090,8 @@ var classMap = {
     "repo": "ws_d9a76d",
     "count": "ws_6d0c8e",
     "refresh": "ws_cc1fca",
+    "pin": "ws_3cce6d",
+    "pinOn": "ws_244607",
     "list": "ws_9cdbd4",
     "row": "ws_b9a2f8",
     "selected": "ws_1b325e",
@@ -1285,7 +1287,6 @@ function injectStyles() {
   place-items: center;
   width: 24px;
   height: 24px;
-  margin-left: auto;
   padding: 0;
   border: 0;
   border-radius: var(--dsw-radius-sm);
@@ -1299,6 +1300,34 @@ function injectStyles() {
     background: var(--dsw-alias-interactive-bg-hover);
     color: var(--dsw-alias-label-primary);
   }
+}
+
+/* Pin toggle at the header's right cluster: keeps the column open. */
+.ws_3cce6d {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+@media (hover: hover) {
+  .ws_3cce6d:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.ws_244607 {
+  background: var(--dsw-alias-button-ghost-active-fill);
+  color: var(--dsw-alias-brand-primary);
 }
 
 .ws_9cdbd4 {
@@ -4076,10 +4105,6 @@ function WorkSwitcher2({
   insertWorkspaceBefore,
   onRenameRequest,
   onTogglePin,
-  issuesPinned,
-  onToggleIssuesPin,
-  issuesPinOnLabel,
-  issuesPinOffLabel,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -4194,18 +4219,6 @@ function WorkSwitcher2({
     node.id
   );
   return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: WorkSwitcher_default.root, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.toolbar, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-      "button",
-      {
-        type: "button",
-        className: clsx_default(WorkSwitcher_default.pinToggle, issuesPinned && WorkSwitcher_default.pinOn),
-        "aria-pressed": issuesPinned,
-        "aria-label": issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
-        title: issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
-        onClick: onToggleIssuesPin,
-        children: issuesPinned ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.IconPinFillRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.IconPinOutlineRegular, { size: 14 })
-      }
-    ) }),
     /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: WorkSwitcher_default.tiles, children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "button",
@@ -4421,7 +4434,11 @@ function IssuesPanel2({
   newSessionForIssue,
   openExternal,
   noLabelText,
+  toggleIssuesPin,
+  issuesPinOnLabel,
+  issuesPinOffLabel,
   useSelectedWorkspaceKey,
+  useIssuesPinned,
   t
 }) {
   const { tab } = useTabInfo();
@@ -4429,6 +4446,7 @@ function IssuesPanel2({
   const items = useWorkspaces((state) => state.items);
   const sessionIssues = useWorkspaces((state) => state.sessionIssues ?? {});
   const selectedKey = useSelectedWorkspaceKey((key) => key);
+  const issuesPinned = useIssuesPinned((value) => value);
   const followedWorkspaceId = selectedKey !== void 0 && selectedKey !== ALL_WORKSPACES_KEY && items.some((workspace) => workspace.workspaceId === selectedKey) ? selectedKey : void 0;
   const workspaceId = followedWorkspaceId ?? params?.workspaceId ?? items.find((workspace) => workspace.sessionIds.includes(sessionId))?.workspaceId;
   const [page, setPage] = (0, import_react3.useState)(null);
@@ -4505,6 +4523,18 @@ function IssuesPanel2({
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.repo, children: page?.status === "ok" ? page.repo : t("section.issues") }),
       page?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.count, children: t("issues.openCount", { n: issues.length }) }),
       loading && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: IssuesPanel_default.refreshing, children: t("issues.refreshing") }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        "button",
+        {
+          type: "button",
+          className: clsx_default(IssuesPanel_default.pin, issuesPinned && IssuesPanel_default.pinOn),
+          "aria-pressed": issuesPinned,
+          "aria-label": issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
+          title: issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
+          onClick: toggleIssuesPin,
+          children: issuesPinned ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client5.IconPinFillRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client5.IconPinOutlineRegular, {})
+        }
+      ),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "button",
         {
@@ -4727,23 +4757,7 @@ function SwitcherSection(props) {
     [pinnedSessionIds, archivedSessionIds, archivedFilter]
   );
   const currentRowId = currentRowSessionId(list);
-  const [issuesPinned, setIssuesPinned] = (0, import_react4.useState)(() => {
-    try {
-      return globalThis.localStorage?.getItem(ISSUES_PIN_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
-  const toggleIssuesPin = () => {
-    setIssuesPinned((current) => {
-      const next = !current;
-      try {
-        globalThis.localStorage?.setItem(ISSUES_PIN_KEY, next ? "1" : "0");
-      } catch {
-      }
-      return next;
-    });
-  };
+  const issuesPinned = props.useIssuesPinned((value) => value);
   const selectedWorkspaceId = activeWorkspaceKey !== ALL_WORKSPACES_KEY && workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey) ? activeWorkspaceKey : void 0;
   (0, import_react4.useEffect)(() => {
     if (!issuesPinned || selectedWorkspaceId === void 0) return;
@@ -4770,10 +4784,6 @@ function SwitcherSection(props) {
       onRenameRequest: props.requestSessionRename,
       onTogglePin: props.togglePin ?? (() => {
       }),
-      issuesPinned,
-      onToggleIssuesPin: toggleIssuesPin,
-      issuesPinOnLabel: props.issuesPinOnLabel ?? "",
-      issuesPinOffLabel: props.issuesPinOffLabel ?? "",
       useSessionStatus: props.useSessionStatus,
       useSessionAccess: props.useSessionAccess,
       useContextMenu: props.useContextMenu,
@@ -4859,10 +4869,38 @@ function apply(ctx) {
     getSnapshot: () => viewInstance.getSnapshot().activeWorkspaceKey,
     subscribe: (listener) => viewInstance.subscribe(listener)
   };
+  let issuesPinnedValue = (() => {
+    try {
+      return globalThis.localStorage?.getItem(ISSUES_PIN_KEY) === "1";
+    } catch {
+      return false;
+    }
+  })();
+  const issuesPinnedListeners = /* @__PURE__ */ new Set();
+  const issuesPinned = {
+    getSnapshot: () => issuesPinnedValue,
+    subscribe: (listener) => {
+      issuesPinnedListeners.add(listener);
+      return () => {
+        issuesPinnedListeners.delete(listener);
+      };
+    }
+  };
+  const toggleIssuesPin = () => {
+    issuesPinnedValue = !issuesPinnedValue;
+    try {
+      globalThis.localStorage?.setItem(ISSUES_PIN_KEY, issuesPinnedValue ? "1" : "0");
+    } catch {
+    }
+    for (const listener of issuesPinnedListeners) listener();
+  };
   if (sidebarRight !== void 0 && sidebarRightTabs !== void 0) {
     const t = ctx.locale.bind("workspace");
     const issuePanelInjected = () => ({
-      hooks: { selectedWorkspaceKey },
+      hooks: { selectedWorkspaceKey, issuesPinned },
+      toggleIssuesPin,
+      issuesPinOnLabel: tSwitcher("pinIssuesOn"),
+      issuesPinOffLabel: tSwitcher("pinIssuesOff"),
       listIssues: (workspaceId) => workspaces.listIssues(workspaceId),
       getIssue: (workspaceId, number) => workspaces.getIssue(workspaceId, number),
       bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue(sessionId, issue),
@@ -4937,7 +4975,8 @@ function apply(ctx) {
       directoryFlow: constantObservable(false),
       hostInfo,
       workspaceShortcuts: constantObservable({}),
-      shortcuts: constantObservable([])
+      shortcuts: constantObservable([]),
+      issuesPinned
     }
   });
   ctx.slots.inject("sidebar.workspaces", () => ctx.slots.register(

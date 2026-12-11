@@ -11,7 +11,7 @@ import type {
 import { relativeTime } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import {
-  IconRefreshOutlineRegular, IconRightUpOutlineRegular,
+  IconPinFillRegular, IconPinOutlineRegular, IconRefreshOutlineRegular, IconRightUpOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   HostObservable, InjectFace, PropsHooks, PropsLocale, PropsRuntime,
@@ -24,6 +24,8 @@ export interface IssuesPanelInjected {
   hooks: {
     /** The Workspace currently selected in the switcher (or the All key). */
     selectedWorkspaceKey: HostObservable<string | undefined>
+    /** Whether the Issues column is pinned open. */
+    issuesPinned: HostObservable<boolean>
   }
   /** List one Workspace's open issues. */
   listIssues: (workspaceId: WorkspaceId) => Promise<WorkspaceIssuesValue>
@@ -37,6 +39,12 @@ export interface IssuesPanelInjected {
   openExternal: (url: string) => void
   /** Localized label for the synthetic "no label" filter chip. */
   noLabelText: string
+  /** Toggle whether the Issues column stays pinned open. */
+  toggleIssuesPin: () => void
+  /** Localized label while pinned (action: unpin). */
+  issuesPinOnLabel: string
+  /** Localized label while not pinned (action: pin). */
+  issuesPinOffLabel: string
 }
 
 /** Sentinel filter key standing for issues that carry no label at all. */
@@ -100,7 +108,8 @@ function IssueBody({ body, t }: { readonly body: string; readonly t: IssuesPanel
  */
 export function IssuesPanel({
   sessionId, useTabInfo, useWorkspaces, listIssues, getIssue, bindSessionIssue, newSessionForIssue,
-  openExternal, noLabelText, useSelectedWorkspaceKey, t,
+  openExternal, noLabelText, toggleIssuesPin, issuesPinOnLabel, issuesPinOffLabel,
+  useSelectedWorkspaceKey, useIssuesPinned, t,
 }: IssuesPanelProps): ReactNode {
   const { tab } = useTabInfo()
   const params = tab.navigation.params as {
@@ -113,6 +122,7 @@ export function IssuesPanel({
   // when the user flips Workspaces; an All/unknown selection falls back to the
   // tab's own target or the current Session's Workspace.
   const selectedKey = useSelectedWorkspaceKey(key => key)
+  const issuesPinned = useIssuesPinned(value => value)
   const followedWorkspaceId = selectedKey !== undefined
     && selectedKey !== ALL_WORKSPACES_KEY
     && items.some(workspace => workspace.workspaceId === selectedKey)
@@ -213,6 +223,16 @@ export function IssuesPanel({
           <span className={css.count}>{t('issues.openCount', { n: issues.length })}</span>
         )}
         {loading && <span className={css.refreshing}>{t('issues.refreshing')}</span>}
+        <button
+          type="button"
+          className={clsx(css.pin, issuesPinned && css.pinOn)}
+          aria-pressed={issuesPinned}
+          aria-label={issuesPinned ? issuesPinOnLabel : issuesPinOffLabel}
+          title={issuesPinned ? issuesPinOnLabel : issuesPinOffLabel}
+          onClick={toggleIssuesPin}
+        >
+          {issuesPinned ? <IconPinFillRegular /> : <IconPinOutlineRegular />}
+        </button>
         <button
           type="button"
           className={clsx(css.refresh, loading && css.spinning)}

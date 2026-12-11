@@ -306,6 +306,8 @@ export type WorkspaceBrowserInjected = {
     hostInfo: HostObservable<RemoteHostFacts>
     workspaceShortcuts: HostObservable<WorkspaceShortcutState>
     shortcuts: HostObservable<readonly ShortcutCatalogEntry[]>
+    /** Whether the right Issues column is pinned open. */
+    issuesPinned: HostObservable<boolean>
   }
   /** Open the browser search and focus its input. */
   requestSearch: () => void

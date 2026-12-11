@@ -21,7 +21,7 @@
  * (rows, icons, appearance editor, issues chips, styles) is copied into this
  * package; only the tiny assembly below is plugin-specific.
  */
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo } from 'react'
 import { workspaceDisplayTitle } from './default-workspace.ts'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -91,16 +91,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     [pinnedSessionIds, archivedSessionIds, archivedFilter],
   )
   const currentRowId = currentRowSessionId(list)
-  const [issuesPinned, setIssuesPinned] = useState<boolean>(() => {
-    try { return globalThis.localStorage?.getItem(ISSUES_PIN_KEY) === '1' } catch { return false }
-  })
-  const toggleIssuesPin = (): void => {
-    setIssuesPinned((current) => {
-      const next = !current
-      try { globalThis.localStorage?.setItem(ISSUES_PIN_KEY, next ? '1' : '0') } catch { /* storage unavailable */ }
-      return next
-    })
-  }
+  const issuesPinned = props.useIssuesPinned((value) => value)
   const selectedWorkspaceId = activeWorkspaceKey !== ALL_WORKSPACES_KEY
     && workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey)
     ? activeWorkspaceKey as WorkspaceId
@@ -132,10 +123,6 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     insertWorkspaceBefore={props.insertWorkspaceBefore}
     onRenameRequest={props.requestSessionRename}
     onTogglePin={(props as unknown as { togglePin?: (id: SessionId, pinned: boolean) => void }).togglePin ?? (() => {})}
-    issuesPinned={issuesPinned}
-    onToggleIssuesPin={toggleIssuesPin}
-    issuesPinOnLabel={(props as unknown as { issuesPinOnLabel?: string }).issuesPinOnLabel ?? ''}
-    issuesPinOffLabel={(props as unknown as { issuesPinOffLabel?: string }).issuesPinOffLabel ?? ''}
     useSessionStatus={props.useSessionStatus}
     useSessionAccess={props.useSessionAccess}
     useContextMenu={props.useContextMenu}
@@ -248,10 +235,32 @@ export function apply(ctx: any): void {
     getSnapshot: () => (viewInstance.getSnapshot() as { activeWorkspaceKey?: string }).activeWorkspaceKey,
     subscribe: (listener: () => void) => viewInstance.subscribe(listener),
   }
+  // Pinned-open flag for the right Issues column, shared by the switcher (which
+  // re-asserts the open on Workspace/Session changes) and the panel's own pin
+  // button. Persisted browser-locally so the choice survives restarts.
+  let issuesPinnedValue = (() => {
+    try { return globalThis.localStorage?.getItem(ISSUES_PIN_KEY) === '1' } catch { return false }
+  })()
+  const issuesPinnedListeners = new Set<() => void>()
+  const issuesPinned: HostObservable<boolean> = {
+    getSnapshot: () => issuesPinnedValue,
+    subscribe: (listener: () => void) => {
+      issuesPinnedListeners.add(listener)
+      return () => { issuesPinnedListeners.delete(listener) }
+    },
+  }
+  const toggleIssuesPin = (): void => {
+    issuesPinnedValue = !issuesPinnedValue
+    try { globalThis.localStorage?.setItem(ISSUES_PIN_KEY, issuesPinnedValue ? '1' : '0') } catch { /* storage unavailable */ }
+    for (const listener of issuesPinnedListeners) listener()
+  }
   if (sidebarRight !== undefined && sidebarRightTabs !== undefined) {
     const t = ctx.locale.bind('workspace')
     const issuePanelInjected = (): IssuesPanelInjected => ({
-      hooks: { selectedWorkspaceKey },
+      hooks: { selectedWorkspaceKey, issuesPinned },
+      toggleIssuesPin,
+      issuesPinOnLabel: tSwitcher('pinIssuesOn'),
+      issuesPinOffLabel: tSwitcher('pinIssuesOff'),
       listIssues: (workspaceId: WorkspaceId) => workspaces.listIssues(workspaceId),
       getIssue: (workspaceId: WorkspaceId, number: number) => workspaces.getIssue(workspaceId, number),
       bindSessionIssue: (sessionId: SessionId, issue: number | null) =>
@@ -322,6 +331,7 @@ export function apply(ctx: any): void {
       hostInfo,
       workspaceShortcuts: constantObservable({}),
       shortcuts: constantObservable([]),
+      issuesPinned,
     },
   })
   // Registering at a lower priority than the built-in browser (default 0)
