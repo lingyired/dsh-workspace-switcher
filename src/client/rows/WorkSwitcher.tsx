@@ -5,7 +5,7 @@
  * Workspace. Sections are projections of the same scoped rows, so a running
  * or waiting Session appears both in its status section and in Today.
  */
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import clsx from 'clsx'
 import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
 import type {
@@ -16,10 +16,11 @@ import {
   IconFolderCloseRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
-import { ALL_WORKSPACES_KEY, FLAT_SESSION_ORDER_KEY, type SessionOrderBy } from '../stores.ts'
+import { ALL_WORKSPACES_KEY, FLAT_SESSION_ORDER_KEY } from '../stores.ts'
+import { getOrderState, setAccountOrder, subscribeOrder } from '../order.ts'
 import type { SwitcherSectionSettings } from '../settings.ts'
 import {
-  deriveFlat, orderByRecency, pinCurrentBlank, reconcileManualOrderFilled, visibleSessionIds,
+  deriveFlat, pinCurrentBlank, reconcileManualOrderFilled, visibleSessionIds,
   type SessionNode, type SessionRowState,
 } from '../tree.ts'
 import { SessionNodeItem } from './Rows.tsx'
@@ -94,15 +95,6 @@ export interface WorkSwitcherProps {
   onRenameRequest: (id: SessionId, currentTitle: string) => void
   /** Toggle a Session's Pinned-registry membership; the argument is the desired state after the click. */
   onTogglePin: (id: SessionId, pinned: boolean) => void
-  /** Session order mode and the saved manual orders per account. */
-  orderBy: SessionOrderBy
-  sessionOrderByAccount: Readonly<Record<string, readonly string[]>>
-  /** Persist a manual order for one account (switches the view to manual mode). */
-  setSessionOrder: (
-    accountKey: string,
-    order: readonly string[],
-    initialOrders: Readonly<Record<string, readonly string[]>>,
-  ) => void
   /** Label for the catch-all session list (not date-bounded). */
   allSessionsLabel: string
   useSessionStatus: WorkspaceBrowserProps['useSessionStatus']
@@ -136,9 +128,6 @@ export function WorkSwitcher({
   insertWorkspaceBefore,
   onRenameRequest,
   onTogglePin,
-  orderBy,
-  sessionOrderByAccount,
-  setSessionOrder,
   allSessionsLabel,
   useSessionStatus,
   useSessionAccess,
@@ -166,23 +155,17 @@ export function WorkSwitcher({
     : activeWorkspaceKey
   const activeWorkspace = workspaces.find(workspace => workspace.workspaceId === fallbackKey)
   const accountKey = activeWorkspace === undefined ? FLAT_SESSION_ORDER_KEY : String(activeWorkspace.workspaceId)
+  const orderState = useSyncExternalStore(subscribeOrder, getOrderState, getOrderState)
   const scopedMembers = useMemo(() => {
     const members = activeWorkspace === undefined ? visible : activeWorkspace.sessionIds
     return members.filter(id => visibleSet.has(id) && list.byId[id] !== undefined)
   }, [activeWorkspace, list.byId, visible, visibleSet])
-  const scopedIds = useMemo(() => (orderBy === 'manual'
-    ? reconcileManualOrderFilled(scopedMembers, sessionOrderByAccount[accountKey], list.byId, rowState)
-    : orderByRecency(scopedMembers, list.byId)), [scopedMembers, orderBy, sessionOrderByAccount, accountKey, list.byId, rowState])
-  // Per-account orders captured when a drag switches the view into manual mode.
-  const initialOrders = useMemo(() => {
-    const orders: Record<string, readonly string[]> = {}
-    for (const workspace of workspaces) {
-      const members = workspace.sessionIds.filter(id => visibleSet.has(id) && list.byId[id] !== undefined)
-      orders[workspace.workspaceId] = reconcileManualOrderFilled(members, sessionOrderByAccount[workspace.workspaceId], list.byId, rowState)
-    }
-    orders[FLAT_SESSION_ORDER_KEY] = reconcileManualOrderFilled(visible, sessionOrderByAccount[FLAT_SESSION_ORDER_KEY], list.byId, rowState)
-    return orders
-  }, [workspaces, visible, visibleSet, sessionOrderByAccount, list.byId, rowState])
+  // Saved manual order if present, otherwise recency — with members missing from
+  // a saved order slotted back in by their update time.
+  const scopedIds = useMemo(
+    () => reconcileManualOrderFilled(scopedMembers, orderState.byAccount[accountKey], list.byId, rowState),
+    [scopedMembers, orderState, accountKey, list.byId, rowState],
+  )
 
   const nodes: readonly SessionNode[] = useMemo(
     () => deriveFlat(list, scopedIds, rowState, statuses),
@@ -192,9 +175,9 @@ export function WorkSwitcher({
   const commitRowDrop = useCallback((overId: SessionId, half: 'before' | 'after'): void => {
     if (rowDrag === null) return
     const next = sessionDragOrder(scopedIds, nodes, rowDrag, { id: overId, half })
-    if (next !== undefined) setSessionOrder(accountKey, next, initialOrders)
+    if (next !== undefined) setAccountOrder(accountKey, next)
     setRowDrag(null)
-  }, [rowDrag, scopedIds, nodes, accountKey, setSessionOrder, initialOrders])
+  }, [rowDrag, scopedIds, nodes, accountKey])
   const dragPropsFor = (node: SessionNode) => ({
     start: () => { setRowDrag({ sessionId: node.id, pinned: node.pinned, over: null }) },
     active: rowDrag !== null && rowDrag.sessionId !== node.id,

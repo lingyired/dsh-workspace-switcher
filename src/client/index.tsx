@@ -110,8 +110,6 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
   const issuesPinned = props.useIssuesPinned((value) => value)
   const sectionSettings = useSyncExternalStore(subscribeSectionSettings, getSectionSettings, getSectionSettings)
   const appearanceRequest = props.useSessionAppearanceRequest((value) => value)
-  const orderBy = props.useStore(state => state.orderBy ?? 'updated')
-  const sessionOrderByAccount = props.useStore(state => state.sessionOrderByAccount ?? {})
   // Remember the Session currently open in each Workspace so switching tiles
   // can return to it later.
   const lastSessionByWorkspace = useRef<Record<string, string>>(readLastSessionMap())
@@ -162,9 +160,6 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     home={home}
     settings={sectionSettings}
     activeWorkspaceKey={activeWorkspaceKey}
-    orderBy={orderBy}
-    sessionOrderByAccount={sessionOrderByAccount}
-    setSessionOrder={props.actions.setSessionOrder}
     allSessionsLabel={(props as unknown as { allSessionsLabel?: string }).allSessionsLabel ?? ''}
     onSelectWorkspace={handleSelectWorkspace}
     onOpen={props.open}
