@@ -1,0 +1,4 @@
+# dsh-workspace-switcher bundle mount
+- insert:
+    - id: dsh-workspace-switcher
+      name: dsh-workspace-switcher

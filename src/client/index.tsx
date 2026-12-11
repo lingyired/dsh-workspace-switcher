@@ -1,0 +1,205 @@
+/**
+ * dsh-workspace-switcher — client half.
+ *
+ * Replaces the built-in `sidebar.workspaces` occupant with the Workspace
+ * switcher view (tile grid + Pinned / Needs you / Working / Today sections +
+ * per-Workspace issue chips). The right-panel Issues page stays owned by the
+ * built-in ui-workspace package: registering the same `sidebar.right.pane.tab`
+ * key here would throw, and re-using it keeps the switcher's "Issues" entry
+ * wired to the same panel.
+ *
+ * Everything behavioral delegates to services the App already publishes:
+ * - `ctx.workspaces` (IWorkspaces): list / create / rename / delete /
+ *   insertBefore / icons / colours / session appearance / issues.
+ * - `ctx.uiWorkspace` (UiWorkspace): open / startSession / archive / pin.
+ * - `ctx.sessions` (ISessions): search.
+ * - `ctx.sidebarRight`: open the Issues tab.
+ * - Global props (useSessions / useWorkspaces / useHostInfo / useContextMenu
+ *   and friends) arrive through the slot runtime; none are rebuilt here.
+ *
+ * The split from the built-in implementation: the whole WorkSwitcher UI
+ * (rows, icons, appearance editor, issues chips, styles) is copied into this
+ * package; only the tiny assembly below is plugin-specific.
+ */
+import { type ReactNode, useMemo } from 'react'
+import { workspaceDisplayTitle } from './default-workspace.ts'
+import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type {
+  HostObservable, PropsRenderSlots, SnapshotSelectorHook,
+} from '@deepseek-ai/dsh-client-ui-slots/client'
+import { ALL_WORKSPACES_KEY, createWorkspaceViewStore } from './stores.ts'
+import { currentRowSessionId, type SessionRowState } from './tree.ts'
+import { WorkSwitcher } from './rows/WorkSwitcher.tsx'
+import type { WorkspaceBrowserProps } from './contract/slots.ts'
+import { ISSUES_KIND } from './issues/definition.ts'
+import { injectStyles } from '../style.js'
+
+/** Open the one Workspace's Issues panel with no issue preselected. */
+interface IssuesPanelInput {
+  openIssuesPanel: (workspaceId: WorkspaceId, issueNumber?: number) => void
+}
+
+/** Plugin identity, matching the host bundle row id. */
+export const name = 'dsh-workspace-switcher'
+
+/** Required services of the client half. */
+export const inject: readonly string[] = [
+  'slots', 'locale', 'workspaces', 'sessions', 'uiWorkspace',
+  'contextMenus', 'remote', 'remoteAccess', 'uiSession', 'uiSession.sessionStatus',
+  'sidebarRight', 'shortcuts',
+]
+
+/** A static observable keeps hook subscriptions no-op when the source is absent. */
+function constantObservable<T>(value: T): HostObservable<T> {
+  return {
+    getSnapshot: () => value,
+    subscribe: () => () => {},
+  }
+}
+
+/**
+ * The switcher occupant: prepares the scoped row state from global sources
+ * and renders the copied WorkSwitcher body with the injected callbacks.
+ */
+const noopRenderSlot = (): null => null
+const noopRenderFactorySlot = (): null => null
+
+function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): ReactNode {
+  const list = props.useSessions(state => state)
+  const storedWorkspaces = props.useWorkspaces(state => state.items)
+  const sessionIssues = props.useWorkspaces(state => state.sessionIssues ?? {})
+  const sessionAppearance = props.useWorkspaces(state => state.sessionAppearance ?? {})
+  const pinnedSessionIds = props.useWorkspaces(state => state.pinnedSessionIds)
+  const archivedSessionIds = props.useWorkspaces(state => state.archivedSessionIds)
+  const activeWorkspaceKey = props.useStore(state => state.activeWorkspaceKey ?? ALL_WORKSPACES_KEY)
+  const archivedFilter = props.useStore(state => state.archivedFilter ?? 'default')
+  const home = props.useHostInfo(info => info.home)
+  const defaultWorkspaceName = props.t('workspace.defaultName')
+  const workspaces = useMemo(
+    () => storedWorkspaces.map((workspace: WorkspaceView) => ({
+      ...workspace,
+      title: workspaceDisplayTitle(workspace.title, defaultWorkspaceName),
+    })),
+    [storedWorkspaces, defaultWorkspaceName],
+  )
+  const rowState = useMemo<SessionRowState>(
+    () => ({ pinnedSessionIds, archivedSessionIds, archivedFilter }),
+    [pinnedSessionIds, archivedSessionIds, archivedFilter],
+  )
+  const currentRowId = currentRowSessionId(list)
+  return <WorkSwitcher
+    list={list}
+    workspaces={workspaces}
+    rowState={rowState}
+    sessionIssues={sessionIssues}
+    sessionAppearance={sessionAppearance}
+    currentId={currentRowId}
+    now={Date.now()}
+    home={home}
+    activeWorkspaceKey={activeWorkspaceKey}
+    onSelectWorkspace={props.actions.setActiveWorkspaceKey}
+    onOpen={props.open}
+    listIssues={props.listIssues}
+    openIssuesPanel={props.openIssuesPanel}
+    setWorkspaceIcon={props.setWorkspaceIcon}
+    insertWorkspaceBefore={props.insertWorkspaceBefore}
+    onRenameRequest={props.requestSessionRename}
+    useSessionStatus={props.useSessionStatus}
+    useSessionAccess={props.useSessionAccess}
+    useContextMenu={props.useContextMenu}
+    useContextMenuOpener={props.useContextMenuOpener}
+    renderSlot={props.renderSlot ?? noopRenderSlot}
+    renderFactorySlot={props.renderFactorySlot ?? noopRenderFactorySlot}
+    t={props.t}
+  />
+}
+
+/** Drop a direct child row slot call unused in the switcher. */
+type RenderRowSlots = PropsRenderSlots<
+  | 'sidebar.workspaces.session.row.action'
+  | 'sidebar.session.row.trailing'
+  | 'sidebar.session.row.leading'
+  | 'sidebar.session.row.hover'
+>
+
+/** Register the switcher as the sidebar browsing region once slots are live. */
+export function apply(ctx: any): void {
+  injectStyles()
+  const workspaces = ctx.get('workspaces')
+  const sessions = ctx.get('sessions')
+  const uiWorkspace = ctx.get('uiWorkspace')
+  const sidebarRight = ctx.get('sidebarRight')
+  // The same persisted key the built-in browser uses, so a user currently on
+  // the switcher keeps their selection; the plugin only reads it.
+  const viewHandle = createWorkspaceViewStore()
+  const viewInstance = viewHandle.create()
+  const viewStore = { ...viewHandle, create: () => viewInstance }
+  const hostInfo: HostObservable<unknown> = {
+    getSnapshot: () => ctx.remote.$host,
+    subscribe: (listener: () => void) => ctx.on('connection/reset', listener),
+  }
+  const openIssuesPanel = (workspaceId: WorkspaceId, issueNumber?: number): void => {
+    sidebarRight?.openTab(ISSUES_KIND, { workspaceId, issueNumber })
+  }
+  const injected = (): Record<string, unknown> => ({
+    settleWorkspaceAction: () => {},
+    settleSessionAppearance: () => {},
+    setSessionAppearance: (sessionId: SessionId, appearance: unknown) =>
+      workspaces.setSessionAppearance(sessionId, appearance),
+    startSession: (workspaceId?: WorkspaceId, options?: unknown) =>
+      uiWorkspace.startSession(workspaceId, options),
+    open: (sessionId: SessionId) => uiWorkspace.openSession(sessionId),
+    listIssues: (workspaceId: WorkspaceId) => workspaces.listIssues(workspaceId),
+    bindSessionIssue: (sessionId: SessionId, issue: number | null) =>
+      workspaces.setSessionIssue(sessionId, issue),
+    openIssuesPanel,
+    setWorkspaceIcon: (workspaceId: WorkspaceId, icon: string | null) =>
+      workspaces.setWorkspaceIcon(workspaceId, icon),
+    searchSessions: async (query: string, signal: AbortSignal) => {
+      const result = await sessions.search(query, signal)
+      if (!result.ok) throw new Error(result.error.message)
+      return result.value
+    },
+    searchResultLimit: sessions.searchResultLimit,
+    requestSessionRename: () => {},
+    notifyArchivedNotOpenable: () => {},
+    renameWorkspace: (workspaceId: WorkspaceId, title: string) =>
+      workspaces.rename(workspaceId, title),
+    deleteWorkspace: (workspaceId: WorkspaceId) => workspaces.delete(workspaceId),
+    insertWorkspaceBefore: (workspaceId: WorkspaceId, beforeWorkspaceId?: WorkspaceId) =>
+      workspaces.insertBefore(workspaceId, beforeWorkspaceId),
+    unarchiveSession: (sessionId: SessionId) => uiWorkspace.unarchiveSession(sessionId),
+    createWorkspace: (input: { path: string }) => workspaces.create(input),
+    requestSearch: () => {},
+    requestAddWorkspace: () => {},
+    closeAddWorkspace: () => {},
+    setDirectoryBusy: () => {},
+    hooks: {
+      workspaceActionRequest: constantObservable(null),
+      sessionAppearanceRequest: constantObservable(null),
+      contextMenuOpener: ctx.contextMenus.opener,
+      directoryFlow: constantObservable(false),
+      hostInfo,
+      workspaceShortcuts: constantObservable({}),
+      shortcuts: constantObservable([]),
+    },
+  })
+  // Registering at a lower priority than the built-in browser (default 0)
+  // shadows it: the switcher becomes the sidebar browsing region while the
+  // built-in stays available when this plugin is disabled. The child holes
+  // (row actions, trailing/leading/hover) are declared by the built-in
+  // ui-workspace registration — redeclaring them here would throw
+  // "slot is already declared", so this registration deliberately omits
+  // `children` and renders them through the existing declarations.
+  ctx.slots.inject('sidebar.workspaces', () => ctx.slots.register(
+    {
+      name: 'sidebar.workspaces',
+      priority: -1,
+      store: viewStore,
+      inject: injected,
+      locale: 'workspace',
+    },
+    SwitcherSection as any,
+  ))
+}
