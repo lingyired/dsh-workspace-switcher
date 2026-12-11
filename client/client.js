@@ -1126,7 +1126,7 @@ function createWorkspaceViewStore() {
       archivedFilter: "default",
       activeWorkspaceKey: ALL_WORKSPACES_KEY
     }),
-    persist: "dsh.workspace.view.v5",
+    persist: "dsh-workspace-switcher:view:v1",
     actions: {
       setGroupBy: (d, mode) => {
         d.groupBy = mode;

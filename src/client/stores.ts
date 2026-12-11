@@ -102,7 +102,7 @@ export function createWorkspaceViewStore(): EngineStoreHandle<WorkspaceViewState
       archivedFilter: 'default',
       activeWorkspaceKey: ALL_WORKSPACES_KEY,
     }),
-    persist: 'dsh.workspace.view.v5',
+    persist: 'dsh-workspace-switcher:view:v1',
     actions: {
       setGroupBy: (d, mode: SessionGroupBy) => { d.groupBy = mode },
       setActiveWorkspaceKey: (d, key: string) => { d.activeWorkspaceKey = key },
