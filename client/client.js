@@ -1186,6 +1186,9 @@ var classMap = {
   },
   "WorkSwitcher": {
     "root": "ws_09fdfc",
+    "toolbar": "ws_5f951c",
+    "pinToggle": "ws_15f37d",
+    "pinOn": "ws_4516d5",
     "tiles": "ws_834ccb",
     "tile": "ws_68ae1b",
     "selected": "ws_16a56d",
@@ -2273,6 +2276,39 @@ function injectStyles() {
   padding: 2px 2px 12px 0;
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+/* Right-aligned control that pins the Issues column open. */
+.ws_5f951c {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 2px;
+}
+
+.ws_15f37d {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+@media (hover: hover) {
+  .ws_15f37d:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.ws_4516d5 {
+  background: var(--dsw-alias-button-ghost-active-fill);
+  color: var(--dsw-alias-brand-primary);
 }
 
 .ws_834ccb {
@@ -4040,6 +4076,10 @@ function WorkSwitcher2({
   insertWorkspaceBefore,
   onRenameRequest,
   onTogglePin,
+  issuesPinned,
+  onToggleIssuesPin,
+  issuesPinOnLabel,
+  issuesPinOffLabel,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -4154,6 +4194,18 @@ function WorkSwitcher2({
     node.id
   );
   return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: WorkSwitcher_default.root, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.toolbar, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      "button",
+      {
+        type: "button",
+        className: clsx_default(WorkSwitcher_default.pinToggle, issuesPinned && WorkSwitcher_default.pinOn),
+        "aria-pressed": issuesPinned,
+        "aria-label": issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
+        title: issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
+        onClick: onToggleIssuesPin,
+        children: issuesPinned ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.IconPinFillRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.IconPinOutlineRegular, { size: 14 })
+      }
+    ) }),
     /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: WorkSwitcher_default.tiles, children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "button",
@@ -4651,6 +4703,7 @@ function constantObservable(value) {
 }
 var noopRenderSlot = () => null;
 var noopRenderFactorySlot = () => null;
+var ISSUES_PIN_KEY = "dsh-workspace-switcher:issues-pinned";
 function SwitcherSection(props) {
   const list = props.useSessions((state) => state);
   const storedWorkspaces = props.useWorkspaces((state) => state.items);
@@ -4674,6 +4727,28 @@ function SwitcherSection(props) {
     [pinnedSessionIds, archivedSessionIds, archivedFilter]
   );
   const currentRowId = currentRowSessionId(list);
+  const [issuesPinned, setIssuesPinned] = (0, import_react4.useState)(() => {
+    try {
+      return globalThis.localStorage?.getItem(ISSUES_PIN_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleIssuesPin = () => {
+    setIssuesPinned((current) => {
+      const next = !current;
+      try {
+        globalThis.localStorage?.setItem(ISSUES_PIN_KEY, next ? "1" : "0");
+      } catch {
+      }
+      return next;
+    });
+  };
+  const selectedWorkspaceId = activeWorkspaceKey !== ALL_WORKSPACES_KEY && workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey) ? activeWorkspaceKey : void 0;
+  (0, import_react4.useEffect)(() => {
+    if (!issuesPinned || selectedWorkspaceId === void 0) return;
+    props.openIssuesPanel(selectedWorkspaceId);
+  }, [issuesPinned, selectedWorkspaceId, currentRowId]);
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
     WorkSwitcher2,
     {
@@ -4695,6 +4770,10 @@ function SwitcherSection(props) {
       onRenameRequest: props.requestSessionRename,
       onTogglePin: props.togglePin ?? (() => {
       }),
+      issuesPinned,
+      onToggleIssuesPin: toggleIssuesPin,
+      issuesPinOnLabel: props.issuesPinOnLabel ?? "",
+      issuesPinOffLabel: props.issuesPinOffLabel ?? "",
       useSessionStatus: props.useSessionStatus,
       useSessionAccess: props.useSessionAccess,
       useContextMenu: props.useContextMenu,
@@ -4741,27 +4820,31 @@ function apply(ctx) {
     subscribe: (listener) => ctx.on("connection/reset", listener)
   };
   const openIssuesPanel = (workspaceId, issueNumber) => {
-    sidebarRight?.openTab(ISSUES_KIND, {
-      params: issueNumber === void 0 ? { workspaceId } : { workspaceId, issueNumber }
-    });
+    try {
+      sidebarRight?.openTab(ISSUES_KIND, {
+        params: issueNumber === void 0 ? { workspaceId } : { workspaceId, issueNumber }
+      });
+    } catch (reason) {
+      console.warn("open issues panel skipped:", reason);
+    }
   };
   const sidebarRightTabs = ctx.get("sidebarRightTabs");
   const SWITCHER_NS = "workspace-switcher";
-  const NO_LABEL_TEXTS = {
-    zh: "\u65E0\u6807\u7B7E",
-    en: "No label",
-    ja: "\u30E9\u30D9\u30EB\u306A\u3057",
-    es: "Sin etiqueta",
-    fr: "Sans \xE9tiquette",
-    de: "Ohne Label",
-    ru: "\u0411\u0435\u0437 \u043C\u0435\u0442\u043A\u0438",
-    pt: "Sem r\xF3tulo"
+  const SWITCHER_TEXTS = {
+    zh: { noLabel: "\u65E0\u6807\u7B7E", pinIssuesOn: "\u53D6\u6D88\u56FA\u5B9A\u53F3\u4FA7 Issues", pinIssuesOff: "\u56FA\u5B9A\u53F3\u4FA7 Issues" },
+    en: { noLabel: "No label", pinIssuesOn: "Unpin the Issues panel", pinIssuesOff: "Pin the Issues panel" },
+    ja: { noLabel: "\u30E9\u30D9\u30EB\u306A\u3057", pinIssuesOn: "Issues \u30D1\u30CD\u30EB\u306E\u56FA\u5B9A\u3092\u89E3\u9664", pinIssuesOff: "Issues \u30D1\u30CD\u30EB\u3092\u56FA\u5B9A" },
+    es: { noLabel: "Sin etiqueta", pinIssuesOn: "Desfijar el panel Issues", pinIssuesOff: "Fijar el panel Issues" },
+    fr: { noLabel: "Sans \xE9tiquette", pinIssuesOn: "D\xE9tacher le panneau Issues", pinIssuesOff: "\xC9pingler le panneau Issues" },
+    de: { noLabel: "Ohne Label", pinIssuesOn: "Issues-Fenster l\xF6sen", pinIssuesOff: "Issues-Fenster anheften" },
+    ru: { noLabel: "\u0411\u0435\u0437 \u043C\u0435\u0442\u043A\u0438", pinIssuesOn: "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C Issues", pinIssuesOff: "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C Issues" },
+    pt: { noLabel: "Sem r\xF3tulo", pinIssuesOn: "Desafixar o painel Issues", pinIssuesOff: "Fixar o painel Issues" }
   };
-  for (const [locale, text] of Object.entries(NO_LABEL_TEXTS)) {
+  for (const [locale, dict] of Object.entries(SWITCHER_TEXTS)) {
     ctx.effect(
       () => {
         try {
-          return ctx.locale.register(SWITCHER_NS, locale, { noLabel: text });
+          return ctx.locale.register(SWITCHER_NS, locale, dict);
         } catch (reason) {
           console.warn(`locale ${SWITCHER_NS}/${locale} already registered:`, reason);
           return () => {
@@ -4823,6 +4906,8 @@ function apply(ctx) {
     },
     notifyArchivedNotOpenable: () => {
     },
+    issuesPinOnLabel: tSwitcher("pinIssuesOn"),
+    issuesPinOffLabel: tSwitcher("pinIssuesOff"),
     renameWorkspace: (workspaceId, title) => workspaces.rename(workspaceId, title),
     deleteWorkspace: (workspaceId) => workspaces.delete(workspaceId),
     insertWorkspaceBefore: (workspaceId, beforeWorkspaceId) => workspaces.insertBefore(workspaceId, beforeWorkspaceId),

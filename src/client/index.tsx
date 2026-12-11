@@ -21,7 +21,7 @@
  * (rows, icons, appearance editor, issues chips, styles) is copied into this
  * package; only the tiny assembly below is plugin-specific.
  */
-import { type ReactNode, useMemo } from 'react'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { workspaceDisplayTitle } from './default-workspace.ts'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -65,6 +65,8 @@ function constantObservable<T>(value: T): HostObservable<T> {
  */
 const noopRenderSlot = (): null => null
 const noopRenderFactorySlot = (): null => null
+/** Browser-local flag keeping the right Issues column pinned open. */
+const ISSUES_PIN_KEY = 'dsh-workspace-switcher:issues-pinned'
 
 function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): ReactNode {
   const list = props.useSessions(state => state)
@@ -89,6 +91,29 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     [pinnedSessionIds, archivedSessionIds, archivedFilter],
   )
   const currentRowId = currentRowSessionId(list)
+  const [issuesPinned, setIssuesPinned] = useState<boolean>(() => {
+    try { return globalThis.localStorage?.getItem(ISSUES_PIN_KEY) === '1' } catch { return false }
+  })
+  const toggleIssuesPin = (): void => {
+    setIssuesPinned((current) => {
+      const next = !current
+      try { globalThis.localStorage?.setItem(ISSUES_PIN_KEY, next ? '1' : '0') } catch { /* storage unavailable */ }
+      return next
+    })
+  }
+  const selectedWorkspaceId = activeWorkspaceKey !== ALL_WORKSPACES_KEY
+    && workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey)
+    ? activeWorkspaceKey as WorkspaceId
+    : undefined
+  // While pinned, keep the right Issues column open on the selected Workspace,
+  // re-asserting after each Workspace or Session change (a per-Session surface
+  // starts collapsed, so this is what makes "pinned" survive session switches).
+  useEffect(() => {
+    if (!issuesPinned || selectedWorkspaceId === undefined) return
+    props.openIssuesPanel(selectedWorkspaceId)
+    // openIssuesPanel is a stable injected callback; excluded to avoid reopens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [issuesPinned, selectedWorkspaceId, currentRowId])
   return <WorkSwitcher
     list={list}
     workspaces={workspaces}
@@ -107,6 +132,10 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     insertWorkspaceBefore={props.insertWorkspaceBefore}
     onRenameRequest={props.requestSessionRename}
     onTogglePin={(props as unknown as { togglePin?: (id: SessionId, pinned: boolean) => void }).togglePin ?? (() => {})}
+    issuesPinned={issuesPinned}
+    onToggleIssuesPin={toggleIssuesPin}
+    issuesPinOnLabel={(props as unknown as { issuesPinOnLabel?: string }).issuesPinOnLabel ?? ''}
+    issuesPinOffLabel={(props as unknown as { issuesPinOffLabel?: string }).issuesPinOffLabel ?? ''}
     useSessionStatus={props.useSessionStatus}
     useSessionAccess={props.useSessionAccess}
     useContextMenu={props.useContextMenu}
@@ -168,9 +197,15 @@ export function apply(ctx: any): void {
     subscribe: (listener: () => void) => ctx.on('connection/reset', listener),
   }
   const openIssuesPanel = (workspaceId: WorkspaceId, issueNumber?: number): void => {
-    sidebarRight?.openTab(ISSUES_KIND, {
-      params: issueNumber === undefined ? { workspaceId } : { workspaceId, issueNumber },
-    })
+    try {
+      sidebarRight?.openTab(ISSUES_KIND, {
+        params: issueNumber === undefined ? { workspaceId } : { workspaceId, issueNumber },
+      })
+    } catch (reason: unknown) {
+      // No Session on screen (or the right column has no store yet): the
+      // pinned auto-open retries on the next workspace/session change.
+      console.warn('open issues panel skipped:', reason)
+    }
   }
   // The built-in ui-workspace registers its Issues tab type only when
   // `ctx.get('sidebarRight')` is ready at its own apply time, and never retries.
@@ -183,15 +218,21 @@ export function apply(ctx: any): void {
   // Switcher-private copy (a label the built-in `workspace` namespace lacks):
   // own namespace, so it never collides with the built-in dictionary.
   const SWITCHER_NS = 'workspace-switcher'
-  const NO_LABEL_TEXTS: Record<string, string> = {
-    zh: '无标签', en: 'No label', ja: 'ラベルなし', es: 'Sin etiqueta',
-    fr: 'Sans étiquette', de: 'Ohne Label', ru: 'Без метки', pt: 'Sem rótulo',
+  const SWITCHER_TEXTS: Record<string, { noLabel: string; pinIssuesOn: string; pinIssuesOff: string }> = {
+    zh: { noLabel: '无标签', pinIssuesOn: '取消固定右侧 Issues', pinIssuesOff: '固定右侧 Issues' },
+    en: { noLabel: 'No label', pinIssuesOn: 'Unpin the Issues panel', pinIssuesOff: 'Pin the Issues panel' },
+    ja: { noLabel: 'ラベルなし', pinIssuesOn: 'Issues パネルの固定を解除', pinIssuesOff: 'Issues パネルを固定' },
+    es: { noLabel: 'Sin etiqueta', pinIssuesOn: 'Desfijar el panel Issues', pinIssuesOff: 'Fijar el panel Issues' },
+    fr: { noLabel: 'Sans étiquette', pinIssuesOn: 'Détacher le panneau Issues', pinIssuesOff: 'Épingler le panneau Issues' },
+    de: { noLabel: 'Ohne Label', pinIssuesOn: 'Issues-Fenster lösen', pinIssuesOff: 'Issues-Fenster anheften' },
+    ru: { noLabel: 'Без метки', pinIssuesOn: 'Открепить панель Issues', pinIssuesOff: 'Закрепить панель Issues' },
+    pt: { noLabel: 'Sem rótulo', pinIssuesOn: 'Desafixar o painel Issues', pinIssuesOff: 'Fixar o painel Issues' },
   }
-  for (const [locale, text] of Object.entries(NO_LABEL_TEXTS)) {
+  for (const [locale, dict] of Object.entries(SWITCHER_TEXTS)) {
     ctx.effect(
       () => {
         try {
-          return ctx.locale.register(SWITCHER_NS, locale, { noLabel: text })
+          return ctx.locale.register(SWITCHER_NS, locale, dict)
         } catch (reason: unknown) {
           // A hot reload can reapply before the prior disposer runs; the
           // existing dictionary already serves the key in that case.
@@ -253,6 +294,8 @@ export function apply(ctx: any): void {
     searchResultLimit: sessions.searchResultLimit,
     requestSessionRename: () => {},
     notifyArchivedNotOpenable: () => {},
+    issuesPinOnLabel: tSwitcher('pinIssuesOn'),
+    issuesPinOffLabel: tSwitcher('pinIssuesOff'),
     renameWorkspace: (workspaceId: WorkspaceId, title: string) =>
       workspaces.rename(workspaceId, title),
     deleteWorkspace: (workspaceId: WorkspaceId) => workspaces.delete(workspaceId),

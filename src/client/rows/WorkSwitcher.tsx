@@ -13,7 +13,7 @@ import type {
 } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import {
-  IconFolderCloseRegular,
+  IconFolderCloseRegular, IconPinFillRegular, IconPinOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
 import { ALL_WORKSPACES_KEY } from '../stores.ts'
@@ -59,6 +59,14 @@ export interface WorkSwitcherProps {
   onRenameRequest: (id: SessionId, currentTitle: string) => void
   /** Toggle a Session's Pinned-registry membership; the argument is the desired state after the click. */
   onTogglePin: (id: SessionId, pinned: boolean) => void
+  /** Whether the right Issues column is pinned open. */
+  issuesPinned: boolean
+  /** Toggle the pinned-open Issues column. */
+  onToggleIssuesPin: () => void
+  /** Tooltip/label when the Issues column is currently pinned (action: unpin). */
+  issuesPinOnLabel: string
+  /** Tooltip/label when the Issues column is not pinned (action: pin). */
+  issuesPinOffLabel: string
   useSessionStatus: WorkspaceBrowserProps['useSessionStatus']
   useSessionAccess: WorkspaceBrowserProps['useSessionAccess']
   useContextMenu: WorkspaceBrowserProps['useContextMenu']
@@ -89,6 +97,10 @@ export function WorkSwitcher({
   insertWorkspaceBefore,
   onRenameRequest,
   onTogglePin,
+  issuesPinned,
+  onToggleIssuesPin,
+  issuesPinOnLabel,
+  issuesPinOffLabel,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -217,6 +229,18 @@ export function WorkSwitcher({
 
   return (
     <div className={css.root}>
+      <div className={css.toolbar}>
+        <button
+          type="button"
+          className={clsx(css.pinToggle, issuesPinned && css.pinOn)}
+          aria-pressed={issuesPinned}
+          aria-label={issuesPinned ? issuesPinOnLabel : issuesPinOffLabel}
+          title={issuesPinned ? issuesPinOnLabel : issuesPinOffLabel}
+          onClick={onToggleIssuesPin}
+        >
+          {issuesPinned ? <IconPinFillRegular size={14} /> : <IconPinOutlineRegular size={14} />}
+        </button>
+      </div>
       <div className={css.tiles}>
         <button
           type="button"
