@@ -1001,6 +1001,10 @@ function reconcileManualOrder(memberIds, savedOrder, summaries, rowState) {
   }
   return [...pins, ...ordered, ...ordinary, ...archives];
 }
+function pinCurrentBlank(order, currentBlank) {
+  if (currentBlank === void 0) return [...order];
+  return [currentBlank, ...order.filter((id) => id !== currentBlank)];
+}
 function sessionVisible(session, current2, archived, archivedFilter) {
   if (session.origin === "subagent" || session.origin === "side") return false;
   if (session.blank && session.id !== current2) return false;
@@ -1083,6 +1087,7 @@ function deriveFlat(list, sessionIds, rowState, statuses) {
 }
 
 // src/client/stores.ts
+var FLAT_SESSION_ORDER_KEY = "__flat_session_order__";
 var ALL_WORKSPACES_KEY = "__all_workspaces__";
 function copySessionOrders(orders) {
   return Object.fromEntries(Object.entries(orders).map(([key, order]) => [key, [...order]]));
@@ -4292,6 +4297,21 @@ function tileHalf(e) {
   const rect = e.currentTarget.getBoundingClientRect();
   return e.clientX < rect.left + rect.width / 2 ? "before" : "after";
 }
+function sessionDragOrder(order, rows, drag, over) {
+  const source = rows.find((row) => row.id === drag.sessionId);
+  const target = rows.find((row) => row.id === over.id);
+  if (source === void 0 || target === void 0 || source.blank || source.pinned !== drag.pinned || target.pinned !== drag.pinned || source.id === target.id || !order.includes(source.id)) return void 0;
+  const section = rows.filter((row) => row.pinned === drag.pinned);
+  const sourceIndex = section.findIndex((row) => row.id === source.id);
+  const withoutSource = section.filter((row) => row.id !== source.id);
+  const insertAt = withoutSource.findIndex((row) => row.id === target.id) + (over.half === "after" ? 1 : 0);
+  if (insertAt === sourceIndex) return void 0;
+  const next = order.filter((id) => id !== source.id);
+  const targetIndex = next.indexOf(target.id);
+  if (targetIndex === -1) return void 0;
+  next.splice(targetIndex + (over.half === "after" ? 1 : 0), 0, source.id);
+  return pinCurrentBlank(next, rows.find((row) => row.blank)?.id);
+}
 function WorkSwitcher2({
   list,
   workspaces,
@@ -4309,6 +4329,9 @@ function WorkSwitcher2({
   insertWorkspaceBefore,
   onRenameRequest,
   onTogglePin,
+  orderBy,
+  sessionOrderByAccount,
+  setSessionOrder,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -4331,20 +4354,48 @@ function WorkSwitcher2({
   const visibleSet = (0, import_react3.useMemo)(() => new Set(visible), [visible]);
   const fallbackKey = activeWorkspaceKey !== ALL_WORKSPACES_KEY && !workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey) ? ALL_WORKSPACES_KEY : activeWorkspaceKey;
   const activeWorkspace = workspaces.find((workspace) => workspace.workspaceId === fallbackKey);
-  const scopedIds = (0, import_react3.useMemo)(() => {
+  const accountKey = activeWorkspace === void 0 ? FLAT_SESSION_ORDER_KEY : String(activeWorkspace.workspaceId);
+  const scopedMembers = (0, import_react3.useMemo)(() => {
     const members = activeWorkspace === void 0 ? visible : activeWorkspace.sessionIds;
-    return members.filter((id) => visibleSet.has(id) && list.byId[id] !== void 0).sort((a, b) => {
-      const left = list.byId[a];
-      const right = list.byId[b];
-      if (left === void 0 || right === void 0) return 0;
-      if (left.blank !== right.blank) return left.blank ? -1 : 1;
-      return left.updatedAt === right.updatedAt ? 0 : right.updatedAt - left.updatedAt;
-    });
+    return members.filter((id) => visibleSet.has(id) && list.byId[id] !== void 0);
   }, [activeWorkspace, list.byId, visible, visibleSet]);
+  const scopedIds = (0, import_react3.useMemo)(() => orderBy === "manual" ? reconcileManualOrder(scopedMembers, sessionOrderByAccount[accountKey], list.byId, rowState) : orderByRecency(scopedMembers, list.byId), [scopedMembers, orderBy, sessionOrderByAccount, accountKey, list.byId, rowState]);
+  const initialOrders = (0, import_react3.useMemo)(() => {
+    const orders = {};
+    for (const workspace of workspaces) {
+      const members = workspace.sessionIds.filter((id) => visibleSet.has(id) && list.byId[id] !== void 0);
+      orders[workspace.workspaceId] = reconcileManualOrder(members, sessionOrderByAccount[workspace.workspaceId], list.byId, rowState);
+    }
+    orders[FLAT_SESSION_ORDER_KEY] = reconcileManualOrder(visible, sessionOrderByAccount[FLAT_SESSION_ORDER_KEY], list.byId, rowState);
+    return orders;
+  }, [workspaces, visible, visibleSet, sessionOrderByAccount, list.byId, rowState]);
   const nodes = (0, import_react3.useMemo)(
     () => deriveFlat(list, scopedIds, rowState, statuses),
     [list, rowState, scopedIds, statuses]
   );
+  const [rowDrag, setRowDrag] = (0, import_react3.useState)(null);
+  const commitRowDrop = (0, import_react3.useCallback)((overId, half) => {
+    if (rowDrag === null) return;
+    const next = sessionDragOrder(scopedIds, nodes, rowDrag, { id: overId, half });
+    if (next !== void 0) setSessionOrder(accountKey, next, initialOrders);
+    setRowDrag(null);
+  }, [rowDrag, scopedIds, nodes, accountKey, setSessionOrder, initialOrders]);
+  const dragPropsFor = (node) => ({
+    start: () => {
+      setRowDrag({ sessionId: node.id, pinned: node.pinned, over: null });
+    },
+    active: rowDrag !== null && rowDrag.sessionId !== node.id,
+    marker: rowDrag?.over?.id === node.id ? rowDrag.over.half : null,
+    hover: (half) => {
+      setRowDrag((current2) => current2 === null ? current2 : { ...current2, over: { id: node.id, half } });
+    },
+    drop: (half) => {
+      commitRowDrop(node.id, half);
+    },
+    end: () => {
+      setRowDrag(null);
+    }
+  });
   const pinned = nodes.filter((node) => node.pinned);
   const base = nodes.filter((node) => !node.pinned);
   const needsYou = settings.showNeedsYou ? base.filter((node) => node.pendingInteraction !== void 0) : [];
@@ -4418,6 +4469,7 @@ function WorkSwitcher2({
       onOpen,
       onRenameRequest,
       onTogglePin,
+      drag: dragPropsFor(node),
       renderSlot,
       renderFactorySlot,
       useContextMenu,
@@ -5155,6 +5207,8 @@ function SwitcherSection(props) {
   const issuesPinned = props.useIssuesPinned((value) => value);
   const sectionSettings = (0, import_react6.useSyncExternalStore)(subscribeSectionSettings, getSectionSettings, getSectionSettings);
   const appearanceRequest = props.useSessionAppearanceRequest((value) => value);
+  const orderBy = props.useStore((state) => state.orderBy ?? "updated");
+  const sessionOrderByAccount = props.useStore((state) => state.sessionOrderByAccount ?? {});
   const lastSessionByWorkspace = (0, import_react6.useRef)(readLastSessionMap());
   (0, import_react6.useEffect)(() => {
     if (currentRowId === void 0) return;
@@ -5198,6 +5252,9 @@ function SwitcherSection(props) {
         home,
         settings: sectionSettings,
         activeWorkspaceKey,
+        orderBy,
+        sessionOrderByAccount,
+        setSessionOrder: props.actions.setSessionOrder,
         onSelectWorkspace: handleSelectWorkspace,
         onOpen: props.open,
         listIssues: props.listIssues,

@@ -16,10 +16,11 @@ import {
   IconFolderCloseRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
-import { ALL_WORKSPACES_KEY } from '../stores.ts'
+import { ALL_WORKSPACES_KEY, FLAT_SESSION_ORDER_KEY, type SessionOrderBy } from '../stores.ts'
 import type { SwitcherSectionSettings } from '../settings.ts'
 import {
-  deriveFlat, visibleSessionIds, type SessionNode, type SessionRowState,
+  deriveFlat, orderByRecency, pinCurrentBlank, reconcileManualOrder, visibleSessionIds,
+  type SessionNode, type SessionRowState,
 } from '../tree.ts'
 import { SessionNodeItem } from './Rows.tsx'
 import { encodeWorkspaceIcon } from '../workspace-icon.ts'
@@ -38,6 +39,37 @@ interface TileDragState {
 function tileHalf(e: { clientX: number; currentTarget: HTMLElement }): 'before' | 'after' {
   const rect = e.currentTarget.getBoundingClientRect()
   return e.clientX < rect.left + rect.width / 2 ? 'before' : 'after'
+}
+
+/** One in-flight session-row drag: source identity, its pin block, and the current marker. */
+interface RowDragState {
+  sessionId: SessionId
+  pinned: boolean
+  over: { id: SessionId; half: 'before' | 'after' } | null
+}
+
+/** Apply a visible drop to a complete account order without dropping hidden members. */
+function sessionDragOrder(
+  order: readonly SessionId[],
+  rows: readonly SessionNode[],
+  drag: RowDragState,
+  over: NonNullable<RowDragState['over']>,
+): SessionId[] | undefined {
+  const source = rows.find(row => row.id === drag.sessionId)
+  const target = rows.find(row => row.id === over.id)
+  if (source === undefined || target === undefined || source.blank
+    || source.pinned !== drag.pinned || target.pinned !== drag.pinned
+    || source.id === target.id || !order.includes(source.id)) return undefined
+  const section = rows.filter(row => row.pinned === drag.pinned)
+  const sourceIndex = section.findIndex(row => row.id === source.id)
+  const withoutSource = section.filter(row => row.id !== source.id)
+  const insertAt = withoutSource.findIndex(row => row.id === target.id) + (over.half === 'after' ? 1 : 0)
+  if (insertAt === sourceIndex) return undefined
+  const next = order.filter(id => id !== source.id)
+  const targetIndex = next.indexOf(target.id)
+  if (targetIndex === -1) return undefined
+  next.splice(targetIndex + (over.half === 'after' ? 1 : 0), 0, source.id)
+  return pinCurrentBlank(next, rows.find(row => row.blank)?.id)
 }
 
 /** Props of the switcher body, threaded from the browser root. */
@@ -62,6 +94,15 @@ export interface WorkSwitcherProps {
   onRenameRequest: (id: SessionId, currentTitle: string) => void
   /** Toggle a Session's Pinned-registry membership; the argument is the desired state after the click. */
   onTogglePin: (id: SessionId, pinned: boolean) => void
+  /** Session order mode and the saved manual orders per account. */
+  orderBy: SessionOrderBy
+  sessionOrderByAccount: Readonly<Record<string, readonly string[]>>
+  /** Persist a manual order for one account (switches the view to manual mode). */
+  setSessionOrder: (
+    accountKey: string,
+    order: readonly string[],
+    initialOrders: Readonly<Record<string, readonly string[]>>,
+  ) => void
   useSessionStatus: WorkspaceBrowserProps['useSessionStatus']
   useSessionAccess: WorkspaceBrowserProps['useSessionAccess']
   useContextMenu: WorkspaceBrowserProps['useContextMenu']
@@ -93,6 +134,9 @@ export function WorkSwitcher({
   insertWorkspaceBefore,
   onRenameRequest,
   onTogglePin,
+  orderBy,
+  sessionOrderByAccount,
+  setSessionOrder,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -118,24 +162,46 @@ export function WorkSwitcher({
     ? ALL_WORKSPACES_KEY
     : activeWorkspaceKey
   const activeWorkspace = workspaces.find(workspace => workspace.workspaceId === fallbackKey)
-  const scopedIds = useMemo(() => {
+  const accountKey = activeWorkspace === undefined ? FLAT_SESSION_ORDER_KEY : String(activeWorkspace.workspaceId)
+  const scopedMembers = useMemo(() => {
     const members = activeWorkspace === undefined ? visible : activeWorkspace.sessionIds
-    return members
-      .filter(id => visibleSet.has(id) && list.byId[id] !== undefined)
-      .sort((a, b) => {
-        const left = list.byId[a]
-        const right = list.byId[b]
-        /* v8 ignore next -- scopedIds is filtered to known summaries. */
-        if (left === undefined || right === undefined) return 0
-        if (left.blank !== right.blank) return left.blank ? -1 : 1
-        return left.updatedAt === right.updatedAt ? 0 : right.updatedAt - left.updatedAt
-      })
+    return members.filter(id => visibleSet.has(id) && list.byId[id] !== undefined)
   }, [activeWorkspace, list.byId, visible, visibleSet])
+  const scopedIds = useMemo(() => (orderBy === 'manual'
+    ? reconcileManualOrder(scopedMembers, sessionOrderByAccount[accountKey], list.byId, rowState)
+    : orderByRecency(scopedMembers, list.byId)), [scopedMembers, orderBy, sessionOrderByAccount, accountKey, list.byId, rowState])
+  // Per-account orders captured when a drag switches the view into manual mode.
+  const initialOrders = useMemo(() => {
+    const orders: Record<string, readonly string[]> = {}
+    for (const workspace of workspaces) {
+      const members = workspace.sessionIds.filter(id => visibleSet.has(id) && list.byId[id] !== undefined)
+      orders[workspace.workspaceId] = reconcileManualOrder(members, sessionOrderByAccount[workspace.workspaceId], list.byId, rowState)
+    }
+    orders[FLAT_SESSION_ORDER_KEY] = reconcileManualOrder(visible, sessionOrderByAccount[FLAT_SESSION_ORDER_KEY], list.byId, rowState)
+    return orders
+  }, [workspaces, visible, visibleSet, sessionOrderByAccount, list.byId, rowState])
 
   const nodes: readonly SessionNode[] = useMemo(
     () => deriveFlat(list, scopedIds, rowState, statuses),
     [list, rowState, scopedIds, statuses],
   )
+  const [rowDrag, setRowDrag] = useState<RowDragState | null>(null)
+  const commitRowDrop = useCallback((overId: SessionId, half: 'before' | 'after'): void => {
+    if (rowDrag === null) return
+    const next = sessionDragOrder(scopedIds, nodes, rowDrag, { id: overId, half })
+    if (next !== undefined) setSessionOrder(accountKey, next, initialOrders)
+    setRowDrag(null)
+  }, [rowDrag, scopedIds, nodes, accountKey, setSessionOrder, initialOrders])
+  const dragPropsFor = (node: SessionNode) => ({
+    start: () => { setRowDrag({ sessionId: node.id, pinned: node.pinned, over: null }) },
+    active: rowDrag !== null && rowDrag.sessionId !== node.id,
+    marker: rowDrag?.over?.id === node.id ? rowDrag.over.half : null,
+    hover: (half: 'before' | 'after') => {
+      setRowDrag(current => current === null ? current : { ...current, over: { id: node.id, half } })
+    },
+    drop: (half: 'before' | 'after') => { commitRowDrop(node.id, half) },
+    end: () => { setRowDrag(null) },
+  })
   const pinned = nodes.filter(node => node.pinned)
   // Every Session appears in at most one section, by priority: Needs you >
   // Working > Today. Pinned rows live only in the Pinned section above. This
@@ -226,6 +292,7 @@ export function WorkSwitcher({
       onOpen={onOpen}
       onRenameRequest={onRenameRequest}
       onTogglePin={onTogglePin}
+      drag={dragPropsFor(node)}
       renderSlot={renderSlot}
       renderFactorySlot={renderFactorySlot}
       useContextMenu={useContextMenu}
