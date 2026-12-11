@@ -165,6 +165,11 @@ export function WorkSwitcher({
       count: members.length,
       running: members.some(id => runningSessionIds.has(id)),
       pending: members.some(id => statuses.get(id)?.pendingInteraction !== undefined),
+      unreadDone: members.some(id => {
+        const status = statuses.get(id)
+        return status?.completionUnread === true && status.completionFailed !== true
+      }),
+      unreadFailed: members.some(id => statuses.get(id)?.completionFailed === true),
     }
   })
   const shownTiles = tilesExpanded ? tiles : tiles.slice(0, TILE_LIMIT)
@@ -293,7 +298,22 @@ export function WorkSwitcher({
                 <span className={css.tileCount}>{tile.count}</span> {t('section.sessions')}
               </span>
             </span>
-            {tile.pending && <span className={css.pendingDot} />}
+            {(tile.unreadFailed || tile.unreadDone || tile.pending) && (
+              <span className={css.tileBadges}>
+                {tile.unreadFailed && (
+                  <span className={clsx(css.statusDot, css.dotFailed)} role="img"
+                    aria-label={t('status.failed')} title={t('status.failed')} />
+                )}
+                {tile.unreadDone && (
+                  <span className={clsx(css.statusDot, css.dotDone)} role="img"
+                    aria-label={t('status.unread')} title={t('status.unread')} />
+                )}
+                {tile.pending && (
+                  <span className={clsx(css.statusDot, css.dotPending)} role="img"
+                    aria-label={t('section.needsYou')} title={t('section.needsYou')} />
+                )}
+              </span>
+            )}
           </div>
         ))}
       </div>

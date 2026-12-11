@@ -1200,7 +1200,11 @@ var classMap = {
     "tileMeta": "ws_072743",
     "tileCount": "ws_05cc67",
     "tileSpinner": "ws_aeecf0",
-    "pendingDot": "ws_a9a789",
+    "tileBadges": "ws_91e8b2",
+    "statusDot": "ws_f3346b",
+    "dotPending": "ws_f63730",
+    "dotDone": "ws_45bf30",
+    "dotFailed": "ws_ffe1a4",
     "more": "ws_7b122e",
     "sections": "ws_3b26a5",
     "section": "ws_de203d",
@@ -2427,8 +2431,9 @@ function injectStyles() {
 /* Inline spinner before the count on a Workspace card with live activity. */
 .ws_aeecf0 {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
+  color: var(--dsw-alias-state-business-primary);
   border-radius: 50%;
   border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
   border-top-color: currentColor;
@@ -2440,15 +2445,33 @@ function injectStyles() {
   to { transform: rotate(360deg); }
 }
 
-.ws_a9a789 {
+/* Status dots in a card corner: distinct colors per state. */
+.ws_91e8b2 {
   position: absolute;
   top: 8px;
   right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ws_f3346b {
   width: 6px;
   height: 6px;
   corner-shape: round;
   border-radius: 50%;
+}
+
+.ws_f63730 {
   background: var(--dsw-alias-state-warn-primary);
+}
+
+.ws_45bf30 {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.ws_ffe1a4 {
+  background: var(--dsw-alias-state-error-primary);
 }
 
 .ws_7b122e {
@@ -4164,7 +4187,12 @@ function WorkSwitcher2({
       color: workspace.color,
       count: members.length,
       running: members.some((id) => runningSessionIds.has(id)),
-      pending: members.some((id) => statuses.get(id)?.pendingInteraction !== void 0)
+      pending: members.some((id) => statuses.get(id)?.pendingInteraction !== void 0),
+      unreadDone: members.some((id) => {
+        const status = statuses.get(id);
+        return status?.completionUnread === true && status.completionFailed !== true;
+      }),
+      unreadFailed: members.some((id) => statuses.get(id)?.completionFailed === true)
     };
   });
   const shownTiles = tilesExpanded ? tiles : tiles.slice(0, TILE_LIMIT);
@@ -4304,7 +4332,35 @@ function WorkSwitcher2({
                 t("section.sessions")
               ] })
             ] }),
-            tile.pending && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.pendingDot })
+            (tile.unreadFailed || tile.unreadDone || tile.pending) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.tileBadges, children: [
+              tile.unreadFailed && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                "span",
+                {
+                  className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotFailed),
+                  role: "img",
+                  "aria-label": t("status.failed"),
+                  title: t("status.failed")
+                }
+              ),
+              tile.unreadDone && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                "span",
+                {
+                  className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotDone),
+                  role: "img",
+                  "aria-label": t("status.unread"),
+                  title: t("status.unread")
+                }
+              ),
+              tile.pending && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                "span",
+                {
+                  className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotPending),
+                  role: "img",
+                  "aria-label": t("section.needsYou"),
+                  title: t("section.needsYou")
+                }
+              )
+            ] })
           ]
         },
         tile.key

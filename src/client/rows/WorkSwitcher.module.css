@@ -129,8 +129,9 @@
 /* Inline spinner before the count on a Workspace card with live activity. */
 .tileSpinner {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
+  color: var(--dsw-alias-state-business-primary);
   border-radius: 50%;
   border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
   border-top-color: currentColor;
@@ -142,15 +143,33 @@
   to { transform: rotate(360deg); }
 }
 
-.pendingDot {
+/* Status dots in a card corner: distinct colors per state. */
+.tileBadges {
   position: absolute;
   top: 8px;
   right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.statusDot {
   width: 6px;
   height: 6px;
   corner-shape: round;
   border-radius: 50%;
+}
+
+.dotPending {
   background: var(--dsw-alias-state-warn-primary);
+}
+
+.dotDone {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.dotFailed {
+  background: var(--dsw-alias-state-error-primary);
 }
 
 .more {
