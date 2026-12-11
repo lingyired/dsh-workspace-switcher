@@ -75,7 +75,7 @@ function updateSectionSettings(patch) {
   for (const listener of listeners) listener();
 }
 
-// src/client/SwitcherSettingsItem.tsx
+// src/client/SwitcherSettingsSection.tsx
 var import_react = require("react");
 var import_jsx_runtime = require("react/jsx-runtime");
 var rowStyle = {
@@ -83,7 +83,7 @@ var rowStyle = {
   alignItems: "center",
   justifyContent: "space-between",
   gap: 12,
-  padding: "10px 0",
+  padding: "12px 0",
   borderBottom: "0.5px solid var(--dsw-alias-border-l2)",
   fontSize: 13,
   color: "var(--dsw-alias-label-primary)",
@@ -95,59 +95,48 @@ var checkboxStyle = {
   accentColor: "var(--dsw-alias-brand-primary)",
   cursor: "pointer"
 };
-function SwitcherSettingsItem() {
+function SwitcherSettingsSection() {
   const settings = (0, import_react.useSyncExternalStore)(subscribeSectionSettings, getSectionSettings, getSectionSettings);
-  const [open, setOpen] = (0, import_react.useState)(false);
   const rows = [
-    { key: "showNeedsYou", label: "\u663E\u793A\u300C\u5F85\u4F60\u5904\u7406\u300D\u533A" },
-    { key: "showWorking", label: "\u663E\u793A\u300C\u8FDB\u884C\u4E2D\u300D\u533A" },
-    { key: "showToday", label: "\u663E\u793A\u300C\u4ECA\u5929\u300D\u533A" }
+    { key: "showNeedsYou", label: "\u5F85\u4F60\u5904\u7406", hint: "\u7B49\u4F60\u5BA1\u6279\u3001\u56DE\u7B54\u6216\u786E\u8BA4\u8BA1\u5212\u7684\u4F1A\u8BDD\u3002" },
+    { key: "showWorking", label: "\u8FDB\u884C\u4E2D", hint: "\u6B63\u5728\u751F\u6210\uFF0C\u6216\u5DF2\u5B8C\u6210\u4F46\u4F60\u8FD8\u6CA1\u6253\u5F00\u770B\u8FC7\u7684\u4F1A\u8BDD\u3002" },
+    { key: "showToday", label: "\u4ECA\u5929", hint: "\u5176\u4F59\u4F1A\u8BDD\u7684\u9ED8\u8BA4\u5217\u8868\u3002" }
   ];
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { width: "100%", boxSizing: "border-box" }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
-      "button",
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: "2px 0" }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600, lineHeight: "28px", color: "var(--dsw-alias-label-primary)" }, children: "\u5DE5\u4F5C\u533A\u5207\u6362\u5668" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { style: { margin: 0, fontSize: 12.5, lineHeight: "19px", color: "var(--dsw-alias-label-tertiary)" }, children: "\u9009\u62E9\u5DE6\u4FA7\u5DE5\u4F5C\u533A\u4E0B\u9762\u663E\u793A\u54EA\u4E9B\u5206\u533A\u3002\u5173\u6389\u7684\u5206\u533A\u91CC\u7684\u4F1A\u8BDD\u4E0D\u4F1A\u4E22\uFF0C\u4F1A\u6309\u300C\u5F85\u4F60\u5904\u7406 \u2192 \u8FDB\u884C\u4E2D \u2192 \u4ECA\u5929\u300D\u7684\u987A\u5E8F\u843D\u5230\u4E0B\u4E00\u4E2A\u5F00\u7740\u7684\u5206\u533A\u3002" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+      display: "flex",
+      flexDirection: "column",
+      marginTop: 8,
+      padding: "0 14px",
+      border: "0.5px solid var(--dsw-alias-border-l2)",
+      borderRadius: "var(--dsw-radius-lg)",
+      background: "var(--dsw-alias-bg-layer-1)"
+    }, children: rows.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+      "label",
       {
-        type: "button",
-        onClick: () => {
-          setOpen((current2) => !current2);
-        },
-        style: {
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          width: "100%",
-          padding: "16px 0",
-          border: "none",
-          borderBottom: "1px solid var(--dsw-alias-border-l2)",
-          background: "transparent",
-          cursor: "pointer",
-          font: "inherit",
-          color: "inherit",
-          textAlign: "left"
-        },
+        style: index === rows.length - 1 ? { ...rowStyle, borderBottom: "none" } : rowStyle,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { style: { display: "flex", flexDirection: "column", flex: 1, gap: 4, minWidth: 0 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 14, lineHeight: "22px", color: "var(--dsw-alias-label-primary)" }, children: "\u5DE5\u4F5C\u533A\u5207\u6362\u5668" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 12, lineHeight: "18px", color: "var(--dsw-alias-label-tertiary)" }, children: "\u9009\u62E9\u4E0B\u65B9\u663E\u793A\u54EA\u4E9B\u5206\u533A\u3002" })
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { style: { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 13, color: "var(--dsw-alias-label-primary)" }, children: row.label }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)" }, children: row.hint })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { flex: "none", color: "var(--dsw-alias-label-tertiary)", transition: "transform .16s ease", transform: open ? "rotate(180deg)" : "none" }, children: "\u25BE" })
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "input",
+            {
+              type: "checkbox",
+              style: checkboxStyle,
+              checked: settings[row.key],
+              onChange: (event) => {
+                updateSectionSettings({ [row.key]: event.target.checked });
+              }
+            }
+          )
         ]
-      }
-    ),
-    open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { display: "flex", flexDirection: "column", padding: "2px 0 12px" }, children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { style: rowStyle, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: row.label }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-        "input",
-        {
-          type: "checkbox",
-          style: checkboxStyle,
-          checked: settings[row.key],
-          onChange: (event) => {
-            updateSectionSettings({ [row.key]: event.target.checked });
-          }
-        }
-      )
-    ] }, row.key)) })
+      },
+      row.key
+    )) })
   ] });
 }
 
@@ -5103,11 +5092,12 @@ function apply(ctx) {
     }
     for (const listener of issuesPinnedListeners) listener();
   };
-  ctx.effect(() => ctx.slots.inject("settings.general.item", () => ctx.slots.register({
-    name: "settings.general.item",
+  ctx.effect(() => ctx.slots.inject("settings.section", () => ctx.slots.register({
+    name: "settings.section",
     id: "dsh-workspace-switcher",
-    order: 300
-  }, SwitcherSettingsItem)), "dsh-workspace-switcher: settings item");
+    order: 50,
+    label: () => "\u5DE5\u4F5C\u533A\u5207\u6362\u5668"
+  }, SwitcherSettingsSection)), "dsh-workspace-switcher: settings section");
   if (sidebarRight !== void 0 && sidebarRightTabs !== void 0) {
     const t = ctx.locale.bind("workspace");
     const issuePanelInjected = () => ({

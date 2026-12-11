@@ -24,7 +24,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { workspaceDisplayTitle } from './default-workspace.ts'
 import { getSectionSettings, subscribeSectionSettings } from './settings.ts'
-import { SwitcherSettingsItem } from './SwitcherSettingsItem.tsx'
+import { SwitcherSettingsSection } from './SwitcherSettingsSection.tsx'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {
@@ -297,11 +297,12 @@ export function apply(ctx: any): void {
   }
   // Section visibility lives in a module store (see settings.ts), read by the
   // switcher body and written by the Settings row below.
-  ctx.effect(() => ctx.slots.inject('settings.general.item', () => ctx.slots.register({
-    name: 'settings.general.item',
+  ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section',
     id: 'dsh-workspace-switcher',
-    order: 300,
-  }, SwitcherSettingsItem as any)), 'dsh-workspace-switcher: settings item')
+    order: 50,
+    label: () => '工作区切换器',
+  }, SwitcherSettingsSection as any)), 'dsh-workspace-switcher: settings section')
   if (sidebarRight !== undefined && sidebarRightTabs !== undefined) {
     const t = ctx.locale.bind('workspace')
     const issuePanelInjected = (): IssuesPanelInjected => ({
