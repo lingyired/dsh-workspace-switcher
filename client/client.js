@@ -4048,6 +4048,12 @@ function WorkSwitcher2({
   const needsYou = nodes.filter((node) => node.pendingInteraction !== void 0);
   const working = nodes.filter((node) => node.running || node.runningSubagentCount > 0);
   const today = nodes.filter((node) => !node.pinned);
+  const sessionRunning = (id) => {
+    if ((statuses.get(id)?.running ?? list.byId[id]?.running) === true) return true;
+    const catalog = list.projectionsBySession[id]?.values.subagentCatalog;
+    return catalog?.some((child) => (statuses.get(child.id)?.running ?? list.byId[child.id]?.running) === true) ?? false;
+  };
+  const runningSessionIds = new Set(visible.filter(sessionRunning));
   const tiles = workspaces.map((workspace) => {
     const members = workspace.sessionIds.filter((id) => visibleSet.has(id));
     return {
@@ -4058,7 +4064,7 @@ function WorkSwitcher2({
       icon: workspace.icon,
       color: workspace.color,
       count: members.length,
-      running: members.some((id) => statuses.get(id)?.running ?? false),
+      running: members.some((id) => runningSessionIds.has(id)),
       pending: members.some((id) => statuses.get(id)?.pendingInteraction !== void 0)
     };
   });

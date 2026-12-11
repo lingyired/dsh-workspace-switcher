@@ -138,6 +138,15 @@ export function WorkSwitcher({
   // Pinned Sessions render only in the dedicated Pinned section above; the
   // Today list keeps the unpinned remainder so a pinned row is not duplicated.
   const today = nodes.filter(node => !node.pinned)
+  // A Session counts as live when it is running itself or has a running
+  // sub-agent. Read both the live status map and the list summary so the tile
+  // badge matches the "Working" section even when one source lags.
+  const sessionRunning = (id: SessionId): boolean => {
+    if ((statuses.get(id)?.running ?? list.byId[id]?.running) === true) return true
+    const catalog = list.projectionsBySession[id]?.values.subagentCatalog
+    return catalog?.some(child => (statuses.get(child.id)?.running ?? list.byId[child.id]?.running) === true) ?? false
+  }
+  const runningSessionIds = new Set(visible.filter(sessionRunning))
   const tiles = workspaces.map((workspace) => {
     const members = workspace.sessionIds.filter(id => visibleSet.has(id))
     return {
@@ -148,7 +157,7 @@ export function WorkSwitcher({
       icon: workspace.icon,
       color: workspace.color,
       count: members.length,
-      running: members.some(id => (statuses.get(id)?.running ?? false)),
+      running: members.some(id => runningSessionIds.has(id)),
       pending: members.some(id => statuses.get(id)?.pendingInteraction !== undefined),
     }
   })
