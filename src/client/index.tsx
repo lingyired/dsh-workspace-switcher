@@ -33,7 +33,8 @@ import type {
 import { ALL_WORKSPACES_KEY, createWorkspaceViewStore } from './stores.ts'
 import { currentRowSessionId, type SessionRowState } from './tree.ts'
 import { WorkSwitcher } from './rows/WorkSwitcher.tsx'
-import type { WorkspaceBrowserProps } from './contract/slots.ts'
+import { SessionAppearanceEditor } from './rows/SessionAppearanceEditor.tsx'
+import type { SessionAppearanceRequest, WorkspaceBrowserProps } from './contract/slots.ts'
 import { ISSUES_ID, ISSUES_KIND, issuesDefinition } from './issues/definition.ts'
 import { IssuesPanel, type IssuesPanelInjected } from './issues/IssuesPanel.tsx'
 import { injectStyles } from '../style.js'
@@ -108,6 +109,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
   const currentRowId = currentRowSessionId(list)
   const issuesPinned = props.useIssuesPinned((value) => value)
   const sectionSettings = useSyncExternalStore(subscribeSectionSettings, getSectionSettings, getSectionSettings)
+  const appearanceRequest = props.useSessionAppearanceRequest((value) => value)
   // Remember the Session currently open in each Workspace so switching tiles
   // can return to it later.
   const lastSessionByWorkspace = useRef<Record<string, string>>(readLastSessionMap())
@@ -145,7 +147,9 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     // openIssuesPanel is a stable injected callback; excluded to avoid reopens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [issuesPinned, selectedWorkspaceId, currentRowId])
-  return <WorkSwitcher
+  return (
+    <>
+      <WorkSwitcher
     list={list}
     workspaces={workspaces}
     rowState={rowState}
@@ -170,8 +174,19 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     useContextMenuOpener={props.useContextMenuOpener}
     renderSlot={props.renderSlot ?? noopRenderSlot}
     renderFactorySlot={props.renderFactorySlot ?? noopRenderFactorySlot}
-    t={props.t}
-  />
+        t={props.t}
+      />
+      {appearanceRequest !== null && (
+        <SessionAppearanceEditor
+          key={appearanceRequest.sessionId}
+          request={appearanceRequest}
+          settle={props.settleSessionAppearance}
+          save={props.setSessionAppearance}
+          t={props.t}
+        />
+      )}
+    </>
+  )
 }
 
 /** Drop a direct child row slot call unused in the switcher. */
@@ -223,6 +238,29 @@ export function apply(ctx: any): void {
   const hostInfo: HostObservable<unknown> = {
     getSnapshot: () => ctx.remote.$host,
     subscribe: (listener: () => void) => ctx.on('connection/reset', listener),
+  }
+  // The row "图标与颜色" action lives on the built-in ui-workspace context menu
+  // and feeds the built-in WorkspaceBrowser's appearance store. Our plugin
+  // replaces that browser, so adopt the built-in occupant's injected hooks (the
+  // request store + settle) to render the editor ourselves — otherwise the menu
+  // item opens nothing.
+  let sessionAppearanceRequest: HostObservable<SessionAppearanceRequest | null> = constantObservable(null)
+  let settleSessionAppearance = (): void => {}
+  try {
+    const entries = ctx.slots.entriesOfSlot('sidebar.workspaces') as readonly {
+      children?: unknown
+      inject?: (...args: never[]) => Record<string, unknown>
+    }[]
+    const builtin = entries.find(entry => entry.children !== undefined && typeof entry.inject === 'function')
+    const injectedBuiltin = builtin?.inject?.() as
+      { hooks?: { sessionAppearanceRequest?: HostObservable<SessionAppearanceRequest | null> }; settleSessionAppearance?: () => void } | undefined
+    const request = injectedBuiltin?.hooks?.sessionAppearanceRequest
+    if (request !== undefined) {
+      sessionAppearanceRequest = request
+      if (typeof injectedBuiltin?.settleSessionAppearance === 'function') settleSessionAppearance = injectedBuiltin.settleSessionAppearance
+    }
+  } catch (reason: unknown) {
+    console.warn('could not reach the built-in appearance wiring:', reason)
   }
   const openIssuesPanel = (workspaceId: WorkspaceId, issueNumber?: number): void => {
     try {
@@ -332,7 +370,7 @@ export function apply(ctx: any): void {
   }
   const injected = (): Record<string, unknown> => ({
     settleWorkspaceAction: () => {},
-    settleSessionAppearance: () => {},
+    settleSessionAppearance,
     setSessionAppearance: (sessionId: SessionId, appearance: unknown) =>
       workspaces.setSessionAppearance(sessionId, appearance),
     startSession: (workspaceId?: WorkspaceId, options?: unknown) =>
@@ -374,7 +412,7 @@ export function apply(ctx: any): void {
     setDirectoryBusy: () => {},
     hooks: {
       workspaceActionRequest: constantObservable(null),
-      sessionAppearanceRequest: constantObservable(null),
+      sessionAppearanceRequest,
       contextMenuOpener: ctx.contextMenus.opener,
       directoryFlow: constantObservable(false),
       hostInfo,
