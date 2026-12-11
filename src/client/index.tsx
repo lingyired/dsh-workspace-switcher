@@ -21,7 +21,7 @@
  * (rows, icons, appearance editor, issues chips, styles) is copied into this
  * package; only the tiny assembly below is plugin-specific.
  */
-import { type ReactNode, useEffect, useMemo } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef } from 'react'
 import { workspaceDisplayTitle } from './default-workspace.ts'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -67,6 +67,19 @@ const noopRenderSlot = (): null => null
 const noopRenderFactorySlot = (): null => null
 /** Browser-local flag keeping the right Issues column pinned open. */
 const ISSUES_PIN_KEY = 'dsh-workspace-switcher:issues-pinned'
+/** Browser-local map of Workspace id → the Session last opened in it. */
+const LAST_SESSION_KEY = 'dsh-workspace-switcher:last-session'
+
+/** Read the remembered last-Session map, tolerating absent/corrupt storage. */
+function readLastSessionMap(): Record<string, string> {
+  try {
+    const raw = globalThis.localStorage?.getItem(LAST_SESSION_KEY)
+    const parsed: unknown = raw === null || raw === undefined ? {} : JSON.parse(raw)
+    return typeof parsed === 'object' && parsed !== null ? parsed as Record<string, string> : {}
+  } catch {
+    return {}
+  }
+}
 
 function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): ReactNode {
   const list = props.useSessions(state => state)
@@ -92,6 +105,30 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
   )
   const currentRowId = currentRowSessionId(list)
   const issuesPinned = props.useIssuesPinned((value) => value)
+  // Remember the Session currently open in each Workspace so switching tiles
+  // can return to it later.
+  const lastSessionByWorkspace = useRef<Record<string, string>>(readLastSessionMap())
+  useEffect(() => {
+    if (currentRowId === undefined) return
+    const workspace = workspaces.find(candidate => candidate.sessionIds.includes(currentRowId))
+    if (workspace === undefined) return
+    const map = lastSessionByWorkspace.current
+    if (map[workspace.workspaceId] === currentRowId) return
+    map[workspace.workspaceId] = currentRowId
+    try { globalThis.localStorage?.setItem(LAST_SESSION_KEY, JSON.stringify(map)) } catch { /* storage unavailable */ }
+  }, [currentRowId, workspaces])
+  const handleSelectWorkspace = (key: string): void => {
+    // Selecting the already-active tile is a no-op (don't yank the Session).
+    if (key === activeWorkspaceKey) return
+    props.actions.setActiveWorkspaceKey(key)
+    if (key === ALL_WORKSPACES_KEY) return
+    const remembered = lastSessionByWorkspace.current[key]
+    if (remembered === undefined || remembered === currentRowId) return
+    const workspace = workspaces.find(candidate => candidate.workspaceId === key)
+    if (workspace === undefined || !workspace.sessionIds.includes(remembered as SessionId)) return
+    if (list.byId[remembered] === undefined) return
+    props.open(remembered as SessionId)
+  }
   const selectedWorkspaceId = activeWorkspaceKey !== ALL_WORKSPACES_KEY
     && workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey)
     ? activeWorkspaceKey as WorkspaceId
@@ -115,7 +152,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     now={Date.now()}
     home={home}
     activeWorkspaceKey={activeWorkspaceKey}
-    onSelectWorkspace={props.actions.setActiveWorkspaceKey}
+    onSelectWorkspace={handleSelectWorkspace}
     onOpen={props.open}
     listIssues={props.listIssues}
     openIssuesPanel={props.openIssuesPanel}

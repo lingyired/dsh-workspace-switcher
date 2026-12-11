@@ -4792,6 +4792,16 @@ function constantObservable(value) {
 var noopRenderSlot = () => null;
 var noopRenderFactorySlot = () => null;
 var ISSUES_PIN_KEY = "dsh-workspace-switcher:issues-pinned";
+var LAST_SESSION_KEY = "dsh-workspace-switcher:last-session";
+function readLastSessionMap() {
+  try {
+    const raw = globalThis.localStorage?.getItem(LAST_SESSION_KEY);
+    const parsed = raw === null || raw === void 0 ? {} : JSON.parse(raw);
+    return typeof parsed === "object" && parsed !== null ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 function SwitcherSection(props) {
   const list = props.useSessions((state) => state);
   const storedWorkspaces = props.useWorkspaces((state) => state.items);
@@ -4816,6 +4826,30 @@ function SwitcherSection(props) {
   );
   const currentRowId = currentRowSessionId(list);
   const issuesPinned = props.useIssuesPinned((value) => value);
+  const lastSessionByWorkspace = (0, import_react4.useRef)(readLastSessionMap());
+  (0, import_react4.useEffect)(() => {
+    if (currentRowId === void 0) return;
+    const workspace = workspaces.find((candidate) => candidate.sessionIds.includes(currentRowId));
+    if (workspace === void 0) return;
+    const map = lastSessionByWorkspace.current;
+    if (map[workspace.workspaceId] === currentRowId) return;
+    map[workspace.workspaceId] = currentRowId;
+    try {
+      globalThis.localStorage?.setItem(LAST_SESSION_KEY, JSON.stringify(map));
+    } catch {
+    }
+  }, [currentRowId, workspaces]);
+  const handleSelectWorkspace = (key) => {
+    if (key === activeWorkspaceKey) return;
+    props.actions.setActiveWorkspaceKey(key);
+    if (key === ALL_WORKSPACES_KEY) return;
+    const remembered = lastSessionByWorkspace.current[key];
+    if (remembered === void 0 || remembered === currentRowId) return;
+    const workspace = workspaces.find((candidate) => candidate.workspaceId === key);
+    if (workspace === void 0 || !workspace.sessionIds.includes(remembered)) return;
+    if (list.byId[remembered] === void 0) return;
+    props.open(remembered);
+  };
   const selectedWorkspaceId = activeWorkspaceKey !== ALL_WORKSPACES_KEY && workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey) ? activeWorkspaceKey : void 0;
   (0, import_react4.useEffect)(() => {
     if (!issuesPinned || selectedWorkspaceId === void 0) return;
@@ -4833,7 +4867,7 @@ function SwitcherSection(props) {
       now: Date.now(),
       home,
       activeWorkspaceKey,
-      onSelectWorkspace: props.actions.setActiveWorkspaceKey,
+      onSelectWorkspace: handleSelectWorkspace,
       onOpen: props.open,
       listIssues: props.listIssues,
       openIssuesPanel: props.openIssuesPanel,
