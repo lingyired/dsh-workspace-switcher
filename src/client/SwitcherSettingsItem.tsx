@@ -1,24 +1,14 @@
 /**
  * Settings row for the workspace switcher: toggles which status sections the
  * switcher shows below the Workspace tiles. Registered into the app's
- * `settings.general.item` slot; state lives in the shared switcher settings
- * observable so the sidebar updates the moment a toggle flips.
+ * `settings.general.item` slot; reads/writes the shared section-settings store
+ * so the sidebar updates the moment a toggle flips.
  */
-import { type ReactNode, useState } from 'react'
-import type {
-  HostObservable, InjectFace, PropsHooks,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SwitcherSectionSettings } from './settings.ts'
-
-/** Injected writes the row drives. */
-interface SwitcherSettingsInjected {
-  updateSettings: (patch: Partial<SwitcherSectionSettings>) => void
-}
-
-/** Props assembled by the settings.general.item seat. */
-export type SwitcherSettingsItemProps =
-  PropsHooks<{ switcherSettings: HostObservable<SwitcherSectionSettings> }>
-  & InjectFace<SwitcherSettingsInjected>
+import { type ReactNode, useState, useSyncExternalStore } from 'react'
+import {
+  getSectionSettings, subscribeSectionSettings, updateSectionSettings,
+  type SwitcherSectionSettings,
+} from './settings.ts'
 
 const rowStyle = {
   display: 'flex',
@@ -41,12 +31,10 @@ const checkboxStyle = {
 
 /**
  * Render the switcher's section-visibility settings.
- * @param props - the shared settings observable and its updater.
  * @returns a collapsible settings block.
  */
-export function SwitcherSettingsItem(props: SwitcherSettingsItemProps): ReactNode {
-  const settings = props.useSwitcherSettings(value => value)
-  const { updateSettings } = props
+export function SwitcherSettingsItem(): ReactNode {
+  const settings = useSyncExternalStore(subscribeSectionSettings, getSectionSettings, getSectionSettings)
   const [open, setOpen] = useState(false)
   const rows: { key: keyof SwitcherSectionSettings; label: string }[] = [
     { key: 'showNeedsYou', label: '显示「待你处理」区' },
@@ -83,7 +71,7 @@ export function SwitcherSettingsItem(props: SwitcherSettingsItemProps): ReactNod
                 type="checkbox"
                 style={checkboxStyle}
                 checked={settings[row.key]}
-                onChange={(event) => { updateSettings({ [row.key]: event.target.checked }) }}
+                onChange={(event) => { updateSectionSettings({ [row.key]: event.target.checked }) }}
               />
             </label>
           ))}

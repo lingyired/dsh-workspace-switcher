@@ -1,7 +1,8 @@
 /**
  * Workspace-switcher section visibility, persisted browser-locally so the
- * choice survives reloads and restarts. Kept tiny and framework-free so both
- * the switcher body and the Settings row read the same shape.
+ * choice survives reloads and restarts. A tiny module-level snapshot store is
+ * shared by the switcher body (reads) and the Settings row (writes) without
+ * depending on slot inject-hook plumbing.
  */
 
 /** Which of the switcher's status sections are shown below the Workspace tiles. */
@@ -24,11 +25,7 @@ export const DEFAULT_SECTION_SETTINGS: SwitcherSectionSettings = {
   showToday: true,
 }
 
-/**
- * Read the persisted section settings, tolerating absent or corrupt storage.
- * @returns the stored settings merged over the defaults.
- */
-export function readSectionSettings(): SwitcherSectionSettings {
+function load(): SwitcherSectionSettings {
   try {
     const raw = globalThis.localStorage?.getItem(SETTINGS_KEY)
     const parsed: unknown = raw === null || raw === undefined ? {} : JSON.parse(raw)
@@ -37,4 +34,25 @@ export function readSectionSettings(): SwitcherSectionSettings {
   } catch {
     return { ...DEFAULT_SECTION_SETTINGS }
   }
+}
+
+let current: SwitcherSectionSettings = load()
+const listeners = new Set<() => void>()
+
+/** Current section settings snapshot (stable identity until they change). */
+export function getSectionSettings(): SwitcherSectionSettings {
+  return current
+}
+
+/** Subscribe to section-settings changes; returns an unsubscribe. */
+export function subscribeSectionSettings(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
+/** Merge a patch, persist it, and notify subscribers. */
+export function updateSectionSettings(patch: Partial<SwitcherSectionSettings>): void {
+  current = { ...current, ...patch }
+  try { globalThis.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(current)) } catch { /* storage unavailable */ }
+  for (const listener of listeners) listener()
 }

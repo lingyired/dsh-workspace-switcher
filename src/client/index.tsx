@@ -21,9 +21,9 @@
  * (rows, icons, appearance editor, issues chips, styles) is copied into this
  * package; only the tiny assembly below is plugin-specific.
  */
-import { type ReactNode, useEffect, useMemo, useRef } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { workspaceDisplayTitle } from './default-workspace.ts'
-import { readSectionSettings, SETTINGS_KEY, type SwitcherSectionSettings } from './settings.ts'
+import { getSectionSettings, subscribeSectionSettings } from './settings.ts'
 import { SwitcherSettingsItem } from './SwitcherSettingsItem.tsx'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -107,7 +107,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
   )
   const currentRowId = currentRowSessionId(list)
   const issuesPinned = props.useIssuesPinned((value) => value)
-  const sectionSettings = props.useSwitcherSettings((value) => value)
+  const sectionSettings = useSyncExternalStore(subscribeSectionSettings, getSectionSettings, getSectionSettings)
   // Remember the Session currently open in each Workspace so switching tiles
   // can return to it later.
   const lastSessionByWorkspace = useRef<Record<string, string>>(readLastSessionMap())
@@ -295,26 +295,12 @@ export function apply(ctx: any): void {
     try { globalThis.localStorage?.setItem(ISSUES_PIN_KEY, issuesPinnedValue ? '1' : '0') } catch { /* storage unavailable */ }
     for (const listener of issuesPinnedListeners) listener()
   }
-  // Section visibility, shared by the switcher body and the Settings row.
-  let sectionSettingsValue = readSectionSettings()
-  const sectionSettingsListeners = new Set<() => void>()
-  const sectionSettings: HostObservable<SwitcherSectionSettings> = {
-    getSnapshot: () => sectionSettingsValue,
-    subscribe: (listener: () => void) => {
-      sectionSettingsListeners.add(listener)
-      return () => { sectionSettingsListeners.delete(listener) }
-    },
-  }
-  const updateSectionSettings = (patch: Partial<SwitcherSectionSettings>): void => {
-    sectionSettingsValue = { ...sectionSettingsValue, ...patch }
-    try { globalThis.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(sectionSettingsValue)) } catch { /* storage unavailable */ }
-    for (const listener of sectionSettingsListeners) listener()
-  }
+  // Section visibility lives in a module store (see settings.ts), read by the
+  // switcher body and written by the Settings row below.
   ctx.effect(() => ctx.slots.inject('settings.general.item', () => ctx.slots.register({
     name: 'settings.general.item',
     id: 'dsh-workspace-switcher',
     order: 300,
-    inject: () => ({ hooks: { switcherSettings: sectionSettings }, updateSettings: updateSectionSettings }),
   }, SwitcherSettingsItem as any)), 'dsh-workspace-switcher: settings item')
   if (sidebarRight !== undefined && sidebarRightTabs !== undefined) {
     const t = ctx.locale.bind('workspace')
@@ -394,7 +380,6 @@ export function apply(ctx: any): void {
       workspaceShortcuts: constantObservable({}),
       shortcuts: constantObservable([]),
       issuesPinned,
-      switcherSettings: sectionSettings,
     },
   })
   // Registering at a lower priority than the built-in browser (default 0)

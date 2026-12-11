@@ -45,7 +45,7 @@ var DEFAULT_SECTION_SETTINGS = {
   showWorking: true,
   showToday: true
 };
-function readSectionSettings() {
+function load() {
   try {
     const raw = globalThis.localStorage?.getItem(SETTINGS_KEY);
     const parsed = raw === null || raw === void 0 ? {} : JSON.parse(raw);
@@ -54,6 +54,25 @@ function readSectionSettings() {
   } catch {
     return { ...DEFAULT_SECTION_SETTINGS };
   }
+}
+var current = load();
+var listeners = /* @__PURE__ */ new Set();
+function getSectionSettings() {
+  return current;
+}
+function subscribeSectionSettings(listener) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+function updateSectionSettings(patch) {
+  current = { ...current, ...patch };
+  try {
+    globalThis.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(current));
+  } catch {
+  }
+  for (const listener of listeners) listener();
 }
 
 // src/client/SwitcherSettingsItem.tsx
@@ -76,9 +95,8 @@ var checkboxStyle = {
   accentColor: "var(--dsw-alias-brand-primary)",
   cursor: "pointer"
 };
-function SwitcherSettingsItem(props) {
-  const settings = props.useSwitcherSettings((value) => value);
-  const { updateSettings } = props;
+function SwitcherSettingsItem() {
+  const settings = (0, import_react.useSyncExternalStore)(subscribeSectionSettings, getSectionSettings, getSectionSettings);
   const [open, setOpen] = (0, import_react.useState)(false);
   const rows = [
     { key: "showNeedsYou", label: "\u663E\u793A\u300C\u5F85\u4F60\u5904\u7406\u300D\u533A" },
@@ -91,7 +109,7 @@ function SwitcherSettingsItem(props) {
       {
         type: "button",
         onClick: () => {
-          setOpen((current) => !current);
+          setOpen((current2) => !current2);
         },
         style: {
           display: "flex",
@@ -125,7 +143,7 @@ function SwitcherSettingsItem(props) {
           style: checkboxStyle,
           checked: settings[row.key],
           onChange: (event) => {
-            updateSettings({ [row.key]: event.target.checked });
+            updateSectionSettings({ [row.key]: event.target.checked });
           }
         }
       )
@@ -994,9 +1012,9 @@ function reconcileManualOrder(memberIds, savedOrder, summaries, rowState) {
   }
   return [...pins, ...ordered, ...ordinary, ...archives];
 }
-function sessionVisible(session, current, archived, archivedFilter) {
+function sessionVisible(session, current2, archived, archivedFilter) {
   if (session.origin === "subagent" || session.origin === "side") return false;
-  if (session.blank && session.id !== current) return false;
+  if (session.blank && session.id !== current2) return false;
   switch (archivedFilter) {
     case "default":
       return !archived.has(session.id);
@@ -1058,19 +1076,19 @@ function sessionNode(s, list, statuses, pinned, archived) {
 }
 function visibleSessionIds(list, archivedSessionIds, archivedFilter) {
   const archived = new Set(archivedSessionIds);
-  const current = currentRowSessionId(list);
+  const current2 = currentRowSessionId(list);
   return list.ids.filter((id) => {
     const s = list.byId[id];
-    return s !== void 0 && sessionVisible(s, current, archived, archivedFilter);
+    return s !== void 0 && sessionVisible(s, current2, archived, archivedFilter);
   });
 }
 function deriveFlat(list, sessionIds, rowState, statuses) {
   const archived = new Set(rowState.archivedSessionIds);
   const pinned = new Set(rowState.pinnedSessionIds);
-  const current = currentRowSessionId(list);
+  const current2 = currentRowSessionId(list);
   const members = sessionIds.flatMap((id) => {
     const session = list.byId[id];
-    return session !== void 0 && sessionVisible(session, current, archived, rowState.archivedFilter) ? [session] : [];
+    return session !== void 0 && sessionVisible(session, current2, archived, rowState.archivedFilter) ? [session] : [];
   });
   return sectionMembers(members, pinned, archived).map((session) => sessionNode(session, list, statuses, pinned, archived));
 }
@@ -4652,8 +4670,8 @@ function IssuesPanel2({
     setDetail(null);
   }, [workspaceId]);
   const toggleExcluded = (key) => {
-    setExcludedLabels((current) => {
-      const next = new Set(current);
+    setExcludedLabels((current2) => {
+      const next = new Set(current2);
       if (next.has(key)) next.delete(key);
       else next.add(key);
       return next;
@@ -4923,7 +4941,7 @@ function SwitcherSection(props) {
   );
   const currentRowId = currentRowSessionId(list);
   const issuesPinned = props.useIssuesPinned((value) => value);
-  const sectionSettings = props.useSwitcherSettings((value) => value);
+  const sectionSettings = (0, import_react5.useSyncExternalStore)(subscribeSectionSettings, getSectionSettings, getSectionSettings);
   const lastSessionByWorkspace = (0, import_react5.useRef)(readLastSessionMap());
   (0, import_react5.useEffect)(() => {
     if (currentRowId === void 0) return;
@@ -5085,30 +5103,10 @@ function apply(ctx) {
     }
     for (const listener of issuesPinnedListeners) listener();
   };
-  let sectionSettingsValue = readSectionSettings();
-  const sectionSettingsListeners = /* @__PURE__ */ new Set();
-  const sectionSettings = {
-    getSnapshot: () => sectionSettingsValue,
-    subscribe: (listener) => {
-      sectionSettingsListeners.add(listener);
-      return () => {
-        sectionSettingsListeners.delete(listener);
-      };
-    }
-  };
-  const updateSectionSettings = (patch) => {
-    sectionSettingsValue = { ...sectionSettingsValue, ...patch };
-    try {
-      globalThis.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(sectionSettingsValue));
-    } catch {
-    }
-    for (const listener of sectionSettingsListeners) listener();
-  };
   ctx.effect(() => ctx.slots.inject("settings.general.item", () => ctx.slots.register({
     name: "settings.general.item",
     id: "dsh-workspace-switcher",
-    order: 300,
-    inject: () => ({ hooks: { switcherSettings: sectionSettings }, updateSettings: updateSectionSettings })
+    order: 300
   }, SwitcherSettingsItem)), "dsh-workspace-switcher: settings item");
   if (sidebarRight !== void 0 && sidebarRightTabs !== void 0) {
     const t = ctx.locale.bind("workspace");
@@ -5192,8 +5190,7 @@ function apply(ctx) {
       hostInfo,
       workspaceShortcuts: constantObservable({}),
       shortcuts: constantObservable([]),
-      issuesPinned,
-      switcherSettings: sectionSettings
+      issuesPinned
     }
   });
   ctx.slots.inject("sidebar.workspaces", () => ctx.slots.register(
