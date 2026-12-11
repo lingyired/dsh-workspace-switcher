@@ -664,12 +664,16 @@ export function SessionNodeItem({
       >
         {appearance?.icon !== undefined
           ? <span className={css.appearanceGlyph}><AppearanceGlyph icon={appearance.icon} /></span>
-          : !row.archived && !row.blank && node.running && node.pendingInteraction === undefined
-            ? <span className={css.runningSpinner} role="img" aria-label={t('status.running')} />
-            : !row.archived && !row.blank && (showStatus
-              ? <SessionStatusDots statuses={statuses} />
-              : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
+          : !row.archived && !row.blank && (showStatus
+            ? <SessionStatusDots statuses={statuses} />
+            : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
       </span>
+      {/* A running Session gets an animated spinner immediately before its
+          title, independent of any custom leading glyph, so live activity is
+          always visible at the row's front. */}
+      {!row.archived && !row.blank && (node.running || node.runningSubagentCount > 0) && (
+        <span className={css.runningSpinner} role="img" aria-label={t('status.running')} />
+      )}
       <MarqueeText
         ref={titleRef}
         className={css.title}
