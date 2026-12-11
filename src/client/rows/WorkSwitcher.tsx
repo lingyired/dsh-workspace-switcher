@@ -134,7 +134,13 @@ export function WorkSwitcher({
   )
   const pinned = nodes.filter(node => node.pinned)
   const needsYou = nodes.filter(node => node.pendingInteraction !== undefined)
-  const working = nodes.filter(node => node.running || node.runningSubagentCount > 0)
+  // "Active" means still working OR a completion the user has not acknowledged
+  // yet (unread done / failed). DSH clears `completionUnread` once the Session
+  // is opened, so a finished-but-unseen Session stays here until the user looks
+  // at it, then drops out.
+  const working = nodes.filter(node =>
+    node.running || node.runningSubagentCount > 0 || node.completed || node.failed,
+  )
   // Pinned Sessions render only in the dedicated Pinned section above; the
   // Today list keeps the unpinned remainder so a pinned row is not duplicated.
   const today = nodes.filter(node => !node.pinned)

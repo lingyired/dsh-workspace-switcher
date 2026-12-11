@@ -4143,7 +4143,9 @@ function WorkSwitcher2({
   );
   const pinned = nodes.filter((node) => node.pinned);
   const needsYou = nodes.filter((node) => node.pendingInteraction !== void 0);
-  const working = nodes.filter((node) => node.running || node.runningSubagentCount > 0);
+  const working = nodes.filter(
+    (node) => node.running || node.runningSubagentCount > 0 || node.completed || node.failed
+  );
   const today = nodes.filter((node) => !node.pinned);
   const sessionRunning = (id) => {
     if ((statuses.get(id)?.running ?? list.byId[id]?.running) === true) return true;
