@@ -30,7 +30,12 @@ export interface IssuesPanelInjected {
   newSessionForIssue: (workspaceId: WorkspaceId, issue: number) => void
   /** Open a URL outside the harness. */
   openExternal: (url: string) => void
+  /** Localized label for the synthetic "no label" filter chip. */
+  noLabelText: string
 }
+
+/** Sentinel filter key standing for issues that carry no label at all. */
+const NO_LABEL = '__no_label__'
 
 /** Props assembled by the right-panel tab seat. */
 export type IssuesPanelProps = PropsRuntime<'sidebar.right.pane.tab'>
@@ -89,7 +94,7 @@ function IssueBody({ body, t }: { readonly body: string; readonly t: IssuesPanel
  */
 export function IssuesPanel({
   sessionId, useTabInfo, useWorkspaces, listIssues, getIssue, bindSessionIssue, newSessionForIssue,
-  openExternal, t,
+  openExternal, noLabelText, t,
 }: IssuesPanelProps): ReactNode {
   const { tab } = useTabInfo()
   const params = tab.navigation.params as {
@@ -104,7 +109,9 @@ export function IssuesPanel({
   const [loading, setLoading] = useState(false)
   const [refresh, setRefresh] = useState(0)
   const [selected, setSelected] = useState<number | null>(null)
-  const [labelFilter, setLabelFilter] = useState<string | null>(null)
+  // Labels the user has filtered OUT. Empty means every label is included
+  // (all checked), matching the old left-side Issues filter's default.
+  const [excludedLabels, setExcludedLabels] = useState<ReadonlySet<string>>(() => new Set())
   const [detail, setDetail] = useState<{ readonly number: number; readonly value: WorkspaceIssueValue } | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
 
@@ -144,14 +151,27 @@ export function IssuesPanel({
     return () => { cancelled = true }
   }, [workspaceId, refresh, listIssues])
 
+  useEffect(() => { setExcludedLabels(new Set()) }, [workspaceId])
+
+  const toggleExcluded = (key: string): void => {
+    setExcludedLabels((current) => {
+      const next = new Set(current)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
   const issues = page?.status === 'ok' ? page.issues : []
   const labels = useMemo(
     () => [...new Set(issues.flatMap(issue => issue.labels))].sort((a, b) => a.localeCompare(b)),
     [issues],
   )
-  const visibleIssues = labelFilter === null
-    ? issues
-    : issues.filter(issue => issue.labels.includes(labelFilter))
+  // Show an issue unless one of its labels is filtered out; unlabeled issues
+  // follow the synthetic "no label" chip.
+  const visibleIssues = issues.filter(issue => (issue.labels.length === 0
+    ? !excludedLabels.has(NO_LABEL)
+    : issue.labels.every(label => !excludedLabels.has(label))))
   const boundIssue = sessionIssues[sessionId]
   const selectedIssue = issues.find(issue => issue.number === selected)
   const requestedIssue = params?.issueNumber
@@ -184,25 +204,34 @@ export function IssuesPanel({
         </button>
       </div>
 
-      {page?.status === 'ok' && labels.length > 0 && (
+      {page?.status === 'ok' && issues.length > 0 && (
         <div className={css.filters} aria-label={t('issues.filterLabel')}>
           <button
             type="button"
-            className={clsx(css.filter, labelFilter === null && css.filterActive)}
-            onClick={() => { setLabelFilter(null) }}
+            className={clsx(css.filter, !excludedLabels.has(NO_LABEL) && css.filterActive)}
+            onClick={() => { toggleExcluded(NO_LABEL) }}
           >
-            {t('issues.allLabels')}
+            {noLabelText}
           </button>
           {labels.map(label => (
             <button
               key={label}
               type="button"
-              className={clsx(css.filter, labelFilter === label && css.filterActive)}
-              onClick={() => { setLabelFilter(current => current === label ? null : label) }}
+              className={clsx(css.filter, !excludedLabels.has(label) && css.filterActive)}
+              onClick={() => { toggleExcluded(label) }}
             >
               {label}
             </button>
           ))}
+          {excludedLabels.size > 0 && (
+            <button
+              type="button"
+              className={clsx(css.filter, css.filterReset)}
+              onClick={() => { setExcludedLabels(new Set()) }}
+            >
+              {t('issues.labelsSelectAll')}
+            </button>
+          )}
         </div>
       )}
 

@@ -180,6 +180,29 @@ export function apply(ctx: any): void {
   // type unconditionally: a private id plus the `extension` band never collides
   // with (and shadows) the built-in `builtin`-band type when that one exists.
   const sidebarRightTabs = ctx.get('sidebarRightTabs')
+  // Switcher-private copy (a label the built-in `workspace` namespace lacks):
+  // own namespace, so it never collides with the built-in dictionary.
+  const SWITCHER_NS = 'workspace-switcher'
+  const NO_LABEL_TEXTS: Record<string, string> = {
+    zh: '无标签', en: 'No label', ja: 'ラベルなし', es: 'Sin etiqueta',
+    fr: 'Sans étiquette', de: 'Ohne Label', ru: 'Без метки', pt: 'Sem rótulo',
+  }
+  for (const [locale, text] of Object.entries(NO_LABEL_TEXTS)) {
+    ctx.effect(
+      () => {
+        try {
+          return ctx.locale.register(SWITCHER_NS, locale, { noLabel: text })
+        } catch (reason: unknown) {
+          // A hot reload can reapply before the prior disposer runs; the
+          // existing dictionary already serves the key in that case.
+          console.warn(`locale ${SWITCHER_NS}/${locale} already registered:`, reason)
+          return () => {}
+        }
+      },
+      `dsh-workspace-switcher: locale ${locale}`,
+    )
+  }
+  const tSwitcher = ctx.locale.bind(SWITCHER_NS)
   if (sidebarRight !== undefined && sidebarRightTabs !== undefined) {
     const t = ctx.locale.bind('workspace')
     const issuePanelInjected = (): IssuesPanelInjected => ({
@@ -193,6 +216,7 @@ export function apply(ctx: any): void {
         }, { prompt: t('issues.prompt', { n: issue }) })
       },
       openExternal: (url: string) => { window.open(url, '_blank', 'noopener') },
+      noLabelText: tSwitcher('noLabel'),
     })
     ctx.effect(() => sidebarRightTabs.register(issuesDefinition(t)), 'dsh-workspace-switcher: issues type')
     ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({

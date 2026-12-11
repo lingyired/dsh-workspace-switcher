@@ -1111,6 +1111,7 @@ var classMap = {
     "filters": "ws_679627",
     "filter": "ws_6fd8ae",
     "filterActive": "ws_ecedad",
+    "filterReset": "ws_2bd0d1",
     "rowText": "ws_c0e615",
     "labels": "ws_c740d1",
     "label": "ws_f88cb5",
@@ -1479,6 +1480,12 @@ function injectStyles() {
 .ws_ecedad {
   background: var(--dsw-alias-button-ghost-active-fill);
   color: var(--dsw-alias-label-primary);
+}
+
+/* Reset chip that re-includes every filtered-out label. */
+.ws_2bd0d1 {
+  margin-left: auto;
+  border-style: dashed;
 }
 
 .ws_c0e615 {
@@ -4291,6 +4298,7 @@ var IssuesPanel_default = IssuesPanel;
 
 // src/client/issues/IssuesPanel.tsx
 var import_jsx_runtime4 = require("react/jsx-runtime");
+var NO_LABEL = "__no_label__";
 var MARKDOWN_IMAGE = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu;
 function normalizeIssueImages(body) {
   return body.replace(
@@ -4335,6 +4343,7 @@ function IssuesPanel2({
   bindSessionIssue,
   newSessionForIssue,
   openExternal,
+  noLabelText,
   t
 }) {
   const { tab } = useTabInfo();
@@ -4346,7 +4355,7 @@ function IssuesPanel2({
   const [loading, setLoading] = (0, import_react3.useState)(false);
   const [refresh, setRefresh] = (0, import_react3.useState)(0);
   const [selected, setSelected] = (0, import_react3.useState)(null);
-  const [labelFilter, setLabelFilter] = (0, import_react3.useState)(null);
+  const [excludedLabels, setExcludedLabels] = (0, import_react3.useState)(() => /* @__PURE__ */ new Set());
   const [detail, setDetail] = (0, import_react3.useState)(null);
   const [detailLoading, setDetailLoading] = (0, import_react3.useState)(false);
   const loadDetail = (number) => {
@@ -4384,12 +4393,23 @@ function IssuesPanel2({
       cancelled = true;
     };
   }, [workspaceId, refresh, listIssues]);
+  (0, import_react3.useEffect)(() => {
+    setExcludedLabels(/* @__PURE__ */ new Set());
+  }, [workspaceId]);
+  const toggleExcluded = (key) => {
+    setExcludedLabels((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
   const issues = page?.status === "ok" ? page.issues : [];
   const labels = (0, import_react3.useMemo)(
     () => [...new Set(issues.flatMap((issue) => issue.labels))].sort((a, b) => a.localeCompare(b)),
     [issues]
   );
-  const visibleIssues = labelFilter === null ? issues : issues.filter((issue) => issue.labels.includes(labelFilter));
+  const visibleIssues = issues.filter((issue) => issue.labels.length === 0 ? !excludedLabels.has(NO_LABEL) : issue.labels.every((label) => !excludedLabels.has(label)));
   const boundIssue = sessionIssues[sessionId];
   const selectedIssue = issues.find((issue) => issue.number === selected);
   const requestedIssue = params?.issueNumber;
@@ -4418,30 +4438,41 @@ function IssuesPanel2({
         }
       )
     ] }),
-    page?.status === "ok" && labels.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.filters, "aria-label": t("issues.filterLabel"), children: [
+    page?.status === "ok" && issues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.filters, "aria-label": t("issues.filterLabel"), children: [
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "button",
         {
           type: "button",
-          className: clsx_default(IssuesPanel_default.filter, labelFilter === null && IssuesPanel_default.filterActive),
+          className: clsx_default(IssuesPanel_default.filter, !excludedLabels.has(NO_LABEL) && IssuesPanel_default.filterActive),
           onClick: () => {
-            setLabelFilter(null);
+            toggleExcluded(NO_LABEL);
           },
-          children: t("issues.allLabels")
+          children: noLabelText
         }
       ),
       labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "button",
         {
           type: "button",
-          className: clsx_default(IssuesPanel_default.filter, labelFilter === label && IssuesPanel_default.filterActive),
+          className: clsx_default(IssuesPanel_default.filter, !excludedLabels.has(label) && IssuesPanel_default.filterActive),
           onClick: () => {
-            setLabelFilter((current) => current === label ? null : label);
+            toggleExcluded(label);
           },
           children: label
         },
         label
-      ))
+      )),
+      excludedLabels.size > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        "button",
+        {
+          type: "button",
+          className: clsx_default(IssuesPanel_default.filter, IssuesPanel_default.filterReset),
+          onClick: () => {
+            setExcludedLabels(/* @__PURE__ */ new Set());
+          },
+          children: t("issues.labelsSelectAll")
+        }
+      )
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: IssuesPanel_default.list, children: [
       loading && page === null && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: IssuesPanel_default.note, children: "\u2026" }),
@@ -4683,6 +4714,32 @@ function apply(ctx) {
     });
   };
   const sidebarRightTabs = ctx.get("sidebarRightTabs");
+  const SWITCHER_NS = "workspace-switcher";
+  const NO_LABEL_TEXTS = {
+    zh: "\u65E0\u6807\u7B7E",
+    en: "No label",
+    ja: "\u30E9\u30D9\u30EB\u306A\u3057",
+    es: "Sin etiqueta",
+    fr: "Sans \xE9tiquette",
+    de: "Ohne Label",
+    ru: "\u0411\u0435\u0437 \u043C\u0435\u0442\u043A\u0438",
+    pt: "Sem r\xF3tulo"
+  };
+  for (const [locale, text] of Object.entries(NO_LABEL_TEXTS)) {
+    ctx.effect(
+      () => {
+        try {
+          return ctx.locale.register(SWITCHER_NS, locale, { noLabel: text });
+        } catch (reason) {
+          console.warn(`locale ${SWITCHER_NS}/${locale} already registered:`, reason);
+          return () => {
+          };
+        }
+      },
+      `dsh-workspace-switcher: locale ${locale}`
+    );
+  }
+  const tSwitcher = ctx.locale.bind(SWITCHER_NS);
   if (sidebarRight !== void 0 && sidebarRightTabs !== void 0) {
     const t = ctx.locale.bind("workspace");
     const issuePanelInjected = () => ({
@@ -4696,7 +4753,8 @@ function apply(ctx) {
       },
       openExternal: (url) => {
         window.open(url, "_blank", "noopener");
-      }
+      },
+      noLabelText: tSwitcher("noLabel")
     });
     ctx.effect(() => sidebarRightTabs.register(issuesDefinition(t)), "dsh-workspace-switcher: issues type");
     ctx.effect(() => ctx.slots.inject("sidebar.right.pane.tab", () => ctx.slots.register({

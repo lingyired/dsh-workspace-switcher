@@ -242,6 +242,12 @@
   color: var(--dsw-alias-label-primary);
 }
 
+/* Reset chip that re-includes every filtered-out label. */
+.filterReset {
+  margin-left: auto;
+  border-style: dashed;
+}
+
 .rowText {
   display: flex;
   flex-direction: column;
