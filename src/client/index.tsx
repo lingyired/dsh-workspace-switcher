@@ -32,7 +32,8 @@ import { ALL_WORKSPACES_KEY, createWorkspaceViewStore } from './stores.ts'
 import { currentRowSessionId, type SessionRowState } from './tree.ts'
 import { WorkSwitcher } from './rows/WorkSwitcher.tsx'
 import type { WorkspaceBrowserProps } from './contract/slots.ts'
-import { ISSUES_KIND } from './issues/definition.ts'
+import { ISSUES_ID, ISSUES_KIND, issuesDefinition } from './issues/definition.ts'
+import { IssuesPanel, type IssuesPanelInjected } from './issues/IssuesPanel.tsx'
 import { injectStyles } from '../style.js'
 
 /** Open the one Workspace's Issues panel with no issue preselected. */
@@ -140,7 +141,39 @@ export function apply(ctx: any): void {
     subscribe: (listener: () => void) => ctx.on('connection/reset', listener),
   }
   const openIssuesPanel = (workspaceId: WorkspaceId, issueNumber?: number): void => {
-    sidebarRight?.openTab(ISSUES_KIND, { workspaceId, issueNumber })
+    sidebarRight?.openTab(ISSUES_KIND, {
+      params: issueNumber === undefined ? { workspaceId } : { workspaceId, issueNumber },
+    })
+  }
+  // The built-in ui-workspace registers its Issues tab type only when
+  // `ctx.get('sidebarRight')` is ready at its own apply time, and never retries.
+  // A composition where that service arrives later (as when this plugin, which
+  // injects `sidebarRight`, is present) leaves the kind unregistered, so opening
+  // it throws "no tab type is registered". Register this plugin's own Issues
+  // type unconditionally: a private id plus the `extension` band never collides
+  // with (and shadows) the built-in `builtin`-band type when that one exists.
+  const sidebarRightTabs = ctx.get('sidebarRightTabs')
+  if (sidebarRight !== undefined && sidebarRightTabs !== undefined) {
+    const t = ctx.locale.bind('workspace')
+    const issuePanelInjected = (): IssuesPanelInjected => ({
+      listIssues: (workspaceId: WorkspaceId) => workspaces.listIssues(workspaceId),
+      getIssue: (workspaceId: WorkspaceId, number: number) => workspaces.getIssue(workspaceId, number),
+      bindSessionIssue: (sessionId: SessionId, issue: number | null) =>
+        workspaces.setSessionIssue(sessionId, issue),
+      newSessionForIssue: (workspaceId: WorkspaceId, issue: number) => {
+        void uiWorkspace.openWorkspace(workspaceId, (sessionId: SessionId) => {
+          void workspaces.setSessionIssue(sessionId, issue)
+        }, { prompt: t('issues.prompt', { n: issue }) })
+      },
+      openExternal: (url: string) => { window.open(url, '_blank', 'noopener') },
+    })
+    ctx.effect(() => sidebarRightTabs.register(issuesDefinition(t)), 'dsh-workspace-switcher: issues type')
+    ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
+      name: 'sidebar.right.pane.tab',
+      key: ISSUES_ID,
+      locale: 'workspace',
+      inject: issuePanelInjected,
+    }, IssuesPanel)), 'dsh-workspace-switcher: issues body')
   }
   const injected = (): Record<string, unknown> => ({
     settleWorkspaceAction: () => {},

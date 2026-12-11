@@ -9,8 +9,13 @@ import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/clie
 /** The tab kind this package owns. */
 export const ISSUES_KIND = 'workspace-issues'
 
-/** Implementation identity and the key its body/title register under. */
-export const ISSUES_ID = '@deepseek-ai/dsh-client-ui-workspace#issues'
+/**
+ * Implementation identity and the key its body/title register under. Private to
+ * this plugin (not the built-in `@deepseek-ai/dsh-client-ui-workspace#issues`)
+ * so the two can never collide on the keyed body slot; the `extension` band
+ * below lets this registration shadow the built-in type when both exist.
+ */
+export const ISSUES_ID = 'dsh-workspace-switcher#issues'
 
 declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
   interface SidebarRightTabParamsMap {
@@ -28,7 +33,7 @@ export function issuesDefinition(t: TranslateNS<'workspace'>): SidebarRightTabDe
   return {
     id: ISSUES_ID,
     kind: ISSUES_KIND,
-    priority: 'builtin',
+    priority: 'extension',
     title: () => t('section.issues'),
     guide: [{
       id: 'workspace-issues',
