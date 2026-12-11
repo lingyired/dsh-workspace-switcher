@@ -14,12 +14,17 @@ import {
   IconRefreshOutlineRegular, IconRightUpOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
-  InjectFace, PropsLocale, PropsRuntime,
+  HostObservable, InjectFace, PropsHooks, PropsLocale, PropsRuntime,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './IssuesPanel.module.css'
+import { ALL_WORKSPACES_KEY } from '../stores.ts'
 
 /** Host actions the Issues page drives. */
 export interface IssuesPanelInjected {
+  hooks: {
+    /** The Workspace currently selected in the switcher (or the All key). */
+    selectedWorkspaceKey: HostObservable<string | undefined>
+  }
   /** List one Workspace's open issues. */
   listIssues: (workspaceId: WorkspaceId) => Promise<WorkspaceIssuesValue>
   /** Read one issue's body for inline display. */
@@ -41,6 +46,7 @@ const NO_LABEL = '__no_label__'
 export type IssuesPanelProps = PropsRuntime<'sidebar.right.pane.tab'>
   & PropsLocale<'workspace'>
   & InjectFace<IssuesPanelInjected>
+  & PropsHooks<IssuesPanelInjected['hooks']>
 
 /** Markdown image syntax, the form GitHub issue bodies use for screenshots. */
 const MARKDOWN_IMAGE = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu
@@ -94,7 +100,7 @@ function IssueBody({ body, t }: { readonly body: string; readonly t: IssuesPanel
  */
 export function IssuesPanel({
   sessionId, useTabInfo, useWorkspaces, listIssues, getIssue, bindSessionIssue, newSessionForIssue,
-  openExternal, noLabelText, t,
+  openExternal, noLabelText, useSelectedWorkspaceKey, t,
 }: IssuesPanelProps): ReactNode {
   const { tab } = useTabInfo()
   const params = tab.navigation.params as {
@@ -103,7 +109,17 @@ export function IssuesPanel({
   } | undefined
   const items = useWorkspaces(state => state.items)
   const sessionIssues = useWorkspaces(state => state.sessionIssues ?? {})
-  const workspaceId = params?.workspaceId
+  // Follow the left switcher's selected Workspace so the panel stays in sync
+  // when the user flips Workspaces; an All/unknown selection falls back to the
+  // tab's own target or the current Session's Workspace.
+  const selectedKey = useSelectedWorkspaceKey(key => key)
+  const followedWorkspaceId = selectedKey !== undefined
+    && selectedKey !== ALL_WORKSPACES_KEY
+    && items.some(workspace => workspace.workspaceId === selectedKey)
+    ? selectedKey as WorkspaceId
+    : undefined
+  const workspaceId = followedWorkspaceId
+    ?? params?.workspaceId
     ?? items.find(workspace => workspace.sessionIds.includes(sessionId))?.workspaceId
   const [page, setPage] = useState<WorkspaceIssuesValue | null>(null)
   const [loading, setLoading] = useState(false)
@@ -151,7 +167,12 @@ export function IssuesPanel({
     return () => { cancelled = true }
   }, [workspaceId, refresh, listIssues])
 
-  useEffect(() => { setExcludedLabels(new Set()) }, [workspaceId])
+  // Switching Workspace resets the label filter and any open issue body.
+  useEffect(() => {
+    setExcludedLabels(new Set())
+    setSelected(null)
+    setDetail(null)
+  }, [workspaceId])
 
   const toggleExcluded = (key: string): void => {
     setExcludedLabels((current) => {

@@ -203,9 +203,14 @@ export function apply(ctx: any): void {
     )
   }
   const tSwitcher = ctx.locale.bind(SWITCHER_NS)
+  const selectedWorkspaceKey: HostObservable<string | undefined> = {
+    getSnapshot: () => (viewInstance.getSnapshot() as { activeWorkspaceKey?: string }).activeWorkspaceKey,
+    subscribe: (listener: () => void) => viewInstance.subscribe(listener),
+  }
   if (sidebarRight !== undefined && sidebarRightTabs !== undefined) {
     const t = ctx.locale.bind('workspace')
     const issuePanelInjected = (): IssuesPanelInjected => ({
+      hooks: { selectedWorkspaceKey },
       listIssues: (workspaceId: WorkspaceId) => workspaces.listIssues(workspaceId),
       getIssue: (workspaceId: WorkspaceId, number: number) => workspaces.getIssue(workspaceId, number),
       bindSessionIssue: (sessionId: SessionId, issue: number | null) =>

@@ -4369,13 +4369,16 @@ function IssuesPanel2({
   newSessionForIssue,
   openExternal,
   noLabelText,
+  useSelectedWorkspaceKey,
   t
 }) {
   const { tab } = useTabInfo();
   const params = tab.navigation.params;
   const items = useWorkspaces((state) => state.items);
   const sessionIssues = useWorkspaces((state) => state.sessionIssues ?? {});
-  const workspaceId = params?.workspaceId ?? items.find((workspace) => workspace.sessionIds.includes(sessionId))?.workspaceId;
+  const selectedKey = useSelectedWorkspaceKey((key) => key);
+  const followedWorkspaceId = selectedKey !== void 0 && selectedKey !== ALL_WORKSPACES_KEY && items.some((workspace) => workspace.workspaceId === selectedKey) ? selectedKey : void 0;
+  const workspaceId = followedWorkspaceId ?? params?.workspaceId ?? items.find((workspace) => workspace.sessionIds.includes(sessionId))?.workspaceId;
   const [page, setPage] = (0, import_react3.useState)(null);
   const [loading, setLoading] = (0, import_react3.useState)(false);
   const [refresh, setRefresh] = (0, import_react3.useState)(0);
@@ -4420,6 +4423,8 @@ function IssuesPanel2({
   }, [workspaceId, refresh, listIssues]);
   (0, import_react3.useEffect)(() => {
     setExcludedLabels(/* @__PURE__ */ new Set());
+    setSelected(null);
+    setDetail(null);
   }, [workspaceId]);
   const toggleExcluded = (key) => {
     setExcludedLabels((current) => {
@@ -4767,9 +4772,14 @@ function apply(ctx) {
     );
   }
   const tSwitcher = ctx.locale.bind(SWITCHER_NS);
+  const selectedWorkspaceKey = {
+    getSnapshot: () => viewInstance.getSnapshot().activeWorkspaceKey,
+    subscribe: (listener) => viewInstance.subscribe(listener)
+  };
   if (sidebarRight !== void 0 && sidebarRightTabs !== void 0) {
     const t = ctx.locale.bind("workspace");
     const issuePanelInjected = () => ({
+      hooks: { selectedWorkspaceKey },
       listIssues: (workspaceId) => workspaces.listIssues(workspaceId),
       getIssue: (workspaceId, number) => workspaces.getIssue(workspaceId, number),
       bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue(sessionId, issue),
