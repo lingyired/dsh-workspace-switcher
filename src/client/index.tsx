@@ -137,6 +137,32 @@ export function apply(ctx: any): void {
   const viewHandle = createWorkspaceViewStore()
   const viewInstance = viewHandle.create()
   const viewStore = { ...viewHandle, create: () => viewInstance }
+  // The shell's plain "New Session" (sidebar header button, keyboard command)
+  // calls `uiWorkspace.startSession()` with no Workspace, so the built-in picks
+  // the current Session's Workspace or the most recent one. Honor the
+  // switcher's selected tile instead: when no Workspace or options are given,
+  // route the new Session to the selected Workspace (a real one, not All).
+  const selectedWorkspaceId = (): WorkspaceId | undefined => {
+    const key = (viewInstance.getSnapshot() as { activeWorkspaceKey?: string }).activeWorkspaceKey
+    if (key === undefined || key === ALL_WORKSPACES_KEY) return undefined
+    const items = workspaces.list.getSnapshot().items as readonly WorkspaceView[]
+    return items.some(workspace => workspace.workspaceId === key) ? key as WorkspaceId : undefined
+  }
+  const originalStartSession = uiWorkspace.startSession.bind(uiWorkspace)
+  const patchedStartSession = (workspaceId?: WorkspaceId, options?: unknown): void => {
+    const target = workspaceId ?? (options === undefined ? selectedWorkspaceId() : undefined)
+    originalStartSession(target, options)
+  }
+  try {
+    uiWorkspace.startSession = patchedStartSession
+  } catch (reason: unknown) {
+    console.warn('could not route New Session to the selected Workspace:', reason)
+  }
+  ctx.effect(() => () => {
+    try {
+      if (uiWorkspace.startSession === patchedStartSession) delete uiWorkspace.startSession
+    } catch { /* best-effort restore on dispose */ }
+  }, 'dsh-workspace-switcher: new-session workspace')
   const hostInfo: HostObservable<unknown> = {
     getSnapshot: () => ctx.remote.$host,
     subscribe: (listener: () => void) => ctx.on('connection/reset', listener),

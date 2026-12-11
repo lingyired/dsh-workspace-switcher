@@ -4645,6 +4645,28 @@ function apply(ctx) {
   const viewHandle = createWorkspaceViewStore();
   const viewInstance = viewHandle.create();
   const viewStore = { ...viewHandle, create: () => viewInstance };
+  const selectedWorkspaceId = () => {
+    const key = viewInstance.getSnapshot().activeWorkspaceKey;
+    if (key === void 0 || key === ALL_WORKSPACES_KEY) return void 0;
+    const items = workspaces.list.getSnapshot().items;
+    return items.some((workspace) => workspace.workspaceId === key) ? key : void 0;
+  };
+  const originalStartSession = uiWorkspace.startSession.bind(uiWorkspace);
+  const patchedStartSession = (workspaceId, options) => {
+    const target = workspaceId ?? (options === void 0 ? selectedWorkspaceId() : void 0);
+    originalStartSession(target, options);
+  };
+  try {
+    uiWorkspace.startSession = patchedStartSession;
+  } catch (reason) {
+    console.warn("could not route New Session to the selected Workspace:", reason);
+  }
+  ctx.effect(() => () => {
+    try {
+      if (uiWorkspace.startSession === patchedStartSession) delete uiWorkspace.startSession;
+    } catch {
+    }
+  }, "dsh-workspace-switcher: new-session workspace");
   const hostInfo = {
     getSnapshot: () => ctx.remote.$host,
     subscribe: (listener) => ctx.on("connection/reset", listener)
