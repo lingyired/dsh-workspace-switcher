@@ -914,16 +914,14 @@ function sessionVisible(session, current, archived, archivedFilter) {
       return assertNever(archivedFilter);
   }
 }
-function sectionMembers(members, pinned, archived) {
+function sectionMembers(members, _pinned, _archived) {
   const placeholders = [];
-  const leading = [];
   const rest = [];
   for (const member of members) {
     if (member.blank) placeholders.push(member);
-    else if (!archived.has(member.id) && pinned.has(member.id)) leading.push(member);
     else rest.push(member);
   }
-  return [...placeholders, ...leading, ...rest];
+  return [...placeholders, ...rest];
 }
 function sessionTitle(session) {
   return session.blank ? "" : session.title?.trim() ?? "";
@@ -1167,7 +1165,8 @@ var classMap = {
     "iconButton": "ws_521e7a",
     "issuePrefix": "ws_66cb44",
     "tinted": "ws_1f2017",
-    "appearanceGlyph": "ws_1b7e31"
+    "appearanceGlyph": "ws_1b7e31",
+    "runningSpinner": "ws_ee068c"
   },
   "SessionAppearanceEditor": {
     "sections": "ws_38de50",
@@ -2088,6 +2087,22 @@ function injectStyles() {
   height: 16px;
   font-size: 13px;
   line-height: 1;
+}
+
+/* Animated ring shown before a running Session's title, replacing the static status dot. */
+.ws_ee068c {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  box-sizing: border-box;
+  animation: runningSpin 0.8s linear infinite;
+}
+
+@keyframes runningSpin {
+  to { transform: rotate(360deg); }
 }
 
 .ws_38de50 {
@@ -3722,6 +3737,7 @@ function SessionNodeItem({
   useSessionAccess,
   issueNumber,
   appearance,
+  onTogglePin,
   t
 }) {
   const { getTriggerProps } = useContextMenu();
@@ -3821,7 +3837,7 @@ function SessionNodeItem({
           {
             className: Rows_default.slot,
             "data-leading": appearance?.icon !== void 0 || showStatus ? "filled" : "slot",
-            children: appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
+            children: appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && node.running && node.pendingInteraction === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.runningSpinner, role: "img", "aria-label": t("status.running") }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
@@ -3862,7 +3878,28 @@ function SessionNodeItem({
             size: "row",
             opener: menuOpener
           }),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.rowQuickActions, children: renderSlot("sidebar.workspaces.session.row.action", { sessionId: node.id, displayTitle: row.title }) })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.rowQuickActions, children: onTogglePin !== void 0 && !row.archived && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            import_client2.Tooltip,
+            {
+              label: t(row.pinned ? "actions.unpin" : "actions.pin"),
+              side: "bottom",
+              align: "end",
+              delayMs: 500,
+              portal: true,
+              children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "button",
+                {
+                  type: "button",
+                  className: clsx_default(Rows_default.iconButton, row.pinned && Rows_default.pinnedAction),
+                  "aria-label": t(row.pinned ? "actions.unpin" : "actions.pin"),
+                  onClick: () => {
+                    onTogglePin(node.id, !row.pinned);
+                  },
+                  children: row.pinned ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.IconPinFillRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.IconPinOutlineRegular, { size: 14 })
+                }
+              )
+            }
+          ) })
         ] })
       ]
     }
@@ -3952,6 +3989,7 @@ function WorkSwitcher2({
   setWorkspaceIcon,
   insertWorkspaceBefore,
   onRenameRequest,
+  onTogglePin,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -4036,6 +4074,7 @@ function WorkSwitcher2({
   const pinned = nodes.filter((node) => node.pinned);
   const needsYou = nodes.filter((node) => node.pendingInteraction !== void 0);
   const working = nodes.filter((node) => node.running || node.runningSubagentCount > 0);
+  const today = nodes.filter((node) => !node.pinned);
   const tiles = workspaces.map((workspace) => {
     const members = workspace.sessionIds.filter((id) => visibleSet.has(id));
     return {
@@ -4089,6 +4128,7 @@ function WorkSwitcher2({
       now,
       onOpen,
       onRenameRequest,
+      onTogglePin,
       renderSlot,
       renderFactorySlot,
       useContextMenu,
@@ -4339,9 +4379,9 @@ function WorkSwitcher2({
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: WorkSwitcher_default.section, children: [
+      today.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: WorkSwitcher_default.section, children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.today") }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.rows, children: nodes.map(renderRow) })
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.rows, children: today.map(renderRow) })
       ] })
     ] })
   ] });
@@ -4714,6 +4754,8 @@ function SwitcherSection(props) {
       setWorkspaceIcon: props.setWorkspaceIcon,
       insertWorkspaceBefore: props.insertWorkspaceBefore,
       onRenameRequest: props.requestSessionRename,
+      onTogglePin: props.togglePin ?? (() => {
+      }),
       useSessionStatus: props.useSessionStatus,
       useSessionAccess: props.useSessionAccess,
       useContextMenu: props.useContextMenu,
@@ -4792,6 +4834,15 @@ function apply(ctx) {
     deleteWorkspace: (workspaceId) => workspaces.delete(workspaceId),
     insertWorkspaceBefore: (workspaceId, beforeWorkspaceId) => workspaces.insertBefore(workspaceId, beforeWorkspaceId),
     unarchiveSession: (sessionId) => uiWorkspace.unarchiveSession(sessionId),
+    // Registry-level pin toggle: writes the Host `pinnedSessionIds` set that
+    // drives both the Pinned section and each row's pin state, so the same
+    // control can pin and unpin symmetrically.
+    togglePin: (sessionId, pinned) => {
+      const pending = pinned ? workspaces.pinSession(sessionId) : workspaces.unpinSession(sessionId);
+      pending.catch((reason) => {
+        console.warn("pin toggle rejected:", reason);
+      });
+    },
     createWorkspace: (input) => workspaces.create(input),
     requestSearch: () => {
     },

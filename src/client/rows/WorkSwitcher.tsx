@@ -57,6 +57,8 @@ export interface WorkSwitcherProps {
   setWorkspaceIcon: (workspaceId: WorkspaceId, icon: string | null) => Promise<void>
   insertWorkspaceBefore: (workspaceId: WorkspaceId, beforeWorkspaceId?: WorkspaceId) => Promise<void>
   onRenameRequest: (id: SessionId, currentTitle: string) => void
+  /** Toggle a Session's Pinned-registry membership; the argument is the desired state after the click. */
+  onTogglePin: (id: SessionId, pinned: boolean) => void
   useSessionStatus: WorkspaceBrowserProps['useSessionStatus']
   useSessionAccess: WorkspaceBrowserProps['useSessionAccess']
   useContextMenu: WorkspaceBrowserProps['useContextMenu']
@@ -88,6 +90,7 @@ export function WorkSwitcher({
   setWorkspaceIcon,
   insertWorkspaceBefore,
   onRenameRequest,
+  onTogglePin,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -177,6 +180,9 @@ export function WorkSwitcher({
   const pinned = nodes.filter(node => node.pinned)
   const needsYou = nodes.filter(node => node.pendingInteraction !== undefined)
   const working = nodes.filter(node => node.running || node.runningSubagentCount > 0)
+  // Pinned Sessions render only in the dedicated Pinned section above; the
+  // Today list keeps the unpinned remainder so a pinned row is not duplicated.
+  const today = nodes.filter(node => !node.pinned)
   const tiles = workspaces.map((workspace) => {
     const members = workspace.sessionIds.filter(id => visibleSet.has(id))
     return {
@@ -231,6 +237,7 @@ export function WorkSwitcher({
       now={now}
       onOpen={onOpen}
       onRenameRequest={onRenameRequest}
+      onTogglePin={onTogglePin}
       renderSlot={renderSlot}
       renderFactorySlot={renderFactorySlot}
       useContextMenu={useContextMenu}
@@ -496,10 +503,12 @@ export function WorkSwitcher({
               </section>
             )}
 
-            <section className={css.section}>
-              <h3 className={css.sectionLabel}>{t('section.today')}</h3>
-              <div className={css.rows}>{nodes.map(renderRow)}</div>
-            </section>
+            {today.length > 0 && (
+              <section className={css.section}>
+                <h3 className={css.sectionLabel}>{t('section.today')}</h3>
+                <div className={css.rows}>{today.map(renderRow)}</div>
+              </section>
+            )}
           </div>
         )}
     </div>

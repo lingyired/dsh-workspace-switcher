@@ -529,3 +529,19 @@
   font-size: 13px;
   line-height: 1;
 }
+
+/* Animated ring shown before a running Session's title, replacing the static status dot. */
+.runningSpinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  box-sizing: border-box;
+  animation: runningSpin 0.8s linear infinite;
+}
+
+@keyframes runningSpin {
+  to { transform: rotate(360deg); }
+}

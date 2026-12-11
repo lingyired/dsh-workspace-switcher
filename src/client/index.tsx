@@ -106,6 +106,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     setWorkspaceIcon={props.setWorkspaceIcon}
     insertWorkspaceBefore={props.insertWorkspaceBefore}
     onRenameRequest={props.requestSessionRename}
+    onTogglePin={(props as unknown as { togglePin?: (id: SessionId, pinned: boolean) => void }).togglePin ?? (() => {})}
     useSessionStatus={props.useSessionStatus}
     useSessionAccess={props.useSessionAccess}
     useContextMenu={props.useContextMenu}
@@ -203,6 +204,13 @@ export function apply(ctx: any): void {
     insertWorkspaceBefore: (workspaceId: WorkspaceId, beforeWorkspaceId?: WorkspaceId) =>
       workspaces.insertBefore(workspaceId, beforeWorkspaceId),
     unarchiveSession: (sessionId: SessionId) => uiWorkspace.unarchiveSession(sessionId),
+    // Registry-level pin toggle: writes the Host `pinnedSessionIds` set that
+    // drives both the Pinned section and each row's pin state, so the same
+    // control can pin and unpin symmetrically.
+    togglePin: (sessionId: SessionId, pinned: boolean) => {
+      const pending = pinned ? workspaces.pinSession(sessionId) : workspaces.unpinSession(sessionId)
+      pending.catch((reason: unknown) => { console.warn('pin toggle rejected:', reason) })
+    },
     createWorkspace: (input: { path: string }) => workspaces.create(input),
     requestSearch: () => {},
     requestAddWorkspace: () => {},

@@ -15,7 +15,7 @@ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   HoverCard, IconArchiveOutlineRegular, MarqueeText,
   IconFolderCloseRegular, IconFolderOpenRegular,
-  IconNewChatOutlineRegular, IconPinFillRegular,
+  IconNewChatOutlineRegular, IconPinFillRegular, IconPinOutlineRegular,
   IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useHoverMarquee, useRowDragPreview,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
@@ -523,7 +523,7 @@ export function SearchResultItem({
  */
 export function SessionNodeItem({
   node, currentId, now, onOpen, onRenameRequest, renderSlot, renderFactorySlot, useContextMenuOpener,
-  useContextMenu, onReveal, drag, home, useSessionAccess, issueNumber, appearance, t,
+  useContextMenu, onReveal, drag, home, useSessionAccess, issueNumber, appearance, onTogglePin, t,
 }: {
   useContextMenu: WorkspaceBrowserProps['useContextMenu']
   renderFactorySlot: WorkspaceBrowserProps['renderFactorySlot']
@@ -534,6 +534,8 @@ export function SessionNodeItem({
   onOpen: (id: SessionNode['id']) => void
   /** Open the rename dialog from a title double-click (id + current title); see the function JSDoc for the press precondition. */
   onRenameRequest: (id: SessionNode['id'], currentTitle: string) => void
+  /** Toggle whether this Session leads the Pinned section; the argument is the desired state after the click. */
+  onTogglePin?: ((id: SessionNode['id'], pinned: boolean) => void) | undefined
   /** Scroll this row into view after search navigation, then acknowledge it; the row passes itself back. */
   onReveal?: ((node: SessionNode) => void) | undefined
   /** Present on reorderable-list rows so every row can remain a drop target. */
@@ -662,9 +664,11 @@ export function SessionNodeItem({
       >
         {appearance?.icon !== undefined
           ? <span className={css.appearanceGlyph}><AppearanceGlyph icon={appearance.icon} /></span>
-          : !row.archived && !row.blank && (showStatus
-            ? <SessionStatusDots statuses={statuses} />
-            : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
+          : !row.archived && !row.blank && node.running && node.pendingInteraction === undefined
+            ? <span className={css.runningSpinner} role="img" aria-label={t('status.running')} />
+            : !row.archived && !row.blank && (showStatus
+              ? <SessionStatusDots statuses={statuses} />
+              : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
       </span>
       <MarqueeText
         ref={titleRef}
@@ -701,7 +705,24 @@ export function SessionNodeItem({
             opener: menuOpener,
           })}
           <span className={css.rowQuickActions}>
-            {renderSlot('sidebar.workspaces.session.row.action', { sessionId: node.id, displayTitle: row.title })}
+            {onTogglePin !== undefined && !row.archived && (
+              <Tooltip
+                label={t(row.pinned ? 'actions.unpin' : 'actions.pin')}
+                side="bottom"
+                align="end"
+                delayMs={500}
+                portal
+              >
+                <button
+                  type="button"
+                  className={clsx(css.iconButton, row.pinned && css.pinnedAction)}
+                  aria-label={t(row.pinned ? 'actions.unpin' : 'actions.pin')}
+                  onClick={() => { onTogglePin(node.id, !row.pinned) }}
+                >
+                  {row.pinned ? <IconPinFillRegular size={14} /> : <IconPinOutlineRegular size={14} />}
+                </button>
+              </Tooltip>
+            )}
           </span>
         </span>
       )}

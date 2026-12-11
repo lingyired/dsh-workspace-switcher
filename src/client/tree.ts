@@ -278,23 +278,23 @@ export interface SessionRowState {
 }
 
 /**
- * Keep the visible New Session placeholder first, then partition pinned and
- * ordinary rows without changing either partition's caller order.
+ * Keep the visible New Session placeholder first, then the remaining rows in
+ * their caller order. Pinned rows are no longer lifted to the front here: the
+ * switcher renders them in a dedicated Pinned section above the list, so the
+ * Today list must keep every Session (pinned included) at its natural position.
  */
 function sectionMembers(
   members: readonly SessionSummary[],
-  pinned: ReadonlySet<SessionId>,
-  archived: ReadonlySet<SessionId>,
+  _pinned: ReadonlySet<SessionId>,
+  _archived: ReadonlySet<SessionId>,
 ): SessionSummary[] {
   const placeholders: SessionSummary[] = []
-  const leading: SessionSummary[] = []
   const rest: SessionSummary[] = []
   for (const member of members) {
     if (member.blank) placeholders.push(member)
-    else if (!archived.has(member.id) && pinned.has(member.id)) leading.push(member)
     else rest.push(member)
   }
-  return [...placeholders, ...leading, ...rest]
+  return [...placeholders, ...rest]
 }
 
 /**
