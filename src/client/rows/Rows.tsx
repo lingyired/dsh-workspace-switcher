@@ -668,12 +668,6 @@ export function SessionNodeItem({
             ? <SessionStatusDots statuses={statuses} />
             : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
       </span>
-      {/* A running Session gets an animated spinner immediately before its
-          title, independent of any custom leading glyph, so live activity is
-          always visible at the row's front. */}
-      {!row.archived && !row.blank && (node.running || node.runningSubagentCount > 0) && (
-        <span className={css.runningSpinner} role="img" aria-label={t('status.running')} />
-      )}
       <MarqueeText
         ref={titleRef}
         className={css.title}

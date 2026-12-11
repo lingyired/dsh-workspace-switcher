@@ -148,6 +148,7 @@ export function WorkSwitcher({
       icon: workspace.icon,
       color: workspace.color,
       count: members.length,
+      running: members.some(id => (statuses.get(id)?.running ?? false)),
       pending: members.some(id => statuses.get(id)?.pendingInteraction !== undefined),
     }
   })
@@ -273,6 +274,7 @@ export function WorkSwitcher({
             <span className={css.tileText}>
               <span className={css.tileName}>{tile.title}</span>
               <span className={css.tileMeta}>
+                {tile.running && <span className={css.tileSpinner} role="img" aria-label={t('status.running')} />}
                 <span className={css.tileCount}>{tile.count}</span> {t('section.sessions')}
               </span>
             </span>

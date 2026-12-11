@@ -1193,6 +1193,7 @@ var classMap = {
     "tileName": "ws_660375",
     "tileMeta": "ws_072743",
     "tileCount": "ws_05cc67",
+    "tileSpinner": "ws_aeecf0",
     "pendingDot": "ws_a9a789",
     "more": "ws_7b122e",
     "sections": "ws_3b26a5",
@@ -2310,6 +2311,9 @@ function injectStyles() {
 }
 
 .ws_072743 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   overflow: hidden;
   color: var(--dsw-alias-label-tertiary);
   font-size: 11px;
@@ -2320,6 +2324,22 @@ function injectStyles() {
 
 .ws_05cc67 {
   font-variant-numeric: tabular-nums;
+}
+
+/* Inline spinner before the count on a Workspace card with live activity. */
+.ws_aeecf0 {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  box-sizing: border-box;
+  animation: tileSpin 0.8s linear infinite;
+}
+
+@keyframes tileSpin {
+  to { transform: rotate(360deg); }
 }
 
 .ws_a9a789 {
@@ -3840,7 +3860,6 @@ function SessionNodeItem({
             children: appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
           }
         ),
-        !row.archived && !row.blank && (node.running || node.runningSubagentCount > 0) && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: Rows_default.runningSpinner, role: "img", "aria-label": t("status.running") }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
           import_client2.MarqueeText,
           {
@@ -4039,6 +4058,7 @@ function WorkSwitcher2({
       icon: workspace.icon,
       color: workspace.color,
       count: members.length,
+      running: members.some((id) => statuses.get(id)?.running ?? false),
       pending: members.some((id) => statuses.get(id)?.pendingInteraction !== void 0)
     };
   });
@@ -4173,6 +4193,7 @@ function WorkSwitcher2({
             /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.tileName, children: tile.title }),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
+                tile.running && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.tileSpinner, role: "img", "aria-label": t("status.running") }),
                 /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.tileCount, children: tile.count }),
                 " ",
                 t("section.sessions")

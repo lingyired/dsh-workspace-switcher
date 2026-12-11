@@ -78,6 +78,9 @@
 }
 
 .tileMeta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   overflow: hidden;
   color: var(--dsw-alias-label-tertiary);
   font-size: 11px;
@@ -88,6 +91,22 @@
 
 .tileCount {
   font-variant-numeric: tabular-nums;
+}
+
+/* Inline spinner before the count on a Workspace card with live activity. */
+.tileSpinner {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  box-sizing: border-box;
+  animation: tileSpin 0.8s linear infinite;
+}
+
+@keyframes tileSpin {
+  to { transform: rotate(360deg); }
 }
 
 .pendingDot {
