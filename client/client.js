@@ -3984,8 +3984,6 @@ function WorkSwitcher2({
   activeWorkspaceKey,
   onSelectWorkspace,
   onOpen,
-  listIssues,
-  openIssuesPanel,
   setWorkspaceIcon,
   insertWorkspaceBefore,
   onRenameRequest,
@@ -4003,10 +4001,6 @@ function WorkSwitcher2({
   const [tilesExpanded, setTilesExpanded] = (0, import_react2.useState)(false);
   const iconTarget = (0, import_react2.useRef)(null);
   const iconInput = (0, import_react2.useRef)(null);
-  const [issuePage, setIssuePage] = (0, import_react2.useState)(null);
-  const [issuesLoading, setIssuesLoading] = (0, import_react2.useState)(false);
-  const [issuesRefresh, setIssuesRefresh] = (0, import_react2.useState)(0);
-  const [excludedLabels, setExcludedLabels] = (0, import_react2.useState)(/* @__PURE__ */ new Set());
   const [tileDrag, setTileDrag] = (0, import_react2.useState)(null);
   const tileDropCommitted = (0, import_react2.useRef)(false);
   const visible = (0, import_react2.useMemo)(
@@ -4026,47 +4020,6 @@ function WorkSwitcher2({
       return left.updatedAt === right.updatedAt ? 0 : right.updatedAt - left.updatedAt;
     });
   }, [activeWorkspace, list.byId, visible, visibleSet]);
-  const issueList = issuePage?.status === "ok" ? issuePage.issues : [];
-  const issueLabels = (0, import_react2.useMemo)(
-    () => [...new Set(issueList.flatMap((issue) => issue.labels))].sort((a, b) => a.localeCompare(b)),
-    [issueList]
-  );
-  const visibleIssues = excludedLabels.size === 0 ? issueList : issueList.filter((issue) => issue.labels.every((label) => !excludedLabels.has(label)));
-  const labelColors = (0, import_react2.useMemo)(() => {
-    const colors = {};
-    for (const issue of issueList) {
-      for (const label of issue.labels) {
-        const color = issue.labelColors?.[label];
-        if (color !== void 0) colors[label] = color;
-      }
-    }
-    return colors;
-  }, [issueList]);
-  (0, import_react2.useEffect)(() => {
-    setExcludedLabels(/* @__PURE__ */ new Set());
-  }, [activeWorkspace?.workspaceId]);
-  (0, import_react2.useEffect)(() => {
-    if (activeWorkspace === void 0) {
-      setIssuePage(null);
-      setIssuesLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setIssuesLoading(true);
-    listIssues(activeWorkspace.workspaceId).then((value) => {
-      if (cancelled) return;
-      setIssuePage(value);
-      setIssuesLoading(false);
-    }).catch((reason) => {
-      if (cancelled) return;
-      console.warn("issue lookup failed:", reason);
-      setIssuePage({ status: "unavailable", repo: null, reason: "gh-failed" });
-      setIssuesLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeWorkspace?.workspaceId, listIssues, issuesRefresh]);
   const nodes = (0, import_react2.useMemo)(
     () => deriveFlat(list, scopedIds, rowState, statuses),
     [list, rowState, scopedIds, statuses]
@@ -4273,111 +4226,6 @@ function WorkSwitcher2({
       working.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: WorkSwitcher_default.section, children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("status.running") }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.rows, children: working.map(renderRow) })
-      ] }),
-      activeWorkspace !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: WorkSwitcher_default.issuesHead, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.issues") }),
-          issuePage?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.repoChip, children: issuePage.repo }),
-          issuePage?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.issueCount, children: issuesLoading ? t("issues.refreshing") : t("issues.openCount", { n: visibleIssues.length }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-            "button",
-            {
-              type: "button",
-              className: clsx_default(WorkSwitcher_default.issueRefresh, issuesLoading && WorkSwitcher_default.spinning),
-              "aria-label": issuesLoading ? t("issues.refreshing") : t("issues.refresh"),
-              "aria-busy": issuesLoading,
-              disabled: issuesLoading,
-              onClick: () => {
-                setIssuesRefresh((value) => value + 1);
-              },
-              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.IconRefreshOutlineRegular, {})
-            }
-          )
-        ] }),
-        issueLabels.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("details", { className: WorkSwitcher_default.labelMenu, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("summary", { className: WorkSwitcher_default.labelSummary, "aria-label": t("issues.filterLabel"), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: t("issues.labelsMenu") }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.labelSummaryState, children: excludedLabels.size === 0 ? t("issues.allLabels") : t("issues.labelsExcluded", { n: excludedLabels.size }) })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: WorkSwitcher_default.labelBody, children: [
-            issueLabels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: WorkSwitcher_default.labelOption, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-                "input",
-                {
-                  type: "checkbox",
-                  checked: !excludedLabels.has(label),
-                  onChange: (event) => {
-                    setExcludedLabels((current) => {
-                      const next = new Set(current);
-                      if (event.target.checked) next.delete(label);
-                      else next.add(label);
-                      return next;
-                    });
-                  }
-                }
-              ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-                "span",
-                {
-                  className: WorkSwitcher_default.labelDot,
-                  style: labelColors[label] === void 0 ? void 0 : { "--dsh-label-color": labelColors[label] }
-                }
-              ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.labelName, children: label })
-            ] }, label)),
-            excludedLabels.size > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-              "button",
-              {
-                type: "button",
-                className: WorkSwitcher_default.labelReset,
-                onClick: () => {
-                  setExcludedLabels(/* @__PURE__ */ new Set());
-                },
-                children: t("issues.labelsSelectAll")
-              }
-            )
-          ] })
-        ] }),
-        issuesLoading && issuePage === null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.issueNote, children: "\u2026" }) : issuePage?.status === "unavailable" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.issueNote, children: issuePage.reason === "no-repo" ? t("issues.noRepo") : issuePage.reason === "subprocess-unavailable" ? t("issues.unavailable") : issuePage.message === void 0 ? t("issues.failed") : issuePage.message }) : visibleIssues.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.issueNote, children: t("issues.empty") }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkSwitcher_default.issueRows, children: visibleIssues.slice(0, 5).map((issue) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
-          "button",
-          {
-            type: "button",
-            className: WorkSwitcher_default.issueRow,
-            onClick: () => {
-              openIssuesPanel(activeWorkspace.workspaceId, issue.number);
-            },
-            children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.issueNumber, children: [
-                "#",
-                issue.number
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: WorkSwitcher_default.issueText, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.issueTitle, children: issue.title }),
-                issue.labels.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: WorkSwitcher_default.issueLabels, children: issue.labels.slice(0, 2).map((label) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-                  "span",
-                  {
-                    className: WorkSwitcher_default.issueLabel,
-                    style: issue.labelColors?.[label] === void 0 ? void 0 : { "--dsh-label-color": issue.labelColors[label] },
-                    children: label
-                  },
-                  label
-                )) })
-              ] })
-            ]
-          },
-          issue.number
-        )) }),
-        issuePage?.status === "ok" && issueList.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-          "button",
-          {
-            type: "button",
-            className: WorkSwitcher_default.issueMore,
-            onClick: () => {
-              openIssuesPanel(activeWorkspace.workspaceId);
-            },
-            children: t("issues.viewAll", { n: issueList.length })
-          }
-        )
       ] }),
       today.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: WorkSwitcher_default.section, children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.today") }),

@@ -9,11 +9,11 @@ import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, us
 import clsx from 'clsx'
 import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
 import type {
-  WorkspaceId, WorkspaceIssueView, WorkspaceIssuesValue, WorkspaceView,
+  WorkspaceId, WorkspaceIssuesValue, WorkspaceView,
 } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import {
-  IconFolderCloseRegular, IconRefreshOutlineRegular,
+  IconFolderCloseRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
 import { ALL_WORKSPACES_KEY } from '../stores.ts'
@@ -85,8 +85,6 @@ export function WorkSwitcher({
   activeWorkspaceKey,
   onSelectWorkspace,
   onOpen,
-  listIssues,
-  openIssuesPanel,
   setWorkspaceIcon,
   insertWorkspaceBefore,
   onRenameRequest,
@@ -104,10 +102,6 @@ export function WorkSwitcher({
   const [tilesExpanded, setTilesExpanded] = useState(false)
   const iconTarget = useRef<WorkspaceId | null>(null)
   const iconInput = useRef<HTMLInputElement | null>(null)
-  const [issuePage, setIssuePage] = useState<WorkspaceIssuesValue | null>(null)
-  const [issuesLoading, setIssuesLoading] = useState(false)
-  const [issuesRefresh, setIssuesRefresh] = useState(0)
-  const [excludedLabels, setExcludedLabels] = useState<ReadonlySet<string>>(new Set())
   const [tileDrag, setTileDrag] = useState<TileDragState | null>(null)
   const tileDropCommitted = useRef(false)
   const visible = useMemo(
@@ -133,45 +127,6 @@ export function WorkSwitcher({
         return left.updatedAt === right.updatedAt ? 0 : right.updatedAt - left.updatedAt
       })
   }, [activeWorkspace, list.byId, visible, visibleSet])
-  const issueList: readonly WorkspaceIssueView[] = issuePage?.status === 'ok' ? issuePage.issues : []
-  const issueLabels = useMemo(
-    () => [...new Set(issueList.flatMap(issue => issue.labels))].sort((a, b) => a.localeCompare(b)),
-    [issueList],
-  )
-  const visibleIssues = excludedLabels.size === 0
-    ? issueList
-    : issueList.filter(issue => issue.labels.every(label => !excludedLabels.has(label)))
-  const labelColors = useMemo(() => {
-    const colors: Record<string, string> = {}
-    for (const issue of issueList) {
-      for (const label of issue.labels) {
-        const color = issue.labelColors?.[label]
-        if (color !== undefined) colors[label] = color
-      }
-    }
-    return colors
-  }, [issueList])
-  useEffect(() => { setExcludedLabels(new Set()) }, [activeWorkspace?.workspaceId])
-  useEffect(() => {
-    if (activeWorkspace === undefined) {
-      setIssuePage(null)
-      setIssuesLoading(false)
-      return
-    }
-    let cancelled = false
-    setIssuesLoading(true)
-    listIssues(activeWorkspace.workspaceId).then((value) => {
-      if (cancelled) return
-      setIssuePage(value)
-      setIssuesLoading(false)
-    }).catch((reason: unknown) => {
-      if (cancelled) return
-      console.warn('issue lookup failed:', reason)
-      setIssuePage({ status: 'unavailable', repo: null, reason: 'gh-failed' })
-      setIssuesLoading(false)
-    })
-    return () => { cancelled = true }
-  }, [activeWorkspace?.workspaceId, listIssues, issuesRefresh])
 
   const nodes: readonly SessionNode[] = useMemo(
     () => deriveFlat(list, scopedIds, rowState, statuses),
@@ -374,132 +329,6 @@ export function WorkSwitcher({
               <section className={css.section}>
                 <h3 className={css.sectionLabel}>{t('status.running')}</h3>
                 <div className={css.rows}>{working.map(renderRow)}</div>
-              </section>
-            )}
-            {activeWorkspace !== undefined && (
-              <section className={css.section}>
-                <div className={css.issuesHead}>
-                  <h3 className={css.sectionLabel}>{t('section.issues')}</h3>
-                  {issuePage?.status === 'ok' && (
-                    <span className={css.repoChip}>{issuePage.repo}</span>
-                  )}
-                  {issuePage?.status === 'ok' && (
-                    <span className={css.issueCount}>
-                      {issuesLoading ? t('issues.refreshing') : t('issues.openCount', { n: visibleIssues.length })}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    className={clsx(css.issueRefresh, issuesLoading && css.spinning)}
-                    aria-label={issuesLoading ? t('issues.refreshing') : t('issues.refresh')}
-                    aria-busy={issuesLoading}
-                    disabled={issuesLoading}
-                    onClick={() => { setIssuesRefresh(value => value + 1) }}
-                  >
-                    <IconRefreshOutlineRegular />
-                  </button>
-                </div>
-                {issueLabels.length > 0 && (
-                  <details className={css.labelMenu}>
-                    <summary className={css.labelSummary} aria-label={t('issues.filterLabel')}>
-                      <span>{t('issues.labelsMenu')}</span>
-                      <span className={css.labelSummaryState}>
-                        {excludedLabels.size === 0
-                          ? t('issues.allLabels')
-                          : t('issues.labelsExcluded', { n: excludedLabels.size })}
-                      </span>
-                    </summary>
-                    <div className={css.labelBody}>
-                      {issueLabels.map(label => (
-                        <label key={label} className={css.labelOption}>
-                          <input
-                            type="checkbox"
-                            checked={!excludedLabels.has(label)}
-                            onChange={(event) => {
-                              setExcludedLabels((current) => {
-                                const next = new Set(current)
-                                if (event.target.checked) next.delete(label)
-                                else next.add(label)
-                                return next
-                              })
-                            }}
-                          />
-                          <span
-                            className={css.labelDot}
-                            style={labelColors[label] === undefined
-                              ? undefined
-                              : ({ '--dsh-label-color': labelColors[label] } as CSSProperties)}
-                          />
-                          <span className={css.labelName}>{label}</span>
-                        </label>
-                      ))}
-                      {excludedLabels.size > 0 && (
-                        <button
-                          type="button"
-                          className={css.labelReset}
-                          onClick={() => { setExcludedLabels(new Set()) }}
-                        >
-                          {t('issues.labelsSelectAll')}
-                        </button>
-                      )}
-                    </div>
-                  </details>
-                )}
-                {issuesLoading && issuePage === null
-                  ? <div className={css.issueNote}>…</div>
-                  : issuePage?.status === 'unavailable'
-                    ? (
-                      <div className={css.issueNote}>
-                        {issuePage.reason === 'no-repo'
-                          ? t('issues.noRepo')
-                          : issuePage.reason === 'subprocess-unavailable'
-                            ? t('issues.unavailable')
-                            : issuePage.message === undefined ? t('issues.failed') : issuePage.message}
-                      </div>
-                    )
-                    : visibleIssues.length === 0
-                      ? <div className={css.issueNote}>{t('issues.empty')}</div>
-                      : (
-                        <div className={css.issueRows}>
-                          {visibleIssues.slice(0, 5).map(issue => (
-                            <button
-                              key={issue.number}
-                              type="button"
-                              className={css.issueRow}
-                              onClick={() => { openIssuesPanel(activeWorkspace.workspaceId, issue.number) }}
-                            >
-                              <span className={css.issueNumber}>#{issue.number}</span>
-                              <span className={css.issueText}>
-                                <span className={css.issueTitle}>{issue.title}</span>
-                                {issue.labels.length > 0 && (
-                                  <span className={css.issueLabels}>
-                                    {issue.labels.slice(0, 2).map(label => (
-                                      <span
-                                        key={label}
-                                        className={css.issueLabel}
-                                        style={issue.labelColors?.[label] === undefined
-                                          ? undefined
-                                          : ({ '--dsh-label-color': issue.labelColors[label] } as CSSProperties)}
-                                      >
-                                        {label}
-                                      </span>
-                                    ))}
-                                  </span>
-                                )}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                {issuePage?.status === 'ok' && issueList.length > 0 && (
-                  <button
-                    type="button"
-                    className={css.issueMore}
-                    onClick={() => { openIssuesPanel(activeWorkspace.workspaceId) }}
-                  >
-                    {t('issues.viewAll', { n: issueList.length })}
-                  </button>
-                )}
               </section>
             )}
 
