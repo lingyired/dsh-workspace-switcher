@@ -279,6 +279,24 @@ export function apply(ctx: any): void {
       run: () => { setWorkspaceAppearanceRequest({ workspaceId: String(workspaceId) }) },
     }],
   }), 'dsh-workspace-switcher: workspace appearance menu')
+  // The built-in ui-workspace still contributes its own "更改图标" and "颜色"
+  // entries, which we cannot unregister. Hide those two rows in the shared menu
+  // so only our combined "图标与颜色" remains.
+  ctx.effect(() => {
+    const workspaceLocale = ctx.locale.bind('workspace')
+    const hidden = new Set([workspaceLocale('workspace.changeIcon'), workspaceLocale('menu.colorGroup')])
+    const hideRows = (): void => {
+      for (const menu of document.querySelectorAll('[data-context-menu]')) {
+        for (const button of menu.querySelectorAll<HTMLElement>('button[role="menuitem"]')) {
+          const text = button.textContent?.trim()
+          if (text !== undefined && hidden.has(text)) button.style.display = 'none'
+        }
+      }
+    }
+    const observer = new MutationObserver(() => { hideRows() })
+    observer.observe(document.body, { childList: true, subtree: true })
+    return () => { observer.disconnect() }
+  }, 'dsh-workspace-switcher: hide built-in workspace icon/color menu rows')
   // The row "图标与颜色" action lives on the built-in ui-workspace context menu
   // and feeds the built-in WorkspaceBrowser's appearance store. Our plugin
   // replaces that browser, so adopt the built-in occupant's injected hooks (the

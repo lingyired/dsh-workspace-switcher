@@ -5670,6 +5670,25 @@ function apply(ctx) {
       }
     }]
   }), "dsh-workspace-switcher: workspace appearance menu");
+  ctx.effect(() => {
+    const workspaceLocale = ctx.locale.bind("workspace");
+    const hidden = /* @__PURE__ */ new Set([workspaceLocale("workspace.changeIcon"), workspaceLocale("menu.colorGroup")]);
+    const hideRows = () => {
+      for (const menu of document.querySelectorAll("[data-context-menu]")) {
+        for (const button of menu.querySelectorAll('button[role="menuitem"]')) {
+          const text = button.textContent?.trim();
+          if (text !== void 0 && hidden.has(text)) button.style.display = "none";
+        }
+      }
+    };
+    const observer = new MutationObserver(() => {
+      hideRows();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+    };
+  }, "dsh-workspace-switcher: hide built-in workspace icon/color menu rows");
   let sessionAppearanceRequest = constantObservable(null);
   let settleSessionAppearance = () => {
   };
