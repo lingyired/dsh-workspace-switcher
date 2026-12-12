@@ -43,6 +43,7 @@ import {
 import type { SessionAppearanceRequest, WorkspaceBrowserProps } from './contract/slots.ts'
 import { ISSUES_ID, ISSUES_KIND, issuesDefinition } from './issues/definition.ts'
 import { IssuesPanel, type IssuesPanelInjected } from './issues/IssuesPanel.tsx'
+import { zh as LOC_zh, en as LOC_en, ja as LOC_ja, es as LOC_es, fr as LOC_fr, de as LOC_de, ru as LOC_ru, pt as LOC_pt } from './locales.ts'
 import { injectStyles } from '../style.js'
 
 /** Open the one Workspace's Issues panel with no issue preselected. */
@@ -292,7 +293,7 @@ export function apply(ctx: any): void {
     order: 155,
     resolve: ({ workspaceId }: { workspaceId: WorkspaceId }) => [{
       id: 'dsw-appearance',
-      label: ctx.locale.bind('workspace')('menu.appearance'),
+      label: ctx.locale.bind('workspace-switcher')('menu.appearance'),
       icon: { key: 'workspace.appearance' },
       run: () => { setWorkspaceAppearanceRequest({ workspaceId: String(workspaceId) }) },
     }],
@@ -301,7 +302,7 @@ export function apply(ctx: any): void {
   // entries, which we cannot unregister. Hide those two rows in the shared menu
   // so only our combined "图标与颜色" remains.
   ctx.effect(() => {
-    const workspaceLocale = ctx.locale.bind('workspace')
+    const workspaceLocale = ctx.locale.bind('workspace-switcher')
     const hidden = new Set([workspaceLocale('workspace.changeIcon'), workspaceLocale('menu.colorGroup')])
     const hideRows = (): void => {
       for (const menu of document.querySelectorAll('[data-context-menu]')) {
@@ -370,11 +371,14 @@ export function apply(ctx: any): void {
     ru: { noLabel: 'Без метки', pinIssuesOn: 'Открепить панель Issues', pinIssuesOff: 'Закрепить панель Issues', allSessions: 'Все сеансы' },
     pt: { noLabel: 'Sem rótulo', pinIssuesOn: 'Desafixar o painel Issues', pinIssuesOff: 'Fixar o painel Issues', allSessions: 'Todas as sessões' },
   }
+  const SWITCHER_FULL: Record<string, Record<string, string>> = {
+    zh: LOC_zh, en: LOC_en, ja: LOC_ja, es: LOC_es, fr: LOC_fr, de: LOC_de, ru: LOC_ru, pt: LOC_pt,
+  }
   for (const [locale, dict] of Object.entries(SWITCHER_TEXTS)) {
     ctx.effect(
       () => {
         try {
-          return ctx.locale.register(SWITCHER_NS, locale, dict)
+          return ctx.locale.register(SWITCHER_NS, locale, { ...(SWITCHER_FULL[locale] ?? {}), ...dict })
         } catch (reason: unknown) {
           // A hot reload can reapply before the prior disposer runs; the
           // existing dictionary already serves the key in that case.
@@ -418,7 +422,7 @@ export function apply(ctx: any): void {
     label: () => '工作区切换器',
   }, SwitcherSettingsSection as any)), 'dsh-workspace-switcher: settings section')
   if (sidebarRight !== undefined && sidebarRightTabs !== undefined) {
-    const t = ctx.locale.bind('workspace')
+    const t = ctx.locale.bind('workspace-switcher')
     const issuePanelInjected = (): IssuesPanelInjected => ({
       hooks: { selectedWorkspaceKey, issuesPinned },
       toggleIssuesPin,
@@ -439,7 +443,7 @@ export function apply(ctx: any): void {
     ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
       name: 'sidebar.right.pane.tab',
       key: ISSUES_ID,
-      locale: 'workspace',
+      locale: 'workspace-switcher',
       inject: issuePanelInjected,
     }, IssuesPanel)), 'dsh-workspace-switcher: issues body')
   }
@@ -511,7 +515,7 @@ export function apply(ctx: any): void {
       priority: -1,
       store: viewStore,
       inject: injected,
-      locale: 'workspace',
+      locale: 'workspace-switcher',
     },
     SwitcherSection as any,
   ))
