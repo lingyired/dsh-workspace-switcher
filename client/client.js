@@ -8,9 +8,9 @@ var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __export = (target, all) => {
-  for (var name2 in all)
-    __defProp(target, name2, { get: all[name2], enumerable: true });
+var __export = (target, all2) => {
+  for (var name in all2)
+    __defProp(target, name, { get: all2[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -26,1266 +26,9 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var index_exports = {};
 __export(index_exports, {
   apply: () => apply,
-  inject: () => inject,
-  name: () => name
+  inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
-var import_react7 = require("react");
-
-// src/client/default-workspace.ts
-var DEFAULT_WORKSPACE_DIRECTORY = "default-workspace";
-function workspaceDisplayTitle(title, localizedDefault) {
-  return title === DEFAULT_WORKSPACE_DIRECTORY ? localizedDefault : title;
-}
-
-// src/client/settings.ts
-var SETTINGS_KEY = "dsh-workspace-switcher:settings:v2";
-var DEFAULT_SECTION_SETTINGS = {
-  showNeedsYou: false,
-  showWorking: false,
-  showToday: true,
-  tileRows: 2
-};
-function load() {
-  try {
-    const raw = globalThis.localStorage?.getItem(SETTINGS_KEY);
-    const parsed = raw === null || raw === void 0 ? {} : JSON.parse(raw);
-    const value = typeof parsed === "object" && parsed !== null ? parsed : {};
-    return { ...DEFAULT_SECTION_SETTINGS, ...value };
-  } catch {
-    return { ...DEFAULT_SECTION_SETTINGS };
-  }
-}
-var current = load();
-var listeners = /* @__PURE__ */ new Set();
-function getSectionSettings() {
-  return current;
-}
-function subscribeSectionSettings(listener) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-function updateSectionSettings(patch) {
-  current = { ...current, ...patch };
-  try {
-    globalThis.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(current));
-  } catch {
-  }
-  for (const listener of listeners) listener();
-}
-
-// src/client/SwitcherSettingsSection.tsx
-var import_react = require("react");
-var import_jsx_runtime = require("react/jsx-runtime");
-var rowStyle = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 12,
-  padding: "12px 0",
-  borderBottom: "0.5px solid var(--dsw-alias-border-l2)",
-  fontSize: 13,
-  color: "var(--dsw-alias-label-primary)",
-  cursor: "pointer"
-};
-var checkboxStyle = {
-  width: 16,
-  height: 16,
-  accentColor: "var(--dsw-alias-brand-primary)",
-  cursor: "pointer"
-};
-function SwitcherSettingsSection() {
-  const settings = (0, import_react.useSyncExternalStore)(subscribeSectionSettings, getSectionSettings, getSectionSettings);
-  const rows = [
-    { key: "showNeedsYou", label: "\u5F85\u4F60\u5904\u7406", hint: "\u7B49\u4F60\u5BA1\u6279\u3001\u56DE\u7B54\u6216\u786E\u8BA4\u8BA1\u5212\u7684\u4F1A\u8BDD\u3002" },
-    { key: "showWorking", label: "\u8FDB\u884C\u4E2D", hint: "\u6B63\u5728\u751F\u6210\uFF0C\u6216\u5DF2\u5B8C\u6210\u4F46\u4F60\u8FD8\u6CA1\u6253\u5F00\u770B\u8FC7\u7684\u4F1A\u8BDD\u3002" },
-    { key: "showToday", label: "\u5168\u90E8\u4F1A\u8BDD", hint: "\u5176\u4F59\u4F1A\u8BDD\u7684\u9ED8\u8BA4\u5217\u8868\uFF08\u4E0D\u9650\u5F53\u5929\uFF09\u3002" }
-  ];
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: "2px 0" }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600, lineHeight: "28px", color: "var(--dsw-alias-label-primary)" }, children: "\u5DE5\u4F5C\u533A\u5207\u6362\u5668" }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { style: { margin: 0, fontSize: 12.5, lineHeight: "19px", color: "var(--dsw-alias-label-tertiary)" }, children: "\u9009\u62E9\u5DE6\u4FA7\u5DE5\u4F5C\u533A\u4E0B\u9762\u663E\u793A\u54EA\u4E9B\u5206\u533A\u3002\u5173\u6389\u7684\u5206\u533A\u91CC\u7684\u4F1A\u8BDD\u4E0D\u4F1A\u4E22\uFF0C\u4F1A\u6309\u300C\u5F85\u4F60\u5904\u7406 \u2192 \u8FDB\u884C\u4E2D \u2192 \u5168\u90E8\u4F1A\u8BDD\u300D\u7684\u987A\u5E8F\u843D\u5230\u4E0B\u4E00\u4E2A\u5F00\u7740\u7684\u5206\u533A\u3002" }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: {
-      display: "flex",
-      flexDirection: "column",
-      marginTop: 8,
-      padding: "0 14px",
-      border: "0.5px solid var(--dsw-alias-border-l2)",
-      borderRadius: "var(--dsw-radius-lg)",
-      background: "var(--dsw-alias-bg-layer-1)"
-    }, children: [
-      rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { style: rowStyle, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { style: { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 13, color: "var(--dsw-alias-label-primary)" }, children: row.label }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)" }, children: row.hint })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "input",
-          {
-            type: "checkbox",
-            style: checkboxStyle,
-            checked: settings[row.key],
-            onChange: (event) => {
-              updateSectionSettings({ [row.key]: event.target.checked });
-            }
-          }
-        )
-      ] }, row.key)),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { style: { ...rowStyle, borderBottom: "none", cursor: "default" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { style: { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 13, color: "var(--dsw-alias-label-primary)" }, children: "\u5DE5\u4F5C\u533A\u663E\u793A\u884C\u6570" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)" }, children: "\u8D85\u51FA\u540E\u6536\u8FDB\u300C\u8FD8\u6709 N \u4E2A\u300D\u3002" })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "select",
-          {
-            value: settings.tileRows,
-            onChange: (event) => {
-              updateSectionSettings({ tileRows: Number(event.target.value) });
-            },
-            style: {
-              height: 28,
-              padding: "0 8px",
-              fontSize: 12.5,
-              border: "1px solid var(--dsw-alias-border-l2)",
-              borderRadius: "var(--dsw-radius-sm)",
-              background: "var(--dsw-alias-bg-layer-2)",
-              color: "var(--dsw-alias-label-primary)"
-            },
-            children: [1, 2, 3, 4, 5, 6].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", { value: n, children: [
-              n,
-              " \u884C"
-            ] }, n))
-          }
-        )
-      ] })
-    ] })
-  ] });
-}
-
-// src/client/stores.ts
-var import_dsh_client_store = require("@deepseek-ai/dsh-client-store");
-
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/api/session-controller/lib/types/client/sessions/directories.js
-function projectedString(values, key) {
-  if (values === void 0)
-    return void 0;
-  const value = Reflect.get(values, key);
-  return typeof value === "string" ? value : void 0;
-}
-function selectSessionDirectory(state2, sessionId) {
-  return projectedString(state2.projectionsBySession[sessionId]?.values, "workingDirectory") ?? projectedString(state2.byId[sessionId]?.projectionValues, "workingDirectory") ?? state2.byId[sessionId]?.cwd;
-}
-
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/node_modules/.pnpm/fuzzysort@4.0.2/node_modules/fuzzysort/fuzzysort.js
-function highlight(result, open = "<b>", close = "</b>", threshold = 0.5) {
-  let callback = typeof open === "function" ? open : null;
-  let target = result.target;
-  if (result._bestKeyScore !== void 0 && normalizeScore(result._score) < normalizeScore(result._bestKeyScore) * threshold) return callback ? [target] : target;
-  let raw = result._indexes;
-  let indexes = raw === void 0 ? result.indexes : raw.slice(0, raw.len ?? raw.length).sort((a, b) => a - b);
-  if (!indexes.length) return callback ? [target] : target;
-  let output = callback ? [] : "";
-  let lastIndex = 0;
-  let matchI = 0;
-  for (let i = 0; i < indexes.length; ) {
-    let start = indexes[i++];
-    let end = start + 1;
-    while (indexes[i] === end) {
-      i++;
-      end++;
-    }
-    let before = target.slice(lastIndex, start);
-    let match = target.slice(start, end);
-    if (callback) output.push(before, callback(match, matchI++));
-    else output += before + open + match + close;
-    lastIndex = end;
-  }
-  if (callback) output.push(target.slice(lastIndex));
-  else output += target.slice(lastIndex);
-  return output;
-}
-function prepTarget(target) {
-  if (isPrepared(target)) target = target.target;
-  else if (typeof target === "number") target = "" + target;
-  else if (typeof target !== "string") target = "";
-  let info = lowerInfo(target);
-  return newResult(target, -INF, null, info._lower, info.lowerCodes, info.bitflags);
-}
-function remapCharacter(char) {
-  let remapped = remappings[char];
-  if (remapped !== void 0) return remapped;
-  if (char.charCodeAt(0) < 128) return char;
-  remapped = char.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
-  return remapped.length === 1 ? remapped : char;
-}
-function remapChars(value) {
-  if (customAsciiRemappings) return value.replace(/[\s\S]/g, remapCharacter);
-  return /[^\x00-\x7F]|[\\"`]/.test(value) ? value.replace(/[^\x00-\x7F]|[\\"`]/g, remapCharacter) : value;
-}
-function lowerInfo(value) {
-  return lowerInfoRemapped(remapChars(value));
-}
-function lowerInfoRemapped(value) {
-  let lower = value.toLowerCase();
-  let lowerCodes = [];
-  let bitflags = 0;
-  let hasSpace = false;
-  for (let i = 0; i < lower.length; i++) {
-    let code = lowerCodes[i] = lower.charCodeAt(i);
-    if (code === 32) {
-      hasSpace = true;
-      bitflags |= SPACE_BIT;
-      continue;
-    }
-    let bit = code >= 97 && code <= 122 ? code - 97 : code >= 48 && code <= 57 ? 26 : code <= 127 ? 30 : 31;
-    bitflags |= 1 << bit;
-  }
-  return { lowerCodes, bitflags, hasSpace, _lower: lower };
-}
-var Result = class {
-  get ["indexes"]() {
-    return this._indexes.slice(0, this._indexes.len).sort((a, b) => a - b);
-  }
-  set ["indexes"](value) {
-    this._indexes = value;
-  }
-  ["highlight"](open, close, threshold) {
-    return highlight(this, open, close, threshold);
-  }
-  get ["score"]() {
-    return normalizeScore(this._score);
-  }
-};
-function newResult(target, score = -INF, obj = null, lower = "", lowerCodes = null, bitflags = 0) {
-  let result = new Result();
-  result.target = target;
-  result.obj = obj;
-  result._score = score;
-  result._indexes = [];
-  result._targetLower = lower;
-  result._targetLowerCodes = lowerCodes;
-  result._nextBeginningIndexes = null;
-  result._beginnings = null;
-  result._beginningsLen = 0;
-  result._singleMatchCode = result._singleMatchIndex = -1;
-  result._singleMatchStrict = false;
-  result._bitflags = bitflags;
-  return result;
-}
-var normalizeScore = (value) => value === -INF ? 0 : value > 1 ? value : Math.E ** (((-value + 1) ** 0.04307 - 1) * -2);
-var denormalizeScore = (value) => value === 0 ? -INF : value > 1 ? value : 1 - Math.pow(Math.log(value) / -2 + 1, 1 / 0.04307);
-var GOOD_PART_SCORE = denormalizeScore(0.5);
-var isPrepared = (value) => typeof value === "object" && typeof value?._bitflags === "number";
-function createHeap() {
-  let items = [];
-  let length = 0;
-  function down() {
-    let index = 0;
-    let item = items[0];
-    for (let child = 1; child < length; child = 1 + index * 2) {
-      let right = child + 1;
-      index = right < length && items[right]._score < items[child]._score ? right : child;
-      items[index - 1 >> 1] = items[index];
-    }
-    for (let parent = index - 1 >> 1; index > 0 && item._score < items[parent]._score; parent = (index = parent) - 1 >> 1) {
-      items[index] = items[parent];
-    }
-    items[index] = item;
-  }
-  return {
-    add(item) {
-      let index = length++;
-      for (let parent = index - 1 >> 1; index > 0 && item._score < items[parent]._score; parent = (index = parent) - 1 >> 1) {
-        items[index] = items[parent];
-      }
-      items[index] = item;
-    },
-    poll() {
-      if (!length) return;
-      let root = items[0];
-      let last = items[--length];
-      items[length] = void 0;
-      if (length) {
-        items[0] = last;
-        down();
-      }
-      return root;
-    },
-    peek() {
-      return length ? items[0] : void 0;
-    },
-    replaceTop(item) {
-      items[0] = item;
-      down();
-    },
-    clear() {
-      items.length = length = 0;
-    }
-  };
-}
-var INF = Infinity;
-var SPACE_BIT = 1 << 27;
-var noResults = [];
-noResults.total = 0;
-var remappings = {};
-var remapFrom = '\\"`\u2018\u2019\u201A\u201B\u201C\u201D\u201E\u201F\xAB\xBB\u2039\u203A\u2010\u2013\u2014\u2212\u2044\u2215\u2026\xF8\xD8\u0142\u0141\u0111\u0110\xF0\xD0\u0131\u0127\u0126\u0167\u0166';
-var remapTo = "/''''''''''''''----//.oOlLdDdDihHtT";
-for (let i = 0; i < remapFrom.length; i++) remappings[remapFrom[i]] = remapTo[i];
-var customAsciiRemappings = false;
-var heap = createHeap();
-var noTarget = prepTarget("");
-
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/util/text-search/lib/index.js
-var UPPER = new RegExp("\\p{Lu}", "u");
-var LOWER = new RegExp("\\p{Ll}", "u");
-
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/util/values/lib/index.js
-var SIMPLE_ESCAPES = {
-  '"': '"',
-  "\\": "\\",
-  "/": "/",
-  b: "\b",
-  f: "\f",
-  n: "\n",
-  r: "\r",
-  t: "	"
-};
-var CONTENT_ESCAPE = /[\\\u0000-\u001f]/u;
-function isWhitespace(c) {
-  return c === " " || c === "\n" || c === "\r" || c === "	";
-}
-function isHex(c) {
-  return c >= "0" && c <= "9" || c >= "a" && c <= "f" || c >= "A" && c <= "F";
-}
-var PartialArguments = class PartialArguments2 {
-  /** The view of a call with no arguments available. */
-  static EMPTY = PartialArguments2.fromObject({});
-  /**
-  * View finished argument text without scanning it until a reader asks.
-  * @param text - the complete argument JSON text.
-  * @returns a sealed view.
-  */
-  static fromText(text) {
-    const view = new PartialArguments2();
-    view.append(text);
-    view.sealed = true;
-    return view;
-  }
-  /**
-  * View an already parsed argument payload, such as a PTC dispatch object.
-  * @param value - the parsed argument value.
-  * @returns a sealed view; a non-object payload has no fields.
-  */
-  static fromObject(value) {
-    const view = new PartialArguments2();
-    view.object = typeof value === "object" && value !== null && !Array.isArray(value) ? value : {};
-    view.sealed = true;
-    return view;
-  }
-  /**
-  * The source: text so far or a parsed object, plus whether it can still grow.
-  * These are the only enumerable fields, so two views over the same source
-  * compare equal structurally however far each has been read.
-  */
-  chunks = [];
-  object;
-  sealed = false;
-  #ends = [];
-  #size = 0;
-  #consumed = 0;
-  #mode = "root";
-  #escape = false;
-  #keyStart = 0;
-  #keyEscaped = false;
-  #key = "";
-  #current = null;
-  #nestedEnds = [];
-  #nestedInString = false;
-  #invalidAt;
-  #invalidValue = false;
-  #entries = /* @__PURE__ */ new Map();
-  #order = [];
-  #reads = /* @__PURE__ */ new Map();
-  /** Whether this view rejects further appends; does not scan text or register reads. */
-  get isSealed() {
-    return this.sealed;
-  }
-  /** Whether indexing or a content read found invalid JSON; unread value contents are not validated. */
-  get invalid() {
-    this.scan();
-    return this.#mode === "invalid" || this.#invalidValue;
-  }
-  /**
-  * Retain streamed argument text without scanning or comparing observed answers.
-  * @param fragment - the text following every fragment appended before.
-  */
-  append(fragment) {
-    if (this.sealed) throw new Error("PartialArguments: cannot append to a sealed view");
-    if (fragment.length === 0) return;
-    this.chunks.push(fragment);
-    this.#size += fragment.length;
-    this.#ends.push(this.#size);
-  }
-  /**
-  * Reconcile a streamed prefix with authoritative complete text without joining the fragments.
-  * @param text - the final argument text, which replaces missing or conflicting deltas.
-  * @returns this view sealed with its caches retained when every character matches; otherwise a new sealed view.
-  */
-  settle(text) {
-    if (this.object !== void 0 || text.length !== this.#size) return PartialArguments2.fromText(text);
-    let offset = 0;
-    for (const chunk of this.chunks) {
-      if (!text.startsWith(chunk, offset)) return PartialArguments2.fromText(text);
-      offset += chunk.length;
-    }
-    this.chunks = text.length === 0 ? [] : [text];
-    this.#ends = text.length === 0 ? [] : [text.length];
-    this.sealed = true;
-    return this;
-  }
-  /**
-  * Compare observed answers and advance their publication baseline. Unread views remain unscanned.
-  * @returns whether any observed answer changed since its first read or the preceding refresh.
-  */
-  refresh() {
-    if (this.#reads.size === 0) return false;
-    this.scan();
-    let changed = false;
-    let completions = false;
-    for (const read of this.#reads.values()) {
-      if (read.completion) {
-        completions = true;
-        continue;
-      }
-      changed = this.refreshRead(read) || changed;
-    }
-    if (completions) {
-      for (const read of this.#reads.values()) if (read.completion) changed = this.refreshRead(read) || changed;
-    }
-    if (this.sealed) this.#reads.clear();
-    return changed;
-  }
-  refreshRead(read) {
-    const now = read.answer();
-    if (Object.is(now, read.last)) return false;
-    read.last = now;
-    return true;
-  }
-  /**
-  * Check whether no further fields can arrive.
-  * @returns whether the outer object closed, indexing failed, or the view is sealed; unread values are not validated.
-  */
-  closed() {
-    return this.remember("closed", "", () => this.closedNow());
-  }
-  /**
-  * List discovered fields in first-appearance order.
-  * @returns top-level keys seen so far, in first-appearance order.
-  */
-  keys() {
-    return this.remember("keys", "", () => this.keysNow(), (keys) => keys.length);
-  }
-  /**
-  * Check whether a top-level field has appeared.
-  * @param key - argument name.
-  * @returns whether the field has appeared (a string opened or another value began).
-  */
-  has(key) {
-    return this.remember("has", key, () => this.hasNow(key));
-  }
-  /**
-  * Check whether a field's closing delimiter has arrived, without validating its contents.
-  * @param key - argument name.
-  * @returns whether its delimiter arrived and no content reader has reported an error for this value.
-  */
-  complete(key) {
-    return this.remember("complete", key, () => this.completeNow(key));
-  }
-  /**
-  * Read string length without materializing its text.
-  * @param key - argument name.
-  * @param options - change granularity for a streaming string.
-  * @returns decoded UTF-16 length of the string field so far; undefined when absent or not a string.
-  */
-  stringLength(key, options) {
-    const step = Math.max(1, Math.floor(options?.step ?? 1));
-    const offset = options?.offset ?? 0;
-    return this.remember(`length:${step}:${offset}`, key, () => this.lengthNow(key), (length) => length === void 0 ? void 0 : Math.ceil((length + offset) / step));
-  }
-  /**
-  * Check a string against a decoded UTF-16 length limit without materializing it.
-  * @param key - argument name.
-  * @param maxLength - decoded UTF-16 limit, floored to at least zero.
-  * @returns whether the string is longer than the limit; false when absent or not a string.
-  */
-  stringExceeds(key, maxLength) {
-    const limit = Math.max(0, Math.floor(maxLength));
-    return this.remember(`exceeds:${limit}`, key, () => (this.lengthNow(key, limit + 1) ?? 0) > limit);
-  }
-  /**
-  * Read a decoded string, including a streaming prefix.
-  * @param key - argument name.
-  * @returns the string field's decoded text so far; undefined when absent or not a string.
-  */
-  text(key) {
-    return this.remember("text", key, () => this.textNow(key));
-  }
-  /**
-  * Read at most the first decoded UTF-16 units of a string.
-  * @param key - argument name.
-  * @param maxLength - maximum decoded UTF-16 length, floored to at least one.
-  * @returns the bounded string prefix; undefined when absent or not a string.
-  */
-  textPrefix(key, maxLength) {
-    const limit = Math.max(1, Math.floor(maxLength));
-    return this.remember(`prefix:${limit}`, key, () => this.textPrefixNow(key, limit));
-  }
-  /**
-  * Read a completed non-string argument.
-  * @param key - argument name.
-  * @returns the parsed non-string value once it closed; undefined while open, absent, or a string.
-  */
-  value(key) {
-    return this.remember("value", key, () => this.valueNow(key));
-  }
-  /** Answer a question and, on a streaming view, remember it for change detection. */
-  remember(kind, key, read, comparison) {
-    this.scan();
-    const result = read();
-    if (!this.sealed) {
-      const id = `${kind}/${key}`;
-      if (!this.#reads.has(id)) this.#reads.set(id, {
-        completion: kind === "complete",
-        answer: comparison === void 0 ? read : () => comparison(read()),
-        last: comparison === void 0 ? result : comparison(result)
-      });
-    }
-    return result;
-  }
-  closedNow() {
-    return this.sealed || this.#mode === "closed" || this.#mode === "invalid";
-  }
-  keysNow() {
-    return this.object === void 0 ? this.#order : Object.keys(this.object);
-  }
-  hasNow(key) {
-    return this.object === void 0 ? this.#entries.has(key) : Object.hasOwn(this.object, key);
-  }
-  completeNow(key) {
-    if (this.object !== void 0) return Object.hasOwn(this.object, key);
-    const entry = this.#entries.get(key);
-    return entry !== void 0 && entry.end >= 0 && (entry.kind === "string" ? entry.invalidAt === void 0 : !entry.invalid);
-  }
-  lengthNow(key, limit = Number.POSITIVE_INFINITY) {
-    if (this.object !== void 0) {
-      const field = Object.hasOwn(this.object, key) ? this.object[key] : void 0;
-      return typeof field === "string" ? field.length : void 0;
-    }
-    const entry = this.#entries.get(key);
-    if (entry?.kind !== "string") return void 0;
-    if (entry.text !== void 0 && entry.text.at === entry.end) return entry.text.length;
-    const read = entry.length ??= {
-      at: entry.start,
-      length: 0,
-      text: ""
-    };
-    this.readString(entry, read, limit, false);
-    return read.length;
-  }
-  textNow(key) {
-    if (this.object !== void 0) {
-      const field = Object.hasOwn(this.object, key) ? this.object[key] : void 0;
-      return typeof field === "string" ? field : void 0;
-    }
-    const entry = this.#entries.get(key);
-    if (entry?.kind !== "string") return void 0;
-    if (entry.text === void 0 && entry.end >= 0 && entry.needsDecoding && entry.invalidAt === void 0) {
-      let text;
-      try {
-        text = JSON.parse(`"${this.slice(entry.start, entry.end)}"`);
-      } catch (_error) {
-      }
-      if (text !== void 0) entry.text = {
-        at: entry.end,
-        length: text.length,
-        text
-      };
-    }
-    const read = entry.text ??= {
-      at: entry.start,
-      length: 0,
-      text: ""
-    };
-    this.readString(entry, read, Number.POSITIVE_INFINITY, true);
-    return read.text;
-  }
-  textPrefixNow(key, maxLength) {
-    if (this.object !== void 0) {
-      const field = Object.hasOwn(this.object, key) ? this.object[key] : void 0;
-      return typeof field === "string" ? field.slice(0, maxLength) : void 0;
-    }
-    const entry = this.#entries.get(key);
-    if (entry?.kind !== "string") return void 0;
-    const prefixes = entry.prefixes ??= /* @__PURE__ */ new Map();
-    let read = prefixes.get(maxLength);
-    if (read === void 0) {
-      read = {
-        at: entry.start,
-        length: 0,
-        text: ""
-      };
-      prefixes.set(maxLength, read);
-    }
-    this.readString(entry, read, maxLength, true);
-    return read.text;
-  }
-  valueNow(key) {
-    if (this.object !== void 0) {
-      if (!Object.hasOwn(this.object, key)) return void 0;
-      const field = this.object[key];
-      return typeof field === "string" ? void 0 : field;
-    }
-    const entry = this.#entries.get(key);
-    if (entry?.kind !== "value" || entry.end < 0 || entry.invalid) return void 0;
-    if (entry.parsed === void 0) try {
-      entry.parsed = JSON.parse(this.slice(entry.start, entry.end));
-    } catch (_error) {
-      entry.invalid = true;
-      this.#invalidValue = true;
-    }
-    return entry.parsed;
-  }
-  chunkAt(at) {
-    let low = 0;
-    let high = this.#ends.length;
-    while (low < high) {
-      const mid = low + high >>> 1;
-      if (this.#ends[mid] <= at) low = mid + 1;
-      else high = mid;
-    }
-    return low;
-  }
-  /** Materialize only a requested range, never the cumulative source. */
-  slice(start, end) {
-    if (start >= end) return "";
-    const first = this.chunkAt(start);
-    const last = this.chunkAt(end - 1);
-    const base = first === 0 ? 0 : this.#ends[first - 1];
-    if (first === last) return this.chunks[first].slice(start - base, end - base);
-    const parts = [this.chunks[first].slice(start - base)];
-    for (let i = first + 1; i < last; i++) parts.push(this.chunks[i]);
-    parts.push(this.chunks[last].slice(0, end - this.#ends[last - 1]));
-    return parts.join("");
-  }
-  readString(entry, read, limit, materialize) {
-    const end = Math.min(entry.end < 0 ? this.#consumed : entry.end, entry.invalidAt ?? Number.POSITIVE_INFINITY, this.#invalidAt ?? Number.POSITIVE_INFINITY);
-    if (!entry.needsDecoding) {
-      const length = Math.min(end - read.at, limit - read.length);
-      if (length <= 0) return;
-      if (materialize) read.text += this.slice(read.at, read.at + length);
-      read.at += length;
-      read.length += length;
-      return;
-    }
-    let chunkIndex = this.chunkAt(read.at);
-    while (read.at < end && read.length < limit) {
-      const base = chunkIndex === 0 ? 0 : this.#ends[chunkIndex - 1];
-      const chunk = this.chunks[chunkIndex];
-      const remaining = chunk.slice(read.at - base, Math.min(chunk.length, end - base));
-      const boundary = remaining.search(CONTENT_ESCAPE);
-      const length = Math.min(boundary < 0 ? remaining.length : boundary, limit - read.length);
-      if (length > 0) {
-        if (materialize) read.text += remaining.slice(0, length);
-        read.at += length;
-        read.length += length;
-        if (read.at === base + chunk.length) chunkIndex++;
-        continue;
-      }
-      const type = remaining.length > 1 ? remaining[1] : read.at + 1 < end ? this.chunks[chunkIndex + 1][0] : void 0;
-      let decoded;
-      let width = 2;
-      if (remaining[0] === "\\" && type === void 0 && entry.end < 0) return;
-      if (remaining[0] === "\\" && type === "u") {
-        const hex = this.slice(read.at + 2, Math.min(end, read.at + 6));
-        let valid = true;
-        for (let i = 0; i < hex.length; i++) if (!isHex(hex[i])) valid = false;
-        if (valid) {
-          if (hex.length < 4 && entry.end < 0) return;
-          if (hex.length === 4) decoded = String.fromCharCode(Number.parseInt(hex, 16));
-        }
-        width = 6;
-      } else if (remaining[0] === "\\" && type !== void 0) decoded = SIMPLE_ESCAPES[type];
-      if (decoded === void 0) {
-        entry.invalidAt = read.at;
-        this.#invalidValue = true;
-        return;
-      }
-      if (materialize) read.text += decoded;
-      read.length++;
-      read.at += width;
-      while (chunkIndex < this.chunks.length && read.at >= this.#ends[chunkIndex]) chunkIndex++;
-    }
-  }
-  /** Locate new field ranges without decoding or parsing their contents. */
-  scan() {
-    if (this.object !== void 0 || this.#consumed === this.#size) return;
-    for (let i = this.chunkAt(this.#consumed); i < this.chunks.length && this.#invalidAt === void 0; i++) {
-      const pending = this.chunks[i];
-      const base = i === 0 ? 0 : this.#ends[i - 1];
-      for (let index = this.#consumed - base; index < pending.length && this.#mode !== "invalid"; index++) {
-        if (this.#mode === "string" || this.#mode === "nested" && this.#nestedInString) {
-          const end = this.stringBoundary(pending, index);
-          this.#consumed += end - index;
-          index = end;
-          if (index === pending.length) break;
-        }
-        this.step(pending[index], this.#consumed);
-        this.#consumed++;
-      }
-    }
-  }
-  /** Only raw quotes and their preceding backslash runs can terminate a string. */
-  stringBoundary(fragment, start) {
-    let at = start;
-    while (true) {
-      const quote = fragment.indexOf('"', at);
-      const end = quote < 0 ? fragment.length : quote;
-      if (this.#mode === "string") {
-        const entry = this.#current;
-        if (!entry.needsDecoding && CONTENT_ESCAPE.test(fragment.slice(at, end))) entry.needsDecoding = true;
-      }
-      let slashStart = end;
-      while (slashStart > at && fragment[slashStart - 1] === "\\") slashStart--;
-      const escaped = (end - slashStart) % 2 === 1 !== (slashStart === at && this.#escape);
-      this.#escape = quote < 0 && escaped;
-      if (quote < 0 || !escaped) return end;
-      at = quote + 1;
-    }
-  }
-  step(c, at) {
-    switch (this.#mode) {
-      case "root":
-        if (isWhitespace(c)) return;
-        if (c === "{") {
-          this.#mode = "key-or-end";
-          return;
-        }
-        this.fail();
-        return;
-      case "key-or-end":
-        if (isWhitespace(c)) return;
-        if (c === "}") {
-          this.#mode = "closed";
-          return;
-        }
-        if (c === '"') {
-          this.beginKey(at);
-          return;
-        }
-        this.fail();
-        return;
-      case "key-only":
-        if (isWhitespace(c)) return;
-        if (c === '"') {
-          this.beginKey(at);
-          return;
-        }
-        this.fail();
-        return;
-      case "key":
-        this.stepKey(c, at);
-        return;
-      case "colon":
-        if (isWhitespace(c)) return;
-        if (c === ":") {
-          this.#mode = "value";
-          return;
-        }
-        this.fail();
-        return;
-      case "value":
-        this.beginValue(c, at);
-        return;
-      case "string": {
-        const entry = this.#current;
-        entry.end = at;
-        this.#current = null;
-        this.#mode = "comma-or-end";
-        return;
-      }
-      case "scalar":
-        this.stepScalar(c, at);
-        return;
-      case "nested":
-        this.stepNested(c, at);
-        return;
-      case "comma-or-end":
-        if (isWhitespace(c)) return;
-        if (c === ",") {
-          this.#mode = "key-only";
-          return;
-        }
-        if (c === "}") {
-          this.#mode = "closed";
-          return;
-        }
-        this.fail();
-        return;
-      case "closed":
-        if (isWhitespace(c)) return;
-        this.fail();
-        return;
-      /* v8 ignore next 2 -- scan() stops stepping once the view is invalid. */
-      case "invalid":
-        return;
-      /* v8 ignore next 2 -- Every scanner mode has a handler above. */
-      default:
-        assertNever(this.#mode);
-    }
-  }
-  fail() {
-    this.#invalidAt = this.#consumed;
-    this.#mode = "invalid";
-    this.#current = null;
-  }
-  beginKey(at) {
-    this.#mode = "key";
-    this.#keyStart = at + 1;
-    this.#keyEscaped = false;
-    this.#escape = false;
-  }
-  stepKey(c, at) {
-    if (c < " ") {
-      this.fail();
-      return;
-    }
-    if (this.#escape) {
-      this.#escape = false;
-      return;
-    }
-    if (c === "\\") {
-      this.#escape = true;
-      this.#keyEscaped = true;
-      return;
-    }
-    if (c !== '"') return;
-    const raw = this.slice(this.#keyStart, at);
-    if (this.#keyEscaped) try {
-      this.#key = JSON.parse(`"${raw}"`);
-    } catch (_error) {
-      this.fail();
-      return;
-    }
-    else this.#key = raw;
-    this.#mode = "colon";
-  }
-  open(entry) {
-    if (!this.#entries.has(this.#key)) this.#order.push(this.#key);
-    this.#entries.set(this.#key, entry);
-    this.#current = entry;
-  }
-  beginValue(c, at) {
-    if (isWhitespace(c)) return;
-    if (c === '"') {
-      this.open({
-        kind: "string",
-        start: at + 1,
-        end: -1,
-        needsDecoding: false,
-        invalidAt: void 0,
-        length: void 0,
-        text: void 0,
-        prefixes: void 0
-      });
-      this.#escape = false;
-      this.#mode = "string";
-      return;
-    }
-    if (c === "}" || c === "," || c === ":" || c === "]") {
-      this.fail();
-      return;
-    }
-    this.open({
-      kind: "value",
-      start: at,
-      end: -1,
-      parsed: void 0,
-      invalid: false
-    });
-    if (c === "{" || c === "[") {
-      this.#mode = "nested";
-      this.#nestedEnds = [c === "{" ? "}" : "]"];
-      this.#nestedInString = false;
-      this.#escape = false;
-      return;
-    }
-    this.#mode = "scalar";
-  }
-  stepScalar(c, at) {
-    if (c !== "," && c !== "}" && !isWhitespace(c)) return;
-    this.closeValue(at);
-    this.#mode = c === "," ? "key-only" : c === "}" ? "closed" : "comma-or-end";
-  }
-  stepNested(c, at) {
-    if (this.#nestedInString) {
-      this.#nestedInString = false;
-      return;
-    }
-    if (c === '"') {
-      this.#nestedInString = true;
-      return;
-    }
-    if (c === "{" || c === "[") {
-      this.#nestedEnds.push(c === "{" ? "}" : "]");
-      return;
-    }
-    if (c === "}" || c === "]") {
-      if (this.#nestedEnds.pop() !== c) {
-        this.fail();
-        return;
-      }
-      if (this.#nestedEnds.length === 0) {
-        this.closeValue(at + 1);
-        this.#mode = "comma-or-end";
-      }
-    }
-  }
-  closeValue(end) {
-    const entry = this.#current;
-    entry.end = end;
-    this.#current = null;
-  }
-};
-function assertNever(value, context) {
-  const rendered = JSON.stringify(value) ?? String(value);
-  throw new Error(`unreachable variant${context ? ` in ${context}` : ""}: ${rendered}`);
-}
-
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/util/workspace-path/lib/index.js
-function isWindowsStylePath(value) {
-  return /^[A-Za-z]:[/\\]/.test(value) || value.startsWith("\\\\");
-}
-function abbreviateHomePath(path, home) {
-  if (home === void 0 || home === "") return path;
-  if (isWindowsStylePath(path) || isWindowsStylePath(home)) return path;
-  const root = home.replace(/\/+$/, "");
-  if (root === "" || root === "/") return path;
-  if (path.replace(/\/+$/, "") === root) return "~";
-  if (path.startsWith(`${root}/`)) return `~${path.slice(root.length)}`;
-  return path;
-}
-
-// src/client/tree.ts
-function currentRowSessionId(list) {
-  let session = Object.values(list.byId).find((row) => (row.retainedBy.mainView ?? 0) > 0);
-  const seen = /* @__PURE__ */ new Set();
-  while ((session?.origin === "subagent" || session?.origin === "side") && session.parentId !== void 0 && !seen.has(session.id)) {
-    seen.add(session.id);
-    const parent = list.byId[session.parentId];
-    if (parent === void 0) break;
-    session = parent;
-  }
-  return session?.id;
-}
-function orderByRecency(sessionIds, summaries) {
-  return sessionIds.flatMap((id) => {
-    const summary = summaries[id];
-    if (summary === void 0) return [];
-    return [{ id, rank: summary.updatedAt }];
-  }).sort((a, b) => {
-    if (a.rank !== b.rank) return b.rank - a.rank;
-    return a.id < b.id ? -1 : 1;
-  }).map((member) => member.id);
-}
-function reconcileManualOrder(memberIds, savedOrder, summaries, rowState) {
-  const members = new Map(memberIds.map((id) => [id, id]));
-  const included = /* @__PURE__ */ new Set();
-  const ordered = [];
-  for (const key of savedOrder ?? []) {
-    const id = members.get(key);
-    if (id === void 0 || included.has(key)) continue;
-    ordered.push(id);
-    included.add(key);
-  }
-  const archived = new Set(rowState?.archivedSessionIds);
-  const pins = [];
-  for (const sessionId of rowState?.pinnedSessionIds ?? []) {
-    const id = members.get(sessionId);
-    if (id === void 0 || included.has(id) || archived.has(id) || summaries[id] === void 0) continue;
-    pins.push(id);
-    included.add(id);
-  }
-  const ordinary = [];
-  const archives = [];
-  for (const id of orderByRecency([...members.values()].filter((id2) => !included.has(id2)), summaries)) {
-    if (archived.has(id)) archives.push(id);
-    else ordinary.push(id);
-  }
-  return [...pins, ...ordered, ...ordinary, ...archives];
-}
-function reconcileManualOrderFilled(memberIds, savedOrder, summaries, rowState) {
-  const members = new Set(memberIds);
-  const saved = (savedOrder ?? []).filter((id) => members.has(id));
-  const savedSet = new Set(saved);
-  const archived = new Set(rowState?.archivedSessionIds);
-  const missingPinned = [];
-  for (const sessionId of rowState?.pinnedSessionIds ?? []) {
-    if (!members.has(sessionId) || savedSet.has(sessionId) || archived.has(sessionId)) continue;
-    missingPinned.push(sessionId);
-    savedSet.add(sessionId);
-  }
-  const missingOthers = orderByRecency(
-    memberIds.filter((id) => !savedSet.has(id) && !archived.has(id)).filter((id) => summaries[id] !== void 0),
-    summaries
-  );
-  const merged = [...saved];
-  for (const id of missingOthers) {
-    const updatedAt = summaries[id]?.updatedAt ?? Number.NEGATIVE_INFINITY;
-    const at = merged.findIndex((existing) => (summaries[existing]?.updatedAt ?? Number.NEGATIVE_INFINITY) < updatedAt);
-    merged.splice(at === -1 ? merged.length : at, 0, id);
-  }
-  const archives = memberIds.filter((id) => archived.has(id) && !savedSet.has(id));
-  return [...missingPinned, ...merged, ...archives];
-}
-function pinCurrentBlank(order, currentBlank) {
-  if (currentBlank === void 0) return [...order];
-  return [currentBlank, ...order.filter((id) => id !== currentBlank)];
-}
-function sessionVisible(session, current2, archived, archivedFilter) {
-  if (session.origin === "subagent" || session.origin === "side") return false;
-  if (session.blank && session.id !== current2) return false;
-  switch (archivedFilter) {
-    case "default":
-      return !archived.has(session.id);
-    case "show":
-      return true;
-    case "only":
-      return archived.has(session.id);
-    /* v8 ignore next 2 -- closed-union backstop; only reached if the filter is forged */
-    default:
-      return assertNever(archivedFilter);
-  }
-}
-function sectionMembers(members, _pinned, _archived) {
-  const placeholders = [];
-  const rest = [];
-  for (const member of members) {
-    if (member.blank) placeholders.push(member);
-    else rest.push(member);
-  }
-  return [...placeholders, ...rest];
-}
-function sessionTitle(session) {
-  return session.blank ? "" : session.title?.trim() ?? "";
-}
-function visiblePendingKind(kind) {
-  switch (kind) {
-    case "approval":
-    case "plan-review":
-    case "question":
-      return kind;
-    default:
-      return void 0;
-  }
-}
-function runningChildCount(list, parentId, statuses) {
-  return list.projectionsBySession[parentId]?.values.subagentCatalog?.reduce(
-    (count, child) => count + ((statuses.get(child.id)?.running ?? list.byId[child.id]?.running) === true ? 1 : 0),
-    0
-  ) ?? 0;
-}
-function sessionNode(s, list, statuses, pinned, archived) {
-  const status = statuses.get(s.id);
-  const pendingInteraction = visiblePendingKind(status?.pendingInteraction?.kind);
-  const root = selectSessionDirectory(list, s.id);
-  return {
-    id: s.id,
-    title: sessionTitle(s),
-    blank: s.blank,
-    running: status?.running ?? s.running,
-    runningSubagentCount: runningChildCount(list, s.id, statuses),
-    completed: status?.completionUnread === true,
-    failed: status?.completionFailed === true,
-    pinned: !archived.has(s.id) && pinned.has(s.id),
-    archived: archived.has(s.id),
-    updatedAt: s.updatedAt,
-    ...root === void 0 || root === "" ? {} : { cwd: root },
-    ...pendingInteraction === void 0 ? {} : { pendingInteraction }
-  };
-}
-function visibleSessionIds(list, archivedSessionIds, archivedFilter) {
-  const archived = new Set(archivedSessionIds);
-  const current2 = currentRowSessionId(list);
-  return list.ids.filter((id) => {
-    const s = list.byId[id];
-    return s !== void 0 && sessionVisible(s, current2, archived, archivedFilter);
-  });
-}
-function deriveFlat(list, sessionIds, rowState, statuses) {
-  const archived = new Set(rowState.archivedSessionIds);
-  const pinned = new Set(rowState.pinnedSessionIds);
-  const current2 = currentRowSessionId(list);
-  const members = sessionIds.flatMap((id) => {
-    const session = list.byId[id];
-    return session !== void 0 && sessionVisible(session, current2, archived, rowState.archivedFilter) ? [session] : [];
-  });
-  return sectionMembers(members, pinned, archived).map((session) => sessionNode(session, list, statuses, pinned, archived));
-}
-
-// src/client/stores.ts
-var FLAT_SESSION_ORDER_KEY = "__flat_session_order__";
-var ALL_WORKSPACES_KEY = "__all_workspaces__";
-function copySessionOrders(orders) {
-  return Object.fromEntries(Object.entries(orders).map(([key, order]) => [key, [...order]]));
-}
-function createWorkspaceViewStore() {
-  return (0, import_dsh_client_store.defineStore)({
-    init: () => ({
-      groupBy: "switcher",
-      orderBy: "updated",
-      groupExpansion: {},
-      sessionOrderByAccount: {},
-      archivedFilter: "default",
-      activeWorkspaceKey: ALL_WORKSPACES_KEY
-    }),
-    persist: "dsh-workspace-switcher:view:v1",
-    actions: {
-      setGroupBy: (d, mode) => {
-        d.groupBy = mode;
-      },
-      setActiveWorkspaceKey: (d, key) => {
-        d.activeWorkspaceKey = key;
-      },
-      setOrderBy: (d, mode, initialOrders) => {
-        if (mode === d.orderBy) return;
-        d.sessionOrderByAccount = mode === "manual" ? copySessionOrders(initialOrders) : {};
-        d.orderBy = mode;
-      },
-      setGroupExpanded: (d, key, expanded) => {
-        d.groupExpansion[key] = expanded;
-      },
-      retainAccountKeys: (d, workspaceKeys) => {
-        const retained = new Set(workspaceKeys);
-        d.groupExpansion = Object.fromEntries(
-          Object.entries(d.groupExpansion).filter(([key]) => retained.has(key))
-        );
-        d.sessionOrderByAccount = Object.fromEntries(
-          Object.entries(d.sessionOrderByAccount).filter(([key]) => retained.has(key))
-        );
-        delete d.sessionUpdatedAtByAccount;
-      },
-      syncSessionOrders: (d, orders) => {
-        if (d.orderBy !== "manual") return;
-        Object.assign(d.sessionOrderByAccount, copySessionOrders(orders));
-      },
-      setSessionOrder: (d, accountKey, order, initialOrders) => {
-        if (d.orderBy === "updated") d.sessionOrderByAccount = copySessionOrders(initialOrders);
-        else Object.assign(d.sessionOrderByAccount, copySessionOrders(initialOrders));
-        d.orderBy = "manual";
-        d.sessionOrderByAccount[accountKey] = [...order];
-      },
-      pinSessionOrder: (d, sessionId, accountKeys, source) => {
-        const selected = new Set(accountKeys);
-        d.sessionOrderByAccount = Object.fromEntries(Object.entries(source.members).map(([key, members]) => {
-          const order = reconcileManualOrder(members, d.sessionOrderByAccount[key], source.summaries, source.rowState);
-          return [key, selected.has(key) ? [sessionId, ...order.filter((id) => id !== sessionId)] : order];
-        }));
-      },
-      placeForkOrder: (d, childId, sourceId, accountKeys, source) => {
-        if (d.orderBy !== "manual") return;
-        const selected = new Set(accountKeys);
-        for (const [key, members] of Object.entries(source.members)) {
-          if (!selected.has(key) || d.sessionOrderByAccount[key]?.includes(childId)) continue;
-          const order = reconcileManualOrder(members, d.sessionOrderByAccount[key], source.summaries, source.rowState).filter((id) => id !== childId);
-          const at = order.indexOf(sourceId);
-          if (at === -1) continue;
-          d.sessionOrderByAccount[key] = [...order.slice(0, at), childId, ...order.slice(at)];
-        }
-      },
-      setArchivedFilter: (d, filter) => {
-        d.archivedFilter = filter;
-      }
-    }
-  });
-}
-
-// src/client/rows/WorkSwitcher.tsx
-var import_react3 = require("react");
-
-// ../deepseek-harness/node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs
-function r(e) {
-  var t, f, n = "";
-  if ("string" == typeof e || "number" == typeof e) n += e;
-  else if ("object" == typeof e) if (Array.isArray(e)) {
-    var o = e.length;
-    for (t = 0; t < o; t++) e[t] && (f = r(e[t])) && (n && (n += " "), n += f);
-  } else for (f in e) e[f] && (n && (n += " "), n += f);
-  return n;
-}
-function clsx() {
-  for (var e, t, f = 0, n = "", o = arguments.length; f < o; f++) (e = arguments[f]) && (t = r(e)) && (n && (n += " "), n += t);
-  return n;
-}
-var clsx_default = clsx;
-
-// src/client/rows/WorkSwitcher.tsx
-var import_client3 = require("@deepseek-ai/dsh-client-ui-primitives/client");
-
-// src/client/order.ts
-var ORDER_KEY = "dsh-workspace-switcher:order:v1";
-function load2() {
-  try {
-    const raw = globalThis.localStorage?.getItem(ORDER_KEY);
-    const parsed = raw === null || raw === void 0 ? {} : JSON.parse(raw);
-    const byAccount = typeof parsed === "object" && parsed !== null && typeof parsed.byAccount === "object" && parsed.byAccount !== null ? parsed.byAccount : {};
-    return { byAccount };
-  } catch {
-    return { byAccount: {} };
-  }
-}
-var state = load2();
-var listeners2 = /* @__PURE__ */ new Set();
-function getOrderState() {
-  return state;
-}
-function subscribeOrder(listener) {
-  listeners2.add(listener);
-  return () => {
-    listeners2.delete(listener);
-  };
-}
-function setAccountOrder(accountKey, order) {
-  state = { byAccount: { ...state.byAccount, [accountKey]: [...order] } };
-  try {
-    globalThis.localStorage?.setItem(ORDER_KEY, JSON.stringify(state));
-  } catch {
-  }
-  for (const listener of listeners2) listener();
-}
-
-// src/client/workspace-appearance-request.ts
-var request = null;
-var listeners3 = /* @__PURE__ */ new Set();
-function getWorkspaceAppearanceRequest() {
-  return request;
-}
-function subscribeWorkspaceAppearanceRequest(listener) {
-  listeners3.add(listener);
-  return () => {
-    listeners3.delete(listener);
-  };
-}
-function setWorkspaceAppearanceRequest(next) {
-  if (request === next) return;
-  request = next;
-  for (const listener of listeners3) listener();
-}
-
-// src/client/rows/Rows.tsx
-var import_react2 = require("react");
-var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/style.js
 var classMap = {
@@ -3966,8 +2709,3332 @@ function injectStyles() {
 `;
 }
 
-// ws-css-module:./Rows.module.css
-var Rows_default = Rows;
+// src/client/index.tsx
+var import_client14 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// src/client/session-actions/SessionMenu.tsx
+var import_react = require("react");
+function SessionMenu({ target, dismiss, renderSlot }) {
+  const hookContext = (0, import_react.useMemo)(() => [true, (open) => {
+    if (!open) dismiss();
+  }], [dismiss]);
+  if (target.kind !== "session") return null;
+  return renderSlot("sidebar.workspaces.session.menu.item", target.value, {
+    hookContext
+  });
+}
+
+// src/client/index.tsx
+var import_dsh_client_store4 = require("@deepseek-ai/dsh-client-store");
+var import_client15 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// src/client/contract/slots.ts
+var menuOpenStateFactory = (_standard, state2) => () => state2;
+
+// src/client/shortcuts.ts
+var import_dsh_client_store = require("@deepseek-ai/dsh-client-store");
+function createWorkspaceShortcutControls() {
+  const state2 = (0, import_dsh_client_store.createSnapshotStore)({
+    searchRequest: 0,
+    addRequested: false,
+    directoryBusy: false,
+    renameTarget: null
+  });
+  return {
+    state: state2,
+    search: () => {
+      state2.set({ ...state2.getSnapshot(), searchRequest: state2.getSnapshot().searchRequest + 1 });
+    },
+    add: () => {
+      state2.set(state2.getSnapshot().directoryBusy ? state2.getSnapshot() : { ...state2.getSnapshot(), addRequested: true });
+    },
+    closeAdd: () => {
+      state2.set({ ...state2.getSnapshot(), addRequested: false });
+    },
+    directoryBusy: (busy) => {
+      state2.set({ ...state2.getSnapshot(), directoryBusy: busy });
+    },
+    rename: (sessionId, currentTitle) => {
+      state2.set({ ...state2.getSnapshot(), renameTarget: { sessionId, currentTitle } });
+    },
+    closeRename: () => {
+      state2.set({ ...state2.getSnapshot(), renameTarget: null });
+    }
+  };
+}
+function installWorkspaceShortcuts(ctx, navigation, controls, archiveSession, reportForkFailure, markSession) {
+  const t = ctx.locale.bind("workspace");
+  const current2 = () => Object.values(ctx.sessions.list.getSnapshot().byId).find((row) => (row.retainedBy.mainView ?? 0) > 0);
+  const addReason = () => ctx.slots.entries("sidebar.workspaces.directoryFlow").length === 0 ? t("shortcut.noPicker") : controls.state.getSnapshot().directoryBusy ? t("shortcut.directoryBusy") : null;
+  const register = (id, label, aliases, code, modifiers, webModifiers, resolve) => {
+    ctx.effect(() => ctx.shortcuts.register({
+      id,
+      label,
+      aliases,
+      defaults: {
+        "desktop:macos": { code, modifiers },
+        "desktop:windows": { code, modifiers },
+        "desktop:linux": { code, modifiers },
+        "web:macos": { code, modifiers: webModifiers },
+        "web:windows": { code, modifiers: webModifiers }
+      },
+      regions: ["page", "editable"],
+      modals: ["sidebar"],
+      resolve
+    }), `ui-workspace: ${id}`);
+  };
+  register(
+    "session.new",
+    () => t("session.new"),
+    ["new session", "new chat"],
+    "KeyN",
+    ["primary"],
+    ["primary", "alt"],
+    () => ({ status: "handled", run: () => {
+      navigation.startSession();
+    } })
+  );
+  register(
+    "session.search",
+    () => t("search.sessions.aria"),
+    ["search sessions"],
+    "KeyK",
+    ["primary"],
+    ["primary", "alt"],
+    () => ({ status: "handled", run: controls.search })
+  );
+  register(
+    "workspace.add",
+    () => t("workspace.add"),
+    ["add workspace", "open folder"],
+    "KeyO",
+    ["primary"],
+    ["primary", "alt"],
+    () => {
+      const reason = addReason();
+      return reason === null ? { status: "handled", run: controls.add } : { status: "blocked", reason };
+    }
+  );
+  register("session.rename", () => t("rename.session.title"), ["rename session"], "KeyG", ["primary", "alt"], ["primary", "alt"], (context) => {
+    const target = current2();
+    return target === void 0 || target.blank || context.modal !== null && context.modal !== "sidebar" || ctx.layout.panelInfo.getSnapshot().activePanelId !== null ? { status: "blocked", reason: t("shortcut.noSession") } : { status: "handled", run: () => {
+      controls.rename(target.id, target.title?.trim() ?? "");
+    } };
+  });
+  register("session.fork", () => t("menu.fork"), ["fork session"], "KeyF", ["primary", "alt"], ["primary", "shift"], () => {
+    const target = current2();
+    if (target === void 0) return { status: "blocked", reason: t("shortcut.noSession") };
+    if (target.blank) return { status: "blocked", reason: t("shortcut.noCompletedTurn") };
+    return { status: "handled", run: () => {
+      void navigation.forkSession(target.id).catch((error) => {
+        const unavailable = error instanceof Error && error.name === "SessionForkError" && error.rpcError.code === "session/fork-unavailable";
+        reportForkFailure(unavailable ? "unavailable" : "failed");
+        if (!unavailable) console.warn("session fork rejected:", error);
+      });
+    } };
+  });
+  register("session.archive", () => t("menu.archiveSession"), ["archive session"], "KeyA", ["primary", "shift"], ["primary", "alt"], () => {
+    const target = current2();
+    return target === void 0 ? { status: "blocked", reason: t("shortcut.noSession") } : { status: "handled", run: () => {
+      archiveSession(target.id);
+    } };
+  });
+  ctx.effect(() => ctx.shortcuts.register({
+    id: "session.toggleRead",
+    label: () => t("shortcut.toggleRead"),
+    aliases: ["mark as read", "mark as unread", "toggle unread"],
+    defaults: {
+      "desktop:macos": { code: "KeyU", modifiers: ["primary", "shift"] },
+      "desktop:windows": { code: "KeyU", modifiers: ["primary", "shift"] },
+      "web:macos": { code: "KeyU", modifiers: ["primary", "shift"] },
+      "web:windows": { code: "KeyU", modifiers: ["primary", "shift"] }
+    },
+    regions: ["page", "editable"],
+    modals: [],
+    resolve: (context) => {
+      const target = current2();
+      if (target === void 0 || target.blank) return { status: "blocked", reason: t("shortcut.noSession") };
+      if (!ctx.remoteAccess.source("session", target.id, "sessionStatus/mark").getSnapshot()) return { status: "pass" };
+      if (context.modal !== null) return { status: "blocked", reason: t("shortcut.closeDialog") };
+      if (ctx.layout.panelInfo.getSnapshot().activePanelId !== null) return { status: "blocked", reason: t("shortcut.closePanel") };
+      if (ctx.workspaces.list.getSnapshot().archivedSessionIds.includes(target.id)) {
+        return { status: "blocked", reason: t("shortcut.archivedReading") };
+      }
+      const status = ctx.uiSession.sessionStatus;
+      if (!status.readingReady.getSnapshot()) return { status: "blocked", reason: t("shortcut.readingUnavailable") };
+      const unread = status.getSnapshot().get(target.id)?.completionUnread === true;
+      return { status: "handled", run: () => {
+        markSession(target.id, !unread);
+      } };
+    }
+  }), "ui-workspace: session.toggleRead");
+}
+
+// src/client/navigation.ts
+var import_cordis = require("@deepseek-ai/cordis");
+var import_dsh_client_store3 = require("@deepseek-ai/dsh-client-store");
+
+// src/client/stores.ts
+var import_dsh_client_store2 = require("@deepseek-ai/dsh-client-store");
+
+// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/api/session-controller/lib/types/client/sessions/directories.js
+function projectedString(values, key) {
+  if (values === void 0)
+    return void 0;
+  const value = Reflect.get(values, key);
+  return typeof value === "string" ? value : void 0;
+}
+function selectSessionDirectory(state2, sessionId) {
+  return projectedString(state2.projectionsBySession[sessionId]?.values, "workingDirectory") ?? projectedString(state2.byId[sessionId]?.projectionValues, "workingDirectory") ?? state2.byId[sessionId]?.cwd;
+}
+
+// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/node_modules/.pnpm/fuzzysort@4.0.2/node_modules/fuzzysort/fuzzysort.js
+function single(search, target) {
+  if (!search || !target) return null;
+  let query = getQuery(search);
+  if (!isPrepared(target)) target = getPrepared(target);
+  if ((query.bitflags & target._bitflags) !== query.bitflags) return null;
+  let result = !query.hasSpace && query.lowerCodes.length === 2 ? algorithm2(query, target) : algorithm(query, target);
+  return result && materialize(result);
+}
+function go(search, targets, options) {
+  if (targets instanceof SnapshotTargets) return goSnapshot(search, targets, options);
+  let key = options?.key;
+  let keys = !key && options?.keys;
+  let firstTarget = targets[0];
+  if (!key && !keys && typeof firstTarget === "object" && firstTarget !== null && !isPrepared(firstTarget)) {
+    throw new Error("fuzzysort: key or keys is required when searching object targets");
+  }
+  if (!search) return all(targets, options);
+  let query = getQuery(search);
+  if (keys) return goKeys(query, targets, options);
+  let searchBitflags = query.bitflags;
+  let twoChar = !query.hasSpace && query.lowerCodes.length === 2;
+  let threshold = denormalizeScore(options?.threshold ?? 0.5);
+  let limit = getLimit(options);
+  let scoreFn = options?.scoreFn;
+  let resultCount = 0;
+  let limited = 0;
+  let getter = key && makeGetter(key);
+  for (let i = 0; i < targets.length; i++) {
+    let obj = targets[i];
+    let target = key ? getter === null ? obj[key] : getter(obj) : obj;
+    if (!target) continue;
+    if (!isPrepared(target)) target = getPrepared(target);
+    if ((searchBitflags & target._bitflags) !== searchBitflags) continue;
+    let result = twoChar ? algorithm2(query, target) : algorithm(query, target);
+    if (result === null) continue;
+    let resultScore = result._score;
+    if (scoreFn) {
+      result = materialize(result, key ? obj : void 0);
+      resultScore = scoreFn(result);
+      if (!resultScore) continue;
+      result._score = resultScore = denormalizeScore(resultScore);
+    }
+    if (resultScore < threshold) continue;
+    let room = resultCount < limit;
+    if (room) resultCount++;
+    else {
+      limited++;
+      if (resultScore <= heap.peek()._score) continue;
+    }
+    if (!scoreFn) result = materialize(result, key ? obj : void 0);
+    room ? heap.add(result) : heap.replaceTop(result);
+  }
+  return finishResults(resultCount, limited);
+}
+function highlight(result, open = "<b>", close = "</b>", threshold = 0.5) {
+  let callback = typeof open === "function" ? open : null;
+  let target = result.target;
+  if (result._bestKeyScore !== void 0 && normalizeScore(result._score) < normalizeScore(result._bestKeyScore) * threshold) return callback ? [target] : target;
+  let raw = result._indexes;
+  let indexes = raw === void 0 ? result.indexes : raw.slice(0, raw.len ?? raw.length).sort((a, b) => a - b);
+  if (!indexes.length) return callback ? [target] : target;
+  let output = callback ? [] : "";
+  let lastIndex = 0;
+  let matchI = 0;
+  for (let i = 0; i < indexes.length; ) {
+    let start = indexes[i++];
+    let end = start + 1;
+    while (indexes[i] === end) {
+      i++;
+      end++;
+    }
+    let before = target.slice(lastIndex, start);
+    let match = target.slice(start, end);
+    if (callback) output.push(before, callback(match, matchI++));
+    else output += before + open + match + close;
+    lastIndex = end;
+  }
+  if (callback) output.push(target.slice(lastIndex));
+  else output += target.slice(lastIndex);
+  return output;
+}
+function score(result) {
+  let value = result.score;
+  return value === void 0 ? normalizeScore(result._score) : value;
+}
+function remap(mappings) {
+  for (let char in mappings) {
+    remappings[char] = mappings[char];
+    if (char.charCodeAt(0) < 128) customAsciiRemappings = true;
+  }
+  cleanup();
+}
+function prepare(target) {
+  return prepTarget(target);
+}
+function snapshot(targets, options) {
+  return new SnapshotTargets(targets, options);
+}
+function cleanup() {
+  targetCache.clear();
+  searchCache.clear();
+  heap.clear();
+  simpleMatch = [];
+  strictMatch = [];
+  seen = [];
+  seenAt = [];
+  changes = [];
+  partials = [];
+  spaceScores = [];
+  partIndexes = [];
+  winnerIndexes = [];
+  winnerScores = [];
+  winnerKeys = [];
+  keyTargets = [];
+  keyResults = [];
+  candidateBitOffsets = [];
+  seenGeneration = 0;
+}
+function goSnapshotValues(search, snapshot2, options, singleChar) {
+  let targets = snapshot2._targets;
+  let objects = snapshot2._objects;
+  let threshold = denormalizeScore(options?.threshold ?? 0.5);
+  let limit = getLimit(options);
+  let scoreFn = options?.scoreFn;
+  let searchLen = search.lowerCodes.length;
+  let shortSearch = !search.hasSpace && searchLen <= 3;
+  let twoChar = !search.hasSpace && searchLen === 2;
+  let rows = snapshot2._candidateRows;
+  let rowsLength = snapshot2._candidateLength;
+  let matchedRows = snapshot2._rows;
+  let matchedCount = 0;
+  let resultCount = 0;
+  let limited = 0;
+  for (let n = 0; n < rowsLength; n++) {
+    let i = rows === null ? n : rows[n];
+    let target = targets[i];
+    if (target === noTarget || (search.bitflags & target._bitflags) !== search.bitflags) continue;
+    let targetShort = shortSearch && target.target.length < 65535;
+    let cutoff = !scoreFn && threshold === -INF && resultCount >= limit ? heap.peek()._score : -INF;
+    let result;
+    if (singleChar && targetShort) result = algorithm1(search, target, snapshot2._first, i);
+    else if (twoChar && targetShort) {
+      let start = snapshot2._offsets[i];
+      let end = snapshot2._offsets[i + 1];
+      result = algorithm2(search, target, snapshot2._beginnings, start, end, cutoff);
+    } else if (twoChar) result = algorithm2(search, target, null, 0, 0, cutoff);
+    else if (targetShort) {
+      let start = snapshot2._offsets[i];
+      let end = snapshot2._offsets[i + 1];
+      result = algorithm(search, target, false, false, false, true, snapshot2._beginnings, start, end, cutoff);
+    } else result = algorithm(search, target, false, false, false, true, null, 0, 0, cutoff);
+    if (result === null) continue;
+    matchedRows[matchedCount++] = i;
+    if (result === prunedMatch) {
+      limited++;
+      continue;
+    }
+    let resultScore = result._score;
+    if (scoreFn) {
+      result = materialize(result, objects?.[i]);
+      resultScore = scoreFn(result);
+      if (!resultScore) continue;
+      result._score = resultScore = denormalizeScore(resultScore);
+    }
+    if (resultScore < threshold) continue;
+    let room = resultCount < limit;
+    if (room) resultCount++;
+    else {
+      limited++;
+      if (resultScore <= heap.peek()._score) continue;
+    }
+    if (objects && !scoreFn) result = materialize(result, objects[i]);
+    room ? heap.add(result) : heap.replaceTop(result);
+  }
+  snapshot2._matchedRowsLen = matchedCount;
+  return finishResults(resultCount, limited, !objects && !scoreFn && materialize);
+}
+function goSnapshot(search, snapshot2, options) {
+  if (options?.key || options?.keys) throw new Error("fuzzysort: key/keys must be provided to snapshot(), not go()");
+  snapshot2._finish();
+  if (!search) return allSnapshot(snapshot2, options);
+  let query = getQuery(search);
+  let backtrack = snapshot2._backtrack(query, options);
+  if (backtrack) return backtrack;
+  snapshot2._beginSearch(query);
+  try {
+    let results;
+    if (snapshot2._mode < 2) {
+      let searchLen = query.lowerCodes.length;
+      let code = query.lowerCodes[0];
+      let singleChar = searchLen === 1 && code >= 97 && code <= 122;
+      results = goSnapshotValues(query, snapshot2, options, singleChar);
+    } else results = goKeys(query, snapshot2._objects, options, snapshot2);
+    snapshot2._endSearch(query);
+    snapshot2._remember(query, results, options);
+    return results;
+  } catch (error) {
+    snapshot2._resetSearch();
+    throw error;
+  }
+}
+function goKeys(query, objects, options, snapshot2) {
+  let indexed = snapshot2 !== void 0;
+  let keys = indexed ? null : options.keys;
+  let getters = indexed ? null : keys.map(makeGetter);
+  let targets = indexed ? snapshot2._targets : null;
+  let keysLength = indexed ? snapshot2._keysLength : keys.length;
+  let searchBitflags = query.bitflags;
+  let hasSpace = query.hasSpace;
+  let spaceCount = query.parts.length;
+  let threshold = denormalizeScore(options?.threshold ?? 0.5);
+  let limit = getLimit(options);
+  let searchLen = query.lowerCodes.length;
+  let short = indexed && !hasSpace && searchLen <= 3;
+  let twoChar = !hasSpace && searchLen === 2;
+  let code = query.lowerCodes[0];
+  let singleChar = short && searchLen === 1 && code >= 97 && code <= 122;
+  let scoreFn = options?.scoreFn;
+  let deferMaterialization = indexed && !scoreFn && (limit !== INF || threshold > -INF);
+  let rows = indexed ? snapshot2._candidateRows : null;
+  let rowsLength = indexed ? snapshot2._candidateLength : objects.length;
+  let matchedRows = indexed ? snapshot2._rows : null;
+  let matchedCount = 0;
+  let resultCount = 0;
+  let limited = 0;
+  outer: for (let n = 0; n < rowsLength; n++) {
+    let i = rows === null ? n : rows[n];
+    let row = i * keysLength;
+    if (indexed) {
+      if ((searchBitflags & snapshot2._bitflags[i]) !== searchBitflags) continue;
+    } else {
+      let obj = objects[i];
+      let keysBitflags = 0;
+      for (let k = 0; k < keysLength; k++) {
+        let target = getters[k] === null ? obj[keys[k]] : getters[k](obj);
+        if (!target) target = noTarget;
+        else if (!isPrepared(target)) target = getPrepared(target);
+        keyTargets[k] = target;
+        keysBitflags |= target._bitflags;
+      }
+      if ((searchBitflags & keysBitflags) !== searchBitflags) continue;
+    }
+    if (hasSpace) for (let s = 0; s < spaceCount; s++) {
+      spaceScores[s] = winnerScores[s] = -INF;
+      winnerKeys[s] = -1;
+    }
+    for (let k = 0; k < keysLength; k++) {
+      let target = indexed ? targets[row + k] : keyTargets[k];
+      if (target === noTarget) {
+        keyResults[k] = noTarget;
+        continue;
+      }
+      if (hasSpace && indexed) {
+        let possible = false;
+        for (let s = 0; s < spaceCount; s++) {
+          let partBitflags = query.parts[s].bitflags;
+          if ((partBitflags & target._bitflags) === partBitflags) {
+            possible = true;
+            break;
+          }
+        }
+        if (!possible) {
+          keyResults[k] = noTarget;
+          continue;
+        }
+      } else if (!hasSpace && (searchBitflags & target._bitflags) !== searchBitflags) {
+        keyResults[k] = noTarget;
+        continue;
+      }
+      let match;
+      if (indexed) {
+        let valueRow = row + k;
+        let targetShort = short && target.target.length < 65535;
+        if (singleChar && targetShort) match = algorithm1(query, target, snapshot2._first, valueRow);
+        else if (twoChar && targetShort) {
+          let start = snapshot2._offsets[valueRow];
+          let end = snapshot2._offsets[valueRow + 1];
+          match = algorithm2(query, target, snapshot2._beginnings, start, end);
+        } else if (twoChar) match = algorithm2(query, target);
+        else if (targetShort) {
+          let start = snapshot2._offsets[valueRow];
+          let end = snapshot2._offsets[valueRow + 1];
+          match = algorithm(query, target, false, false, false, true, snapshot2._beginnings, start, end);
+        } else match = algorithm(query, target, false, hasSpace);
+      } else match = twoChar ? algorithm2(query, target) : algorithm(query, target, false, hasSpace);
+      if (match === null) {
+        keyResults[k] = noTarget;
+        continue;
+      }
+      keyResults[k] = deferMaterialization ? match : materialize(match);
+      if (hasSpace) {
+        mergePartScores(spaceCount);
+        for (let s = 0; s < spaceCount; s++) {
+          let partScore = partials[s];
+          if (partScore <= winnerScores[s]) continue;
+          winnerScores[s] = partScore;
+          winnerKeys[s] = k;
+          let source = partIndexes[s];
+          let winner = winnerIndexes[s] ||= [];
+          winner.length = source.length;
+          for (let j = 0; j < source.length; j++) winner[j] = source[j];
+        }
+      }
+    }
+    if (hasSpace) {
+      for (let s = 0; s < spaceCount; s++) if (winnerKeys[s] !== -1) {
+        appendIndexes(keyResults[winnerKeys[s]]._indexes, winnerIndexes[s]);
+      }
+    }
+    let resultScore;
+    if (hasSpace) {
+      resultScore = 0;
+      for (let s = 0; s < spaceCount; s++) {
+        let partScore = spaceScores[s];
+        if (partScore === -INF) continue outer;
+        resultScore += partScore;
+      }
+    } else {
+      resultScore = mergeScores(keyResults, keysLength);
+      if (resultScore === -INF) continue;
+    }
+    if (indexed) matchedRows[matchedCount++] = i;
+    let result = deferMaterialization ? null : captureKeysResult(keyResults, keysLength, objects[i], resultScore, hasSpace);
+    if (scoreFn) {
+      resultScore = scoreFn(result);
+      if (!resultScore) continue;
+      result._score = resultScore = denormalizeScore(resultScore);
+    }
+    if (resultScore < threshold) continue;
+    let room = resultCount < limit;
+    if (room) resultCount++;
+    else {
+      limited++;
+      if (resultScore <= heap.peek()._score) continue;
+    }
+    if (result === null) result = captureKeysResult(keyResults, keysLength, objects[i], resultScore, hasSpace);
+    room ? heap.add(result) : heap.replaceTop(result);
+  }
+  if (indexed) snapshot2._matchedRowsLen = matchedCount;
+  return finishResults(resultCount, limited, deferMaterialization && materializeKeys);
+}
+function allSnapshot(snapshot2, options) {
+  let results = [];
+  let targets = snapshot2._targets;
+  let objects = snapshot2._objects;
+  let keysLength = snapshot2._keysLength;
+  let total = keysLength === void 0 ? targets.length : objects.length;
+  results.total = total;
+  let limit = getLimit(options);
+  for (let i = 0, length = Math.min(total, limit); i < length; i++) {
+    if (keysLength === void 0) {
+      results.push(newResult(targets[i].target, -INF, objects?.[i]));
+      continue;
+    }
+    let row = i * keysLength;
+    for (let k = 0; k < keysLength; k++) {
+      let target = targets[row + k];
+      keyResults[k] = target === noTarget ? noTarget : newResult(target.target, -INF);
+    }
+    results.push(captureKeysResult(keyResults, keysLength, objects[i], -INF));
+  }
+  return results;
+}
+function all(targets, options) {
+  let results = [];
+  results.total = targets.length;
+  let limit = getLimit(options);
+  let key = options?.key;
+  let keys = !key && options?.keys;
+  if (keys) {
+    let getters = keys.map(makeGetter);
+    for (let obj of targets) {
+      for (let k = keys.length - 1; k >= 0; k--) {
+        let target = getters[k] === null ? obj[keys[k]] : getters[k](obj);
+        if (!target) keyResults[k] = noTarget;
+        else {
+          if (!isPrepared(target)) target = getPrepared(target);
+          target._score = -INF;
+          target._indexes.len = 0;
+          keyResults[k] = target;
+        }
+      }
+      results.push(captureKeysResult(keyResults, keys.length, obj, -INF));
+      if (results.length >= limit) break;
+    }
+    return results;
+  }
+  let getter = key && makeGetter(key);
+  for (let obj of targets) {
+    let target = key ? getter === null ? obj[key] : getter(obj) : obj;
+    if (target == null) continue;
+    if (!isPrepared(target)) target = getPrepared(target);
+    if (key) target = newResult(target.target, -INF, obj);
+    else {
+      target._score = -INF;
+      target._indexes.len = 0;
+    }
+    results.push(target);
+    if (results.length >= limit) break;
+  }
+  return results;
+}
+function finishResults(length, limited, transform) {
+  if (!length) return noResults;
+  let results = new Array(length);
+  for (let i = length - 1; i >= 0; i--) {
+    let result = heap.poll();
+    if (transform) result = transform(result);
+    if (result instanceof KeysResult && !result._partWinners) markBestKeyScore(result);
+    results[i] = result;
+  }
+  results.total = length + limited;
+  return results;
+}
+function materializeKeys(result) {
+  for (let k = 0; k < result.length; k++) if (result[k] !== noTarget) result[k] = materialize(result[k]);
+  return result;
+}
+function algorithm1(search, target, firstTable, row) {
+  let matchI = target._targetLower.indexOf(search._lower);
+  if (matchI === -1) return null;
+  let beginning = firstTable[row * 26 + search.lowerCodes[0] - 97];
+  let strict = beginning !== 0;
+  if (strict) matchI = beginning - 1;
+  let score2 = matchI === 0 ? 0 : -matchI * matchI * 0.2;
+  if (!strict) score2 *= 1e3;
+  else if (target._beginningsLen > 24) score2 *= (target._beginningsLen - 24) * 10;
+  target._score = score2 - target._targetLowerCodes.length + 1;
+  target._indexes[0] = matchI;
+  target._indexes.len = 1;
+  return target;
+}
+function algorithm2(search, target, beginnings = null, start = 0, end = 0, cutoff = -INF) {
+  let targetCodes = target._targetLowerCodes;
+  let targetLen = targetCodes.length;
+  let firstCode = search.lowerCodes[0];
+  let secondCode = search.lowerCodes[1];
+  let first = 0;
+  while (targetCodes[first] !== firstCode) if (++first >= targetLen) return null;
+  let second = first + 1;
+  while (targetCodes[second] !== secondCode) if (++second >= targetLen) return null;
+  if (cutoff !== -INF && scoreCeiling(2, targetLen) <= cutoff) return prunedMatch;
+  if (beginnings === null) {
+    beginnings = target._beginnings;
+    if (beginnings === null) target._beginnings = beginnings = makeBeginnings(target);
+    end = beginnings.length;
+  }
+  let substringI = target._targetLower.indexOf(search._lower, first);
+  let substring = substringI !== -1;
+  let low = lowerBound(beginnings, start, end, substringI);
+  let substringStart = substring && low < end && beginnings[low] === substringI;
+  let strict = substringStart && substringI === first;
+  if (!strict) {
+    let firstBeginning = start;
+    while (firstBeginning < end && beginnings[firstBeginning] < first) firstBeginning++;
+    for (let backtracks = 0; firstBeginning < end; ) {
+      let strictFirst = beginnings[firstBeginning];
+      if (targetCodes[strictFirst] !== firstCode) {
+        firstBeginning++;
+        continue;
+      }
+      let consecutive = strictFirst + 1;
+      if (targetCodes[consecutive] === secondCode) {
+        first = strictFirst;
+        second = consecutive;
+        strict = true;
+        break;
+      }
+      let secondBeginning = firstBeginning + 1;
+      while (secondBeginning < end && beginnings[secondBeginning] <= consecutive) secondBeginning++;
+      while (secondBeginning < end && targetCodes[beginnings[secondBeginning]] !== secondCode) secondBeginning++;
+      if (secondBeginning < end) {
+        first = strictFirst;
+        second = beginnings[secondBeginning];
+        strict = true;
+        break;
+      }
+      if (++backtracks > 200) break;
+      firstBeginning++;
+    }
+  }
+  if (substring && !substringStart) {
+    while (low < end && beginnings[low] <= substringI) low++;
+    for (; low < end; low++) {
+      let index = beginnings[low];
+      if (targetCodes[index] === firstCode && targetCodes[index + 1] === secondCode) {
+        substringI = index;
+        substringStart = true;
+        break;
+      }
+    }
+  }
+  if (substring && (!strict || substringStart)) {
+    first = substringI;
+    second = substringI + 1;
+  }
+  let resultScore = second - first === 1 ? 0 : first - second * 2 - 11;
+  if (first) resultScore -= first * first * 0.2;
+  if (!strict) resultScore *= 1e3;
+  else if (end - start > 24) resultScore *= (end - start - 24) * 10;
+  let lengthPenalty = (targetLen - 2) / 2;
+  resultScore -= lengthPenalty;
+  if (substring) resultScore /= 5;
+  if (substringStart) resultScore /= 5;
+  resultScore -= lengthPenalty;
+  let substringEnd = substring && second === first + 1 && (second + 1 === targetLen || isBeginning(beginnings, start, end, second + 1));
+  target._score = substringEnd ? resultScore + Math.min(4, -resultScore / 2) : resultScore;
+  target._indexes[0] = first;
+  target._indexes[1] = second;
+  target._indexes.len = 2;
+  return target;
+}
+function algorithm(search, target, spaces = false, partial = false, changed = false, singleMatch = true, beginnings = null, start = 0, end = 0, cutoff = -INF) {
+  if (!spaces && search.hasSpace) return algorithmSpaces(search, target, partial);
+  let searchCodes = search.lowerCodes;
+  let targetCodes = target._targetLowerCodes;
+  let searchLen = searchCodes.length;
+  let targetLen = targetCodes.length;
+  let searchCode = searchCodes[0];
+  let searchI = 0;
+  let targetI = 0;
+  for (; ; ) {
+    if (searchCode === targetCodes[targetI]) {
+      simpleMatch[searchI] = targetI;
+      if (++searchI === searchLen) break;
+      searchCode = searchCodes[searchI];
+    }
+    if (++targetI >= targetLen) return null;
+  }
+  if (cutoff !== -INF && searchLen > 1 && scoreCeiling(searchLen, targetLen) <= cutoff) return prunedMatch;
+  if (searchLen === 1 && !changed && singleMatch) {
+    let matchI;
+    let strict2;
+    if (target._singleMatchCode === searchCode) {
+      matchI = target._singleMatchIndex;
+      strict2 = target._singleMatchStrict;
+    } else if (target._nextBeginningIndexes !== null) {
+      let next2 = target._nextBeginningIndexes;
+      targetI = simpleMatch[0] === 0 ? 0 : next2[simpleMatch[0] - 1];
+      while (targetI < targetLen && searchCode !== targetCodes[targetI]) targetI = next2[targetI];
+      strict2 = targetI < targetLen;
+      matchI = strict2 ? targetI : simpleMatch[0];
+    } else {
+      prepareSingleMatch(target, searchCode, simpleMatch[0]);
+      matchI = target._singleMatchIndex;
+      strict2 = target._singleMatchStrict;
+    }
+    let resultScore = matchI === 0 ? 0 : -matchI * matchI * 0.2;
+    if (!strict2) resultScore *= 1e3;
+    else if (target._beginningsLen > 24) resultScore *= (target._beginningsLen - 24) * 10;
+    target._score = resultScore - (targetLen - 1);
+    target._indexes[0] = matchI;
+    target._indexes.len = 1;
+    return target;
+  }
+  searchI = 0;
+  let strict = false;
+  let strictLen = 0;
+  let next = target._nextBeginningIndexes;
+  if (beginnings === null && next === null) next = target._nextBeginningIndexes = makeNextBeginnings(target);
+  let beginningLen = beginnings === null ? changed ? 0 : target._beginningsLen : end - start;
+  if (!beginningLen) {
+    beginningLen = 1;
+    for (let i = next[0]; i < targetLen; i = next[i]) beginningLen++;
+    if (!changed) target._beginningsLen = beginningLen;
+  }
+  let substringI = searchLen <= 1 ? -1 : target._targetLower.indexOf(search._lower, simpleMatch[0]);
+  let isSubstring = substringI !== -1;
+  let substringStart = isSubstring && (substringI === 0 || (beginnings ? isBeginning(beginnings, start, end, substringI) : next[substringI - 1] === substringI));
+  if (substringStart && substringI === simpleMatch[0]) strict = true;
+  else {
+    targetI = simpleMatch[0] === 0 ? 0 : beginnings ? nextBeginning(beginnings, start, end, simpleMatch[0] - 1, targetLen) : next[simpleMatch[0] - 1];
+    let backtracks = 0;
+    if (targetI !== targetLen) for (; ; ) {
+      if (targetI >= targetLen) {
+        if (searchI <= 0 || ++backtracks > 200) break;
+        searchI--;
+        let previous = strictMatch[--strictLen];
+        targetI = beginnings ? nextBeginning(beginnings, start, end, previous, targetLen) : next[previous];
+      } else if (searchCodes[searchI] === targetCodes[targetI]) {
+        strictMatch[strictLen++] = targetI;
+        if (++searchI === searchLen) {
+          strict = true;
+          break;
+        }
+        targetI++;
+      } else targetI = beginnings ? nextBeginning(beginnings, start, end, targetI, targetLen) : next[targetI];
+    }
+  }
+  if (isSubstring && !substringStart) {
+    if (beginnings) {
+      for (let b = start; b < end; b++) {
+        let i = beginnings[b];
+        if (i <= substringI) continue;
+        let s = 0;
+        for (; s < searchLen && searchCodes[s] === targetCodes[i + s]; s++) ;
+        if (s === searchLen) {
+          substringI = i;
+          substringStart = true;
+          break;
+        }
+      }
+    } else for (let i = 0; i < next.length; i = next[i]) {
+      if (i <= substringI) continue;
+      let s = 0;
+      for (; s < searchLen && searchCodes[s] === targetCodes[i + s]; s++) ;
+      if (s === searchLen) {
+        substringI = i;
+        substringStart = true;
+        break;
+      }
+    }
+  }
+  let matches;
+  if (!strict) {
+    if (isSubstring) for (let i = 0; i < searchLen; i++) simpleMatch[i] = substringI + i;
+    matches = simpleMatch;
+  } else if (substringStart) {
+    for (let i = 0; i < searchLen; i++) simpleMatch[i] = substringI + i;
+    matches = simpleMatch;
+  } else matches = strictMatch;
+  let matchEnd = matches[searchLen - 1] + 1;
+  let substringEnd = isSubstring && matchEnd - matches[0] === searchLen && (matchEnd === targetLen || (beginnings ? isBeginning(beginnings, start, end, matchEnd) : next[matchEnd - 1] === matchEnd));
+  target._score = calculateScore(matches, searchLen, targetLen, strict, beginningLen, isSubstring, substringStart, substringEnd);
+  for (let i = 0; i < searchLen; i++) target._indexes[i] = matches[i];
+  target._indexes.len = searchLen;
+  return target;
+}
+function mergePartScores(length) {
+  for (let i = 0; i < length; i++) {
+    let partial = partials[i];
+    let best = spaceScores[i];
+    if (partial > -1e3 && best > -INF) best = Math.max(best, (best + partial) / 4);
+    spaceScores[i] = Math.max(best, partial);
+  }
+}
+function appendIndexes(indexes, additions) {
+  let length = indexes.len;
+  outer: for (let i = 0; i < additions.length; i++) {
+    let index = additions[i];
+    for (let j = 0; j < length; j++) if (indexes[j] === index) continue outer;
+    indexes[length++] = index;
+  }
+  indexes.len = length;
+}
+function mergeScores(results, length) {
+  let total = -INF;
+  for (let i = 0; i < length; i++) {
+    let score2 = results[i]._score;
+    if (score2 > -1e3 && total > -INF) total = Math.max(total, (total + score2) / 4);
+    if (score2 > total) total = score2;
+  }
+  return total;
+}
+function calculateScore(matches, searchLen, targetLen, strict, beginningLen, substring, substringStart, substringEnd) {
+  let score2 = 0;
+  let groups = 0;
+  for (let i = 1; i < searchLen; i++) if (matches[i] - matches[i - 1] !== 1) {
+    score2 -= matches[i];
+    groups++;
+  }
+  let unmatchedDistance = matches[searchLen - 1] - matches[0] - (searchLen - 1);
+  score2 -= (12 + unmatchedDistance) * groups;
+  if (matches[0] !== 0) score2 -= matches[0] * matches[0] * 0.2;
+  if (!strict) score2 *= 1e3;
+  else if (beginningLen > 24) score2 *= (beginningLen - 24) * 10;
+  let lengthPenalty = (targetLen - searchLen) / 2;
+  score2 -= lengthPenalty;
+  let substringBonus = 1 + searchLen * searchLen;
+  if (substring) score2 /= substringBonus;
+  if (substringStart) score2 /= substringBonus;
+  score2 -= lengthPenalty;
+  return substringEnd ? score2 + Math.min(4, -score2 / 2) : score2;
+}
+function algorithmSpaces(search, target, partial) {
+  let seenLen = 0;
+  let generation = ++seenGeneration;
+  let score2 = 0;
+  let result = null;
+  let previousFirst = 0;
+  let searches = search.parts;
+  let changesLen = 0;
+  let matched = false;
+  for (let i = 0; i < searches.length; i++) {
+    partials[i] = -INF;
+    if (partial) (partIndexes[i] ||= []).length = 0;
+    result = algorithm(searches[i], target, false, false, changesLen !== 0, false);
+    if (result === null) {
+      if (partial) continue;
+      resetBeginnings(target, changesLen);
+      return null;
+    }
+    matched = true;
+    if (i < searches.length - 1) {
+      let indexes = result._indexes;
+      let consecutive = true;
+      for (let j = 0; j < indexes.len - 1; j++) if (indexes[j + 1] - indexes[j] !== 1) {
+        consecutive = false;
+        break;
+      }
+      if (consecutive) {
+        let beginning = indexes[indexes.len - 1] + 1;
+        let previous = target._nextBeginningIndexes[beginning - 1];
+        for (let j = beginning - 1; j >= 0 && target._nextBeginningIndexes[j] === previous; j--) {
+          target._nextBeginningIndexes[j] = beginning;
+          changes[changesLen * 2] = j;
+          changes[changesLen * 2 + 1] = previous;
+          changesLen++;
+        }
+      }
+    }
+    if (partial) {
+      let indexes = partIndexes[i];
+      indexes.length = result._indexes.len;
+      for (let j = 0; j < indexes.length; j++) indexes[j] = result._indexes[j];
+    }
+    let partScore = result._score / searches.length;
+    score2 += partScore;
+    partials[i] = partScore;
+    if (result._indexes[0] < previousFirst) score2 -= (previousFirst - result._indexes[0]) * 2;
+    previousFirst = result._indexes[0];
+    if (!partial) for (let j = 0; j < result._indexes.len; j++) {
+      let index = result._indexes[j];
+      if (seenAt[index] === generation) continue;
+      seenAt[index] = generation;
+      seen[seenLen++] = index;
+    }
+  }
+  if (partial && !matched) return null;
+  resetBeginnings(target, changesLen);
+  if (target._bitflags & SPACE_BIT) {
+    let spacedResult = algorithm(search, target, true);
+    if (spacedResult !== null && spacedResult._score > score2) {
+      if (partial) {
+        let searchFrom = 0;
+        for (let i = 0; i < searches.length; i++) {
+          partials[i] = spacedResult._score / searches.length;
+          let part = searches[i]._lower;
+          let searchI = search._lower.indexOf(part, searchFrom);
+          let indexes = partIndexes[i];
+          indexes.length = part.length;
+          for (let j = 0; j < part.length; j++) indexes[j] = spacedResult._indexes[searchI + j];
+          searchFrom = searchI + part.length;
+        }
+        if (spacedResult._score < GOOD_PART_SCORE) spacedResult._indexes.len = 0;
+      }
+      return spacedResult;
+    }
+  }
+  if (partial) {
+    result = target;
+    let targetLower = target._targetLower;
+    for (let i = 1; i < searches.length; i++) {
+      let previous = partIndexes[i - 1];
+      if (!previous.length || !partIndexes[i].length) continue;
+      let previousEnd = previous[previous.length - 1] + 1;
+      let at = previousEnd;
+      let code;
+      while ((code = targetLower.charCodeAt(at)) === 32 || code >= 9 && code <= 13) at++;
+      let part = searches[i]._lower;
+      if (!targetLower.startsWith(part, at)) continue;
+      for (let j = previousEnd; j < at; j++) previous.push(j);
+      let indexes = partIndexes[i];
+      indexes.length = part.length;
+      for (let j = 0; j < part.length; j++) indexes[j] = at + j;
+    }
+    result._indexes.len = 0;
+    for (let i = 0; i < searches.length; i++) if (partials[i] * searches.length >= GOOD_PART_SCORE) {
+      appendIndexes(result._indexes, partIndexes[i]);
+    }
+  } else {
+    for (let i = 0; i < seenLen; i++) result._indexes[i] = seen[i];
+    result._indexes.len = seenLen;
+  }
+  result._score = score2;
+  return result;
+}
+function resetBeginnings(target, changesLen) {
+  for (let i = changesLen - 1; i >= 0; i--) {
+    target._nextBeginningIndexes[changes[i * 2]] = changes[i * 2 + 1];
+  }
+}
+var SnapshotTargets = class {
+  constructor(targets, options) {
+    this._mode = options?.keys ? 2 : options?.key ? 1 : 0;
+    this._keys = this._mode === 2 ? options.keys.slice() : [options?.key];
+    this._input = targets.slice();
+    this._index = 0;
+    this._done = false;
+    this._error = null;
+    this._scheduled = null;
+    if (targets.length === 0) this._finish();
+    else this._schedule();
+  }
+  _schedule() {
+    if (this._scheduled !== null) return;
+    this._scheduled = scheduleTask((deadline) => {
+      this._scheduled = null;
+      this._run(deadline);
+    });
+  }
+  _cancel() {
+    if (this._scheduled !== null) this._scheduled();
+    this._scheduled = null;
+  }
+  _initialize() {
+    if (this._targets) return;
+    let keysLength = this._mode === 2 ? this._keys.length : 1;
+    let valueCount = this._input.length * keysLength;
+    let rowCount = this._input.length;
+    this._targets = new Array(valueCount);
+    this._first = new Uint16Array(valueCount * 26);
+    this._offsets = new Uint32Array(valueCount + 1);
+    this._buildingBeginnings = [];
+    this._rowCount = rowCount;
+    this._rowWords = rowCount + 31 >> 5;
+    this._rowBits = new Uint32Array(this._rowWords * 32);
+    this._rows = new Uint32Array(rowCount);
+    this._lastRowsLen = 0;
+    this._matchedRowsLen = 0;
+    this._lastQuery = null;
+    this._candidateRows = null;
+    this._candidateLength = rowCount;
+    this._history = [];
+    if (this._mode) {
+      this._objects = this._input;
+      this._getters = this._keys.map(makeGetter);
+    }
+    if (this._mode === 2) {
+      this._keysLength = keysLength;
+      this._bitflags = new Int32Array(rowCount);
+    }
+  }
+  _run(deadline) {
+    if (this._done || this._error) return;
+    let end = Date.now() + 4;
+    let hasTime = () => deadline && !deadline.didTimeout ? deadline.timeRemaining() > 1 : Date.now() < end;
+    try {
+      this._initialize();
+      do
+        this._prepareOne();
+      while (this._index < this._input.length && hasTime());
+      if (this._index === this._input.length) this._complete();
+      else this._schedule();
+    } catch (error) {
+      this._error = error;
+      this._done = true;
+    }
+  }
+  _indexRow(row, bitflags) {
+    let flags = bitflags >>> 0;
+    let word = row >> 5;
+    let mask = 1 << (row & 31);
+    let words = this._rowWords;
+    let bits = this._rowBits;
+    while (flags) {
+      let lowest = flags & -flags;
+      let bit = 31 - Math.clz32(lowest);
+      bits[bit * words + word] |= mask;
+      flags = (flags & flags - 1) >>> 0;
+    }
+  }
+  _prepareOne() {
+    let i = this._index++;
+    let mode = this._mode;
+    let obj = this._input[i];
+    let keysLength = mode === 2 ? this._keysLength : 1;
+    let bitflags = 0;
+    for (let k = 0; k < keysLength; k++) {
+      let value = mode === 0 ? obj : this._getters[k] === null ? obj[this._keys[k]] : this._getters[k](obj);
+      let row = mode === 2 ? i * keysLength + k : i;
+      let prepared = this._targets[row] = value ? prepTarget(value) : noTarget;
+      if (prepared !== noTarget) indexBeginnings(prepared, this._first, row, this._buildingBeginnings);
+      this._offsets[row + 1] = this._buildingBeginnings.length;
+      bitflags |= prepared._bitflags;
+    }
+    if (mode === 2) this._bitflags[i] = bitflags;
+    this._indexRow(i, bitflags);
+  }
+  _complete() {
+    this._beginnings = Uint16Array.from(this._buildingBeginnings);
+    this._buildingBeginnings = this._input = this._getters = this._keys = null;
+    this._done = true;
+  }
+  _bitOffsets(bitflags) {
+    let offsetsLen = 0;
+    let words = this._rowWords;
+    for (let bit = 0; bit < 32; bit++) if (bitflags & 1 << bit) candidateBitOffsets[offsetsLen++] = bit * words;
+    return offsetsLen;
+  }
+  _matchRows(bitflags, fill = false, stop = INF) {
+    let offsetsLen = this._bitOffsets(bitflags);
+    if (!offsetsLen) {
+      if (fill) {
+        this._candidateRows = null;
+        this._candidateLength = this._rowCount;
+      }
+      return this._rowCount;
+    }
+    let bits = this._rowBits;
+    let words = this._rowWords;
+    let rowsLen = 0;
+    for (let word = 0; word < words; word++) {
+      let matches = bits[candidateBitOffsets[0] + word];
+      for (let i = 1; i < offsetsLen && matches; i++) matches &= bits[candidateBitOffsets[i] + word];
+      if (!fill) {
+        rowsLen += bitCount(matches);
+        if (rowsLen >= stop) return rowsLen;
+        continue;
+      }
+      while (matches) {
+        let lowest = matches & -matches;
+        this._rows[rowsLen++] = (word << 5) + 31 - Math.clz32(lowest);
+        matches = (matches & matches - 1) >>> 0;
+      }
+    }
+    if (fill) {
+      this._candidateRows = this._rows;
+      this._candidateLength = rowsLen;
+    }
+    return rowsLen;
+  }
+  _beginSearch(query) {
+    this._matchedRowsLen = 0;
+    let previousQuery = this._lastQuery;
+    let previousLength = this._lastRowsLen;
+    this._lastQuery = null;
+    let bitflags = query.bitflags >>> 0;
+    if (previousQuery !== null && query._lower.startsWith(previousQuery)) {
+      let staticCount = this._matchRows(bitflags, false, previousLength);
+      if (previousLength <= staticCount) {
+        this._candidateRows = this._rows;
+        this._candidateLength = previousLength;
+        return;
+      }
+    }
+    this._matchRows(bitflags, true);
+  }
+  _endSearch(query) {
+    this._lastRowsLen = this._matchedRowsLen;
+    this._matchedRowsLen = 0;
+    this._lastQuery = query._lower || null;
+    this._candidateRows = null;
+    this._candidateLength = 0;
+  }
+  _backtrack(query, options) {
+    let history = this._history;
+    if (history.length < 2 || options?.scoreFn || options?.threshold !== void 0) return null;
+    let limit = getLimit(options);
+    if (limit === INF) return null;
+    let current2 = history[history.length - 1];
+    let value = query._lower;
+    if (current2.query === value && current2.limit === limit && current2.results) return copyResults(current2.results);
+    if (value.length >= current2.query.length || !current2.query.startsWith(value)) return null;
+    let i = history.length - 2;
+    while (i >= 0 && history[i].query.length > value.length) i--;
+    let entry = history[i];
+    if (!entry || entry.query !== value || entry.limit !== limit) return null;
+    history.length = i + 1;
+    if (!entry.results) return null;
+    this._resetSearch();
+    return copyResults(entry.results);
+  }
+  _remember(query, results, options) {
+    let history = this._history;
+    let limit = getLimit(options);
+    if (options?.scoreFn || options?.threshold !== void 0 || limit === INF || results.length > 256) {
+      history.length = 0;
+      return;
+    }
+    let value = query._lower;
+    let last = history[history.length - 1];
+    if (last && !value.startsWith(last.query)) history.length = 0;
+    else if (last?.query === value && last.limit === limit) history.pop();
+    history.push({ query: value, limit, results: value.length <= 32 ? copyResults(results) : null });
+  }
+  _resetSearch() {
+    this._lastQuery = null;
+    this._lastRowsLen = this._matchedRowsLen = this._candidateLength = 0;
+    this._candidateRows = null;
+  }
+  _finish() {
+    if (this._error) throw this._error;
+    if (this._done) return;
+    this._cancel();
+    try {
+      this._initialize();
+      while (this._index < this._input.length) this._prepareOne();
+      this._complete();
+    } catch (error) {
+      this._error = error;
+      this._done = true;
+      throw error;
+    }
+  }
+};
+function copyResult(result) {
+  if (result === noTarget) return noTarget;
+  if (result instanceof KeysResult) {
+    let copy2 = result.map(copyResult);
+    copy2.obj = result.obj;
+    copy2._score = result._score;
+    if (result._partWinners) copy2._partWinners = true;
+    return copy2;
+  }
+  let copy = materialize(result, result.obj);
+  if (result._bestKeyScore !== void 0) copy._bestKeyScore = result._bestKeyScore;
+  let indexes = result._indexes;
+  copy._indexes = indexes.slice(0, indexes.len ?? indexes.length);
+  copy._indexes.len = copy._indexes.length;
+  return copy;
+}
+function copyResults(results) {
+  let copies = results.map(copyResult);
+  copies.total = results.total;
+  return copies;
+}
+function prepTarget(target) {
+  if (isPrepared(target)) target = target.target;
+  else if (typeof target === "number") target = "" + target;
+  else if (typeof target !== "string") target = "";
+  let info = lowerInfo(target);
+  return newResult(target, -INF, null, info._lower, info.lowerCodes, info.bitflags);
+}
+function prepQuery(search) {
+  if (typeof search === "number") search = "" + search;
+  else if (typeof search !== "string") search = "";
+  search = remapChars(search).trim();
+  let info = lowerInfoRemapped(search);
+  info.bitflags &= ~SPACE_BIT;
+  info.parts = info.hasSpace ? [...new Set(info._lower.split(/\s+/))].map(prepQuery) : [];
+  return info;
+}
+function getPrepared(target) {
+  if (target.length > 999) return prepTarget(target);
+  let prepared = targetCache.get(target);
+  if (prepared === void 0) targetCache.set(target, prepared = prepTarget(target));
+  return prepared;
+}
+function getQuery(search) {
+  if (search.length > 999) return prepQuery(search);
+  let prepared = searchCache.get(search);
+  if (prepared === void 0) {
+    if (searchCache.size >= 512) searchCache.clear();
+    searchCache.set(search, prepared = prepQuery(search));
+  }
+  return prepared;
+}
+function scanBeginnings(prepared, visit) {
+  let target = remapChars(prepared.target);
+  let wasUpper = false;
+  let wasAlnum = false;
+  let count = 0;
+  for (let i = 0; i < target.length; i++) {
+    let code = target.charCodeAt(i);
+    let upper = code >= 65 && code <= 90;
+    let alnum = upper || code >= 97 && code <= 122 || code >= 48 && code <= 57;
+    let beginning = upper && !wasUpper || !wasAlnum || !alnum;
+    wasUpper = upper;
+    wasAlnum = alnum;
+    if (beginning) {
+      count++;
+      visit(i);
+    }
+  }
+  prepared._beginningsLen = count;
+}
+function indexBeginnings(prepared, firstTable, row, packed) {
+  if (prepared.target.length >= 65535) return;
+  let target = remapChars(prepared.target);
+  let lowerCodes = prepared._targetLowerCodes;
+  let offset = row * 26;
+  let wasUpper = false;
+  let wasAlnum = false;
+  let count = 0;
+  for (let i = 0; i < target.length; i++) {
+    let code = target.charCodeAt(i);
+    let upper = code >= 65 && code <= 90;
+    let alnum = upper || code >= 97 && code <= 122 || code >= 48 && code <= 57;
+    let beginning = upper && !wasUpper || !wasAlnum || !alnum;
+    wasUpper = upper;
+    wasAlnum = alnum;
+    if (!beginning) continue;
+    count++;
+    packed.push(i);
+    code = lowerCodes[i];
+    if (code >= 97 && code <= 122) {
+      let slot = offset + code - 97;
+      if (firstTable[slot] === 0) firstTable[slot] = i + 1;
+    }
+  }
+  prepared._beginningsLen = count;
+}
+function prepareSingleMatch(prepared, searchCode, fallbackIndex) {
+  let matchI = fallbackIndex;
+  let strict = false;
+  scanBeginnings(prepared, (i) => {
+    if (!strict && searchCode === prepared._targetLowerCodes[i]) {
+      matchI = i;
+      strict = true;
+    }
+  });
+  prepared._singleMatchCode = searchCode;
+  prepared._singleMatchIndex = matchI;
+  prepared._singleMatchStrict = strict;
+}
+function makeBeginnings(prepared) {
+  let beginnings = [];
+  scanBeginnings(prepared, (i) => beginnings.push(i));
+  return beginnings;
+}
+function makeNextBeginnings(prepared) {
+  let next = [];
+  let fill = 0;
+  scanBeginnings(prepared, (i) => {
+    for (; fill < i; fill++) next[fill] = i;
+  });
+  for (; fill < prepared.target.length; fill++) next[fill] = prepared.target.length;
+  return next;
+}
+function remapCharacter(char) {
+  let remapped = remappings[char];
+  if (remapped !== void 0) return remapped;
+  if (char.charCodeAt(0) < 128) return char;
+  remapped = char.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  return remapped.length === 1 ? remapped : char;
+}
+function remapChars(value) {
+  if (customAsciiRemappings) return value.replace(/[\s\S]/g, remapCharacter);
+  return /[^\x00-\x7F]|[\\"`]/.test(value) ? value.replace(/[^\x00-\x7F]|[\\"`]/g, remapCharacter) : value;
+}
+function lowerInfo(value) {
+  return lowerInfoRemapped(remapChars(value));
+}
+function lowerInfoRemapped(value) {
+  let lower = value.toLowerCase();
+  let lowerCodes = [];
+  let bitflags = 0;
+  let hasSpace = false;
+  for (let i = 0; i < lower.length; i++) {
+    let code = lowerCodes[i] = lower.charCodeAt(i);
+    if (code === 32) {
+      hasSpace = true;
+      bitflags |= SPACE_BIT;
+      continue;
+    }
+    let bit = code >= 97 && code <= 122 ? code - 97 : code >= 48 && code <= 57 ? 26 : code <= 127 ? 30 : 31;
+    bitflags |= 1 << bit;
+  }
+  return { lowerCodes, bitflags, hasSpace, _lower: lower };
+}
+var Result = class {
+  get ["indexes"]() {
+    return this._indexes.slice(0, this._indexes.len).sort((a, b) => a - b);
+  }
+  set ["indexes"](value) {
+    this._indexes = value;
+  }
+  ["highlight"](open, close, threshold) {
+    return highlight(this, open, close, threshold);
+  }
+  get ["score"]() {
+    return normalizeScore(this._score);
+  }
+};
+var KeysResult = class extends Array {
+  get ["score"]() {
+    return normalizeScore(this._score);
+  }
+};
+function newResult(target, score2 = -INF, obj = null, lower = "", lowerCodes = null, bitflags = 0) {
+  let result = new Result();
+  result.target = target;
+  result.obj = obj;
+  result._score = score2;
+  result._indexes = [];
+  result._targetLower = lower;
+  result._targetLowerCodes = lowerCodes;
+  result._nextBeginningIndexes = null;
+  result._beginnings = null;
+  result._beginningsLen = 0;
+  result._singleMatchCode = result._singleMatchIndex = -1;
+  result._singleMatchStrict = false;
+  result._bitflags = bitflags;
+  return result;
+}
+function materialize(prepared, obj = null) {
+  let result = new Result();
+  result.target = prepared.target;
+  result.obj = obj;
+  result._score = prepared._score;
+  result._indexes = prepared._indexes;
+  return result;
+}
+function markBestKeyScore(result) {
+  let best = -INF;
+  for (let i = 0; i < result.length; i++) if (result[i] !== noTarget && result[i]._score > best) best = result[i]._score;
+  for (let i = 0; i < result.length; i++) if (result[i] !== noTarget) result[i]._bestKeyScore = best;
+  return result;
+}
+function captureKeysResult(matches, keysLength, obj, score2, partWinners = false) {
+  let result = new KeysResult(keysLength);
+  for (let k = 0; k < keysLength; k++) result[k] = matches[k];
+  result.obj = obj;
+  result._score = score2;
+  if (partWinners) result._partWinners = true;
+  return result;
+}
+var normalizeScore = (value) => value === -INF ? 0 : value > 1 ? value : Math.E ** (((-value + 1) ** 0.04307 - 1) * -2);
+var denormalizeScore = (value) => value === 0 ? -INF : value > 1 ? value : 1 - Math.pow(Math.log(value) / -2 + 1, 1 / 0.04307);
+var GOOD_PART_SCORE = denormalizeScore(0.5);
+var isPrepared = (value) => typeof value === "object" && typeof value?._bitflags === "number";
+function makeGetter(key) {
+  if (typeof key === "function") return key;
+  let path = Array.isArray(key) ? key : typeof key === "string" && key.includes(".") ? key.split(".") : null;
+  if (path === null) return null;
+  return (obj) => {
+    if (path !== key) {
+      let direct = obj[key];
+      if (direct !== void 0) return direct;
+    }
+    for (let i = 0; obj && i < path.length; i++) obj = obj[path[i]];
+    return obj;
+  };
+}
+function scoreCeiling(searchLen, targetLen) {
+  let lengthPenalty = (targetLen - searchLen) / 2;
+  let bonus = 1 + searchLen * searchLen;
+  let score2 = -lengthPenalty - lengthPenalty / (bonus * bonus);
+  return score2 + Math.min(4, -score2 / 2);
+}
+function bitCount(value) {
+  value -= value >>> 1 & 1431655765;
+  value = (value & 858993459) + (value >>> 2 & 858993459);
+  return (value + (value >>> 4) & 252645135) * 16843009 >>> 24;
+}
+function lowerBound(values, start, end, value) {
+  while (start < end) {
+    let middle = start + end >> 1;
+    if (values[middle] < value) start = middle + 1;
+    else end = middle;
+  }
+  return start;
+}
+function nextBeginning(indexes, start, end, index, targetLen) {
+  let next = lowerBound(indexes, start, end, index + 1);
+  return next < end ? indexes[next] : targetLen;
+}
+function isBeginning(indexes, start, end, index) {
+  let found = lowerBound(indexes, start, end, index);
+  return found < end && indexes[found] === index;
+}
+function getLimit(options) {
+  return (options?.limit ?? 10) || INF;
+}
+function scheduleTask(run) {
+  let id;
+  if (typeof requestIdleCallback === "function") {
+    id = requestIdleCallback(run, { timeout: 100 });
+    return () => typeof cancelIdleCallback === "function" && cancelIdleCallback(id);
+  }
+  if (typeof setImmediate === "function") {
+    id = setImmediate(run);
+    return () => typeof clearImmediate === "function" && clearImmediate(id);
+  }
+  id = setTimeout(run);
+  return () => clearTimeout(id);
+}
+function createHeap() {
+  let items = [];
+  let length = 0;
+  function down() {
+    let index = 0;
+    let item = items[0];
+    for (let child = 1; child < length; child = 1 + index * 2) {
+      let right = child + 1;
+      index = right < length && items[right]._score < items[child]._score ? right : child;
+      items[index - 1 >> 1] = items[index];
+    }
+    for (let parent = index - 1 >> 1; index > 0 && item._score < items[parent]._score; parent = (index = parent) - 1 >> 1) {
+      items[index] = items[parent];
+    }
+    items[index] = item;
+  }
+  return {
+    add(item) {
+      let index = length++;
+      for (let parent = index - 1 >> 1; index > 0 && item._score < items[parent]._score; parent = (index = parent) - 1 >> 1) {
+        items[index] = items[parent];
+      }
+      items[index] = item;
+    },
+    poll() {
+      if (!length) return;
+      let root = items[0];
+      let last = items[--length];
+      items[length] = void 0;
+      if (length) {
+        items[0] = last;
+        down();
+      }
+      return root;
+    },
+    peek() {
+      return length ? items[0] : void 0;
+    },
+    replaceTop(item) {
+      items[0] = item;
+      down();
+    },
+    clear() {
+      items.length = length = 0;
+    }
+  };
+}
+var INF = Infinity;
+var SPACE_BIT = 1 << 27;
+var noResults = [];
+noResults.total = 0;
+var targetCache = /* @__PURE__ */ new Map();
+var searchCache = /* @__PURE__ */ new Map();
+var simpleMatch = [];
+var strictMatch = [];
+var seen = [];
+var seenAt = [];
+var changes = [];
+var partials = [];
+var spaceScores = [];
+var partIndexes = [];
+var winnerIndexes = [];
+var winnerScores = [];
+var winnerKeys = [];
+var keyTargets = [];
+var keyResults = [];
+var candidateBitOffsets = [];
+var seenGeneration = 0;
+var remappings = {};
+var remapFrom = '\\"`\u2018\u2019\u201A\u201B\u201C\u201D\u201E\u201F\xAB\xBB\u2039\u203A\u2010\u2013\u2014\u2212\u2044\u2215\u2026\xF8\xD8\u0142\u0141\u0111\u0110\xF0\xD0\u0131\u0127\u0126\u0167\u0166';
+var remapTo = "/''''''''''''''----//.oOlLdDdDihHtT";
+for (let i = 0; i < remapFrom.length; i++) remappings[remapFrom[i]] = remapTo[i];
+var customAsciiRemappings = false;
+var heap = createHeap();
+var noTarget = prepTarget("");
+var prunedMatch = {};
+var fuzzysort_default = { single, go, highlight, score, remap, prepare, snapshot, cleanup };
+
+// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/util/text-search/lib/index.js
+var FUZZY_PREFIX = 4;
+var FUZZY_SUBSTRING = 3;
+var FUZZY_SUBSEQUENCE = 2;
+var SUBSTRING = 1;
+var WORD_CHAR = /[\p{L}\p{N}]/u;
+var UPPER = new RegExp("\\p{Lu}", "u");
+var LOWER = new RegExp("\\p{Ll}", "u");
+var UNSPACED = /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{scx=Hang}]/u;
+function codePointAt(text, index) {
+  return String.fromCodePoint(text.codePointAt(index));
+}
+function codePointBefore(text, index) {
+  const low = text.charCodeAt(index - 1);
+  return codePointAt(text, low >= 56320 && low <= 57343 && index >= 2 ? index - 2 : index - 1);
+}
+function wordStart(text, index) {
+  if (index === 0) return true;
+  const char = codePointAt(text, index);
+  const previous = codePointBefore(text, index);
+  return !WORD_CHAR.test(previous) || UNSPACED.test(char) || UPPER.test(char) && LOWER.test(previous);
+}
+var PRINTABLE_ASCII = /^[\x20-\x7e]*$/;
+var DIACRITIC = /[\u0300-\u036f]/gu;
+var STROKED = {
+  "\xF8": "o",
+  "\xD8": "O",
+  "\u0142": "l",
+  "\u0141": "L",
+  "\u0111": "d",
+  "\u0110": "D",
+  "\xF0": "d",
+  "\xD0": "D",
+  "\u0131": "i",
+  "\u0127": "h",
+  "\u0126": "H",
+  "\u0167": "t",
+  "\u0166": "T"
+};
+var STROKED_CHAR = /[øØłŁđĐðÐıħĦŧŦ]/gu;
+function strip(value) {
+  if (PRINTABLE_ASCII.test(value)) return value;
+  return value.normalize("NFKD").replace(DIACRITIC, "").normalize("NFKC").replace(STROKED_CHAR, (char) => STROKED[char]);
+}
+function fold(value) {
+  return strip(value).toLowerCase();
+}
+function prepareKeys(keys, reuse, into) {
+  return {
+    fuzzy: (keys.fuzzy ?? []).flatMap((value) => {
+      if (value === void 0 || value === "") return [];
+      let name = into.fuzzy.get(value) ?? reuse?.fuzzy.get(value);
+      if (name === void 0) {
+        const stripped = strip(value);
+        name = {
+          stripped,
+          folded: stripped.toLowerCase(),
+          starts: void 0,
+          tails: /* @__PURE__ */ new Map()
+        };
+      }
+      into.fuzzy.set(value, name);
+      return [name];
+    }),
+    substring: (keys.substring ?? []).flatMap((value) => {
+      if (value === void 0 || value === "") return [];
+      const folded = into.substring.get(value) ?? reuse?.substring.get(value) ?? fold(value);
+      into.substring.set(value, folded);
+      return [folded];
+    })
+  };
+}
+function build(items, keys, reuse) {
+  const preparations = {
+    fuzzy: /* @__PURE__ */ new Map(),
+    substring: /* @__PURE__ */ new Map()
+  };
+  return {
+    keys: items.map((item) => prepareKeys(keys(item), reuse, preparations)),
+    preparations
+  };
+}
+function inOrder(term, text) {
+  let at = 0;
+  for (const char of term) {
+    at = text.indexOf(char, at);
+    if (at === -1) return false;
+    at += char.length;
+  }
+  return true;
+}
+function fuzzyNameScore(term, name) {
+  if (!inOrder(term.folded, name.folded)) return void 0;
+  if (name.starts === void 0) {
+    const starts = [];
+    let index = 0;
+    for (const char of name.stripped) {
+      if (wordStart(name.stripped, index)) starts.push(index);
+      index += char.length;
+    }
+    name.starts = starts;
+  }
+  const first = codePointAt(term.stripped, 0).toLowerCase();
+  let best;
+  for (const start of name.starts) {
+    if (codePointAt(name.stripped, start).toLowerCase() !== first) continue;
+    let tail = name.tails.get(start);
+    if (tail === void 0) {
+      tail = fuzzysort_default.prepare(name.stripped.slice(start));
+      name.tails.set(start, tail);
+    }
+    const result = fuzzysort_default.single(term.stripped, tail);
+    if (result !== null && wordStart(name.stripped, start + result.indexes[0])) best = best === void 0 ? result.score : Math.max(best, result.score);
+  }
+  return best;
+}
+function termScore(term, keys) {
+  let best;
+  const take = (score2) => {
+    best = best === void 0 ? score2 : Math.max(best, score2);
+  };
+  for (const name of keys.fuzzy) {
+    const at = name.folded.indexOf(term.folded);
+    if (at === 0) take(FUZZY_PREFIX);
+    else if (at > 0) take(FUZZY_SUBSTRING);
+    else {
+      const score2 = fuzzyNameScore(term, name);
+      if (score2 !== void 0) take(FUZZY_SUBSEQUENCE + Math.min(score2, 0.99));
+    }
+  }
+  for (const text of keys.substring) if (text.includes(term.folded)) take(SUBSTRING);
+  return best;
+}
+var TextSearchIndex = class TextSearchIndex2 {
+  #items;
+  #keys;
+  #preparations;
+  /**
+  * Prepare every key of every item.
+  * @param items - candidates in their display order, which ties keep.
+  * @param keys - the search text of one item, called once per item here.
+  */
+  constructor(items, keys) {
+    const built = build(items, keys, void 0);
+    this.#items = items;
+    this.#keys = built.keys;
+    this.#preparations = built.preparations;
+  }
+  /**
+  * Build the index of a changed list. Items added, removed, reordered, or
+  * changed are all expressed by the complete new list; a key string that this
+  * index already prepared is reused instead of prepared again, and strings no
+  * item uses any more are not carried over. This index stays valid.
+  * @param items - the complete new list in display order.
+  * @param keys - the search text of one item, called once per item here.
+  * @returns a new index over `items`.
+  */
+  update(items, keys) {
+    const next = new TextSearchIndex2([], keys);
+    const built = build(items, keys, this.#preparations);
+    next.#items = items;
+    next.#keys = built.keys;
+    next.#preparations = built.preparations;
+    return next;
+  }
+  /**
+  * Filter and rank the indexed items by a query.
+  * @param query - the user's search text.
+  * @returns the build list itself when the query is blank or holds only
+  * combining marks; otherwise the items matching every query term, best total
+  * score first and build order on ties.
+  */
+  search(query) {
+    const terms = query.trim().split(/\s+/u).map((term) => ({
+      stripped: strip(term),
+      folded: fold(term)
+    })).filter((term) => term.folded !== "");
+    if (terms.length === 0) return this.#items;
+    const ranked = [];
+    this.#keys.forEach((itemKeys, index) => {
+      let score2 = 0;
+      for (const term of terms) {
+        const hit = termScore(term, itemKeys);
+        if (hit === void 0) return;
+        score2 += hit;
+      }
+      ranked.push({
+        index,
+        score: score2
+      });
+    });
+    ranked.sort((left, right) => right.score - left.score || left.index - right.index);
+    return ranked.map((entry) => this.#items[entry.index]);
+  }
+};
+
+// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/util/values/lib/index.js
+var SIMPLE_ESCAPES = {
+  '"': '"',
+  "\\": "\\",
+  "/": "/",
+  b: "\b",
+  f: "\f",
+  n: "\n",
+  r: "\r",
+  t: "	"
+};
+var CONTENT_ESCAPE = /[\\\u0000-\u001f]/u;
+function isWhitespace(c) {
+  return c === " " || c === "\n" || c === "\r" || c === "	";
+}
+function isHex(c) {
+  return c >= "0" && c <= "9" || c >= "a" && c <= "f" || c >= "A" && c <= "F";
+}
+var PartialArguments = class PartialArguments2 {
+  /** The view of a call with no arguments available. */
+  static EMPTY = PartialArguments2.fromObject({});
+  /**
+  * View finished argument text without scanning it until a reader asks.
+  * @param text - the complete argument JSON text.
+  * @returns a sealed view.
+  */
+  static fromText(text) {
+    const view = new PartialArguments2();
+    view.append(text);
+    view.sealed = true;
+    return view;
+  }
+  /**
+  * View an already parsed argument payload, such as a PTC dispatch object.
+  * @param value - the parsed argument value.
+  * @returns a sealed view; a non-object payload has no fields.
+  */
+  static fromObject(value) {
+    const view = new PartialArguments2();
+    view.object = typeof value === "object" && value !== null && !Array.isArray(value) ? value : {};
+    view.sealed = true;
+    return view;
+  }
+  /**
+  * The source: text so far or a parsed object, plus whether it can still grow.
+  * These are the only enumerable fields, so two views over the same source
+  * compare equal structurally however far each has been read.
+  */
+  chunks = [];
+  object;
+  sealed = false;
+  #ends = [];
+  #size = 0;
+  #consumed = 0;
+  #mode = "root";
+  #escape = false;
+  #keyStart = 0;
+  #keyEscaped = false;
+  #key = "";
+  #current = null;
+  #nestedEnds = [];
+  #nestedInString = false;
+  #invalidAt;
+  #invalidValue = false;
+  #entries = /* @__PURE__ */ new Map();
+  #order = [];
+  #reads = /* @__PURE__ */ new Map();
+  /** Whether this view rejects further appends; does not scan text or register reads. */
+  get isSealed() {
+    return this.sealed;
+  }
+  /** Whether indexing or a content read found invalid JSON; unread value contents are not validated. */
+  get invalid() {
+    this.scan();
+    return this.#mode === "invalid" || this.#invalidValue;
+  }
+  /**
+  * Retain streamed argument text without scanning or comparing observed answers.
+  * @param fragment - the text following every fragment appended before.
+  */
+  append(fragment) {
+    if (this.sealed) throw new Error("PartialArguments: cannot append to a sealed view");
+    if (fragment.length === 0) return;
+    this.chunks.push(fragment);
+    this.#size += fragment.length;
+    this.#ends.push(this.#size);
+  }
+  /**
+  * Reconcile a streamed prefix with authoritative complete text without joining the fragments.
+  * @param text - the final argument text, which replaces missing or conflicting deltas.
+  * @returns this view sealed with its caches retained when every character matches; otherwise a new sealed view.
+  */
+  settle(text) {
+    if (this.object !== void 0 || text.length !== this.#size) return PartialArguments2.fromText(text);
+    let offset = 0;
+    for (const chunk of this.chunks) {
+      if (!text.startsWith(chunk, offset)) return PartialArguments2.fromText(text);
+      offset += chunk.length;
+    }
+    this.chunks = text.length === 0 ? [] : [text];
+    this.#ends = text.length === 0 ? [] : [text.length];
+    this.sealed = true;
+    return this;
+  }
+  /**
+  * Compare observed answers and advance their publication baseline. Unread views remain unscanned.
+  * @returns whether any observed answer changed since its first read or the preceding refresh.
+  */
+  refresh() {
+    if (this.#reads.size === 0) return false;
+    this.scan();
+    let changed = false;
+    let completions = false;
+    for (const read of this.#reads.values()) {
+      if (read.completion) {
+        completions = true;
+        continue;
+      }
+      changed = this.refreshRead(read) || changed;
+    }
+    if (completions) {
+      for (const read of this.#reads.values()) if (read.completion) changed = this.refreshRead(read) || changed;
+    }
+    if (this.sealed) this.#reads.clear();
+    return changed;
+  }
+  refreshRead(read) {
+    const now = read.answer();
+    if (Object.is(now, read.last)) return false;
+    read.last = now;
+    return true;
+  }
+  /**
+  * Check whether no further fields can arrive.
+  * @returns whether the outer object closed, indexing failed, or the view is sealed; unread values are not validated.
+  */
+  closed() {
+    return this.remember("closed", "", () => this.closedNow());
+  }
+  /**
+  * List discovered fields in first-appearance order.
+  * @returns top-level keys seen so far, in first-appearance order.
+  */
+  keys() {
+    return this.remember("keys", "", () => this.keysNow(), (keys) => keys.length);
+  }
+  /**
+  * Check whether a top-level field has appeared.
+  * @param key - argument name.
+  * @returns whether the field has appeared (a string opened or another value began).
+  */
+  has(key) {
+    return this.remember("has", key, () => this.hasNow(key));
+  }
+  /**
+  * Check whether a field's closing delimiter has arrived, without validating its contents.
+  * @param key - argument name.
+  * @returns whether its delimiter arrived and no content reader has reported an error for this value.
+  */
+  complete(key) {
+    return this.remember("complete", key, () => this.completeNow(key));
+  }
+  /**
+  * Read string length without materializing its text.
+  * @param key - argument name.
+  * @param options - change granularity for a streaming string.
+  * @returns decoded UTF-16 length of the string field so far; undefined when absent or not a string.
+  */
+  stringLength(key, options) {
+    const step = Math.max(1, Math.floor(options?.step ?? 1));
+    const offset = options?.offset ?? 0;
+    return this.remember(`length:${step}:${offset}`, key, () => this.lengthNow(key), (length) => length === void 0 ? void 0 : Math.ceil((length + offset) / step));
+  }
+  /**
+  * Check a string against a decoded UTF-16 length limit without materializing it.
+  * @param key - argument name.
+  * @param maxLength - decoded UTF-16 limit, floored to at least zero.
+  * @returns whether the string is longer than the limit; false when absent or not a string.
+  */
+  stringExceeds(key, maxLength) {
+    const limit = Math.max(0, Math.floor(maxLength));
+    return this.remember(`exceeds:${limit}`, key, () => (this.lengthNow(key, limit + 1) ?? 0) > limit);
+  }
+  /**
+  * Read a decoded string, including a streaming prefix.
+  * @param key - argument name.
+  * @returns the string field's decoded text so far; undefined when absent or not a string.
+  */
+  text(key) {
+    return this.remember("text", key, () => this.textNow(key));
+  }
+  /**
+  * Read at most the first decoded UTF-16 units of a string.
+  * @param key - argument name.
+  * @param maxLength - maximum decoded UTF-16 length, floored to at least one.
+  * @returns the bounded string prefix; undefined when absent or not a string.
+  */
+  textPrefix(key, maxLength) {
+    const limit = Math.max(1, Math.floor(maxLength));
+    return this.remember(`prefix:${limit}`, key, () => this.textPrefixNow(key, limit));
+  }
+  /**
+  * Read a completed non-string argument.
+  * @param key - argument name.
+  * @returns the parsed non-string value once it closed; undefined while open, absent, or a string.
+  */
+  value(key) {
+    return this.remember("value", key, () => this.valueNow(key));
+  }
+  /** Answer a question and, on a streaming view, remember it for change detection. */
+  remember(kind, key, read, comparison) {
+    this.scan();
+    const result = read();
+    if (!this.sealed) {
+      const id = `${kind}/${key}`;
+      if (!this.#reads.has(id)) this.#reads.set(id, {
+        completion: kind === "complete",
+        answer: comparison === void 0 ? read : () => comparison(read()),
+        last: comparison === void 0 ? result : comparison(result)
+      });
+    }
+    return result;
+  }
+  closedNow() {
+    return this.sealed || this.#mode === "closed" || this.#mode === "invalid";
+  }
+  keysNow() {
+    return this.object === void 0 ? this.#order : Object.keys(this.object);
+  }
+  hasNow(key) {
+    return this.object === void 0 ? this.#entries.has(key) : Object.hasOwn(this.object, key);
+  }
+  completeNow(key) {
+    if (this.object !== void 0) return Object.hasOwn(this.object, key);
+    const entry = this.#entries.get(key);
+    return entry !== void 0 && entry.end >= 0 && (entry.kind === "string" ? entry.invalidAt === void 0 : !entry.invalid);
+  }
+  lengthNow(key, limit = Number.POSITIVE_INFINITY) {
+    if (this.object !== void 0) {
+      const field = Object.hasOwn(this.object, key) ? this.object[key] : void 0;
+      return typeof field === "string" ? field.length : void 0;
+    }
+    const entry = this.#entries.get(key);
+    if (entry?.kind !== "string") return void 0;
+    if (entry.text !== void 0 && entry.text.at === entry.end) return entry.text.length;
+    const read = entry.length ??= {
+      at: entry.start,
+      length: 0,
+      text: ""
+    };
+    this.readString(entry, read, limit, false);
+    return read.length;
+  }
+  textNow(key) {
+    if (this.object !== void 0) {
+      const field = Object.hasOwn(this.object, key) ? this.object[key] : void 0;
+      return typeof field === "string" ? field : void 0;
+    }
+    const entry = this.#entries.get(key);
+    if (entry?.kind !== "string") return void 0;
+    if (entry.text === void 0 && entry.end >= 0 && entry.needsDecoding && entry.invalidAt === void 0) {
+      let text;
+      try {
+        text = JSON.parse(`"${this.slice(entry.start, entry.end)}"`);
+      } catch (_error) {
+      }
+      if (text !== void 0) entry.text = {
+        at: entry.end,
+        length: text.length,
+        text
+      };
+    }
+    const read = entry.text ??= {
+      at: entry.start,
+      length: 0,
+      text: ""
+    };
+    this.readString(entry, read, Number.POSITIVE_INFINITY, true);
+    return read.text;
+  }
+  textPrefixNow(key, maxLength) {
+    if (this.object !== void 0) {
+      const field = Object.hasOwn(this.object, key) ? this.object[key] : void 0;
+      return typeof field === "string" ? field.slice(0, maxLength) : void 0;
+    }
+    const entry = this.#entries.get(key);
+    if (entry?.kind !== "string") return void 0;
+    const prefixes = entry.prefixes ??= /* @__PURE__ */ new Map();
+    let read = prefixes.get(maxLength);
+    if (read === void 0) {
+      read = {
+        at: entry.start,
+        length: 0,
+        text: ""
+      };
+      prefixes.set(maxLength, read);
+    }
+    this.readString(entry, read, maxLength, true);
+    return read.text;
+  }
+  valueNow(key) {
+    if (this.object !== void 0) {
+      if (!Object.hasOwn(this.object, key)) return void 0;
+      const field = this.object[key];
+      return typeof field === "string" ? void 0 : field;
+    }
+    const entry = this.#entries.get(key);
+    if (entry?.kind !== "value" || entry.end < 0 || entry.invalid) return void 0;
+    if (entry.parsed === void 0) try {
+      entry.parsed = JSON.parse(this.slice(entry.start, entry.end));
+    } catch (_error) {
+      entry.invalid = true;
+      this.#invalidValue = true;
+    }
+    return entry.parsed;
+  }
+  chunkAt(at) {
+    let low = 0;
+    let high = this.#ends.length;
+    while (low < high) {
+      const mid = low + high >>> 1;
+      if (this.#ends[mid] <= at) low = mid + 1;
+      else high = mid;
+    }
+    return low;
+  }
+  /** Materialize only a requested range, never the cumulative source. */
+  slice(start, end) {
+    if (start >= end) return "";
+    const first = this.chunkAt(start);
+    const last = this.chunkAt(end - 1);
+    const base = first === 0 ? 0 : this.#ends[first - 1];
+    if (first === last) return this.chunks[first].slice(start - base, end - base);
+    const parts = [this.chunks[first].slice(start - base)];
+    for (let i = first + 1; i < last; i++) parts.push(this.chunks[i]);
+    parts.push(this.chunks[last].slice(0, end - this.#ends[last - 1]));
+    return parts.join("");
+  }
+  readString(entry, read, limit, materialize2) {
+    const end = Math.min(entry.end < 0 ? this.#consumed : entry.end, entry.invalidAt ?? Number.POSITIVE_INFINITY, this.#invalidAt ?? Number.POSITIVE_INFINITY);
+    if (!entry.needsDecoding) {
+      const length = Math.min(end - read.at, limit - read.length);
+      if (length <= 0) return;
+      if (materialize2) read.text += this.slice(read.at, read.at + length);
+      read.at += length;
+      read.length += length;
+      return;
+    }
+    let chunkIndex = this.chunkAt(read.at);
+    while (read.at < end && read.length < limit) {
+      const base = chunkIndex === 0 ? 0 : this.#ends[chunkIndex - 1];
+      const chunk = this.chunks[chunkIndex];
+      const remaining = chunk.slice(read.at - base, Math.min(chunk.length, end - base));
+      const boundary = remaining.search(CONTENT_ESCAPE);
+      const length = Math.min(boundary < 0 ? remaining.length : boundary, limit - read.length);
+      if (length > 0) {
+        if (materialize2) read.text += remaining.slice(0, length);
+        read.at += length;
+        read.length += length;
+        if (read.at === base + chunk.length) chunkIndex++;
+        continue;
+      }
+      const type = remaining.length > 1 ? remaining[1] : read.at + 1 < end ? this.chunks[chunkIndex + 1][0] : void 0;
+      let decoded;
+      let width = 2;
+      if (remaining[0] === "\\" && type === void 0 && entry.end < 0) return;
+      if (remaining[0] === "\\" && type === "u") {
+        const hex = this.slice(read.at + 2, Math.min(end, read.at + 6));
+        let valid = true;
+        for (let i = 0; i < hex.length; i++) if (!isHex(hex[i])) valid = false;
+        if (valid) {
+          if (hex.length < 4 && entry.end < 0) return;
+          if (hex.length === 4) decoded = String.fromCharCode(Number.parseInt(hex, 16));
+        }
+        width = 6;
+      } else if (remaining[0] === "\\" && type !== void 0) decoded = SIMPLE_ESCAPES[type];
+      if (decoded === void 0) {
+        entry.invalidAt = read.at;
+        this.#invalidValue = true;
+        return;
+      }
+      if (materialize2) read.text += decoded;
+      read.length++;
+      read.at += width;
+      while (chunkIndex < this.chunks.length && read.at >= this.#ends[chunkIndex]) chunkIndex++;
+    }
+  }
+  /** Locate new field ranges without decoding or parsing their contents. */
+  scan() {
+    if (this.object !== void 0 || this.#consumed === this.#size) return;
+    for (let i = this.chunkAt(this.#consumed); i < this.chunks.length && this.#invalidAt === void 0; i++) {
+      const pending = this.chunks[i];
+      const base = i === 0 ? 0 : this.#ends[i - 1];
+      for (let index = this.#consumed - base; index < pending.length && this.#mode !== "invalid"; index++) {
+        if (this.#mode === "string" || this.#mode === "nested" && this.#nestedInString) {
+          const end = this.stringBoundary(pending, index);
+          this.#consumed += end - index;
+          index = end;
+          if (index === pending.length) break;
+        }
+        this.step(pending[index], this.#consumed);
+        this.#consumed++;
+      }
+    }
+  }
+  /** Only raw quotes and their preceding backslash runs can terminate a string. */
+  stringBoundary(fragment, start) {
+    let at = start;
+    while (true) {
+      const quote = fragment.indexOf('"', at);
+      const end = quote < 0 ? fragment.length : quote;
+      if (this.#mode === "string") {
+        const entry = this.#current;
+        if (!entry.needsDecoding && CONTENT_ESCAPE.test(fragment.slice(at, end))) entry.needsDecoding = true;
+      }
+      let slashStart = end;
+      while (slashStart > at && fragment[slashStart - 1] === "\\") slashStart--;
+      const escaped = (end - slashStart) % 2 === 1 !== (slashStart === at && this.#escape);
+      this.#escape = quote < 0 && escaped;
+      if (quote < 0 || !escaped) return end;
+      at = quote + 1;
+    }
+  }
+  step(c, at) {
+    switch (this.#mode) {
+      case "root":
+        if (isWhitespace(c)) return;
+        if (c === "{") {
+          this.#mode = "key-or-end";
+          return;
+        }
+        this.fail();
+        return;
+      case "key-or-end":
+        if (isWhitespace(c)) return;
+        if (c === "}") {
+          this.#mode = "closed";
+          return;
+        }
+        if (c === '"') {
+          this.beginKey(at);
+          return;
+        }
+        this.fail();
+        return;
+      case "key-only":
+        if (isWhitespace(c)) return;
+        if (c === '"') {
+          this.beginKey(at);
+          return;
+        }
+        this.fail();
+        return;
+      case "key":
+        this.stepKey(c, at);
+        return;
+      case "colon":
+        if (isWhitespace(c)) return;
+        if (c === ":") {
+          this.#mode = "value";
+          return;
+        }
+        this.fail();
+        return;
+      case "value":
+        this.beginValue(c, at);
+        return;
+      case "string": {
+        const entry = this.#current;
+        entry.end = at;
+        this.#current = null;
+        this.#mode = "comma-or-end";
+        return;
+      }
+      case "scalar":
+        this.stepScalar(c, at);
+        return;
+      case "nested":
+        this.stepNested(c, at);
+        return;
+      case "comma-or-end":
+        if (isWhitespace(c)) return;
+        if (c === ",") {
+          this.#mode = "key-only";
+          return;
+        }
+        if (c === "}") {
+          this.#mode = "closed";
+          return;
+        }
+        this.fail();
+        return;
+      case "closed":
+        if (isWhitespace(c)) return;
+        this.fail();
+        return;
+      /* v8 ignore next 2 -- scan() stops stepping once the view is invalid. */
+      case "invalid":
+        return;
+      /* v8 ignore next 2 -- Every scanner mode has a handler above. */
+      default:
+        assertNever(this.#mode);
+    }
+  }
+  fail() {
+    this.#invalidAt = this.#consumed;
+    this.#mode = "invalid";
+    this.#current = null;
+  }
+  beginKey(at) {
+    this.#mode = "key";
+    this.#keyStart = at + 1;
+    this.#keyEscaped = false;
+    this.#escape = false;
+  }
+  stepKey(c, at) {
+    if (c < " ") {
+      this.fail();
+      return;
+    }
+    if (this.#escape) {
+      this.#escape = false;
+      return;
+    }
+    if (c === "\\") {
+      this.#escape = true;
+      this.#keyEscaped = true;
+      return;
+    }
+    if (c !== '"') return;
+    const raw = this.slice(this.#keyStart, at);
+    if (this.#keyEscaped) try {
+      this.#key = JSON.parse(`"${raw}"`);
+    } catch (_error) {
+      this.fail();
+      return;
+    }
+    else this.#key = raw;
+    this.#mode = "colon";
+  }
+  open(entry) {
+    if (!this.#entries.has(this.#key)) this.#order.push(this.#key);
+    this.#entries.set(this.#key, entry);
+    this.#current = entry;
+  }
+  beginValue(c, at) {
+    if (isWhitespace(c)) return;
+    if (c === '"') {
+      this.open({
+        kind: "string",
+        start: at + 1,
+        end: -1,
+        needsDecoding: false,
+        invalidAt: void 0,
+        length: void 0,
+        text: void 0,
+        prefixes: void 0
+      });
+      this.#escape = false;
+      this.#mode = "string";
+      return;
+    }
+    if (c === "}" || c === "," || c === ":" || c === "]") {
+      this.fail();
+      return;
+    }
+    this.open({
+      kind: "value",
+      start: at,
+      end: -1,
+      parsed: void 0,
+      invalid: false
+    });
+    if (c === "{" || c === "[") {
+      this.#mode = "nested";
+      this.#nestedEnds = [c === "{" ? "}" : "]"];
+      this.#nestedInString = false;
+      this.#escape = false;
+      return;
+    }
+    this.#mode = "scalar";
+  }
+  stepScalar(c, at) {
+    if (c !== "," && c !== "}" && !isWhitespace(c)) return;
+    this.closeValue(at);
+    this.#mode = c === "," ? "key-only" : c === "}" ? "closed" : "comma-or-end";
+  }
+  stepNested(c, at) {
+    if (this.#nestedInString) {
+      this.#nestedInString = false;
+      return;
+    }
+    if (c === '"') {
+      this.#nestedInString = true;
+      return;
+    }
+    if (c === "{" || c === "[") {
+      this.#nestedEnds.push(c === "{" ? "}" : "]");
+      return;
+    }
+    if (c === "}" || c === "]") {
+      if (this.#nestedEnds.pop() !== c) {
+        this.fail();
+        return;
+      }
+      if (this.#nestedEnds.length === 0) {
+        this.closeValue(at + 1);
+        this.#mode = "comma-or-end";
+      }
+    }
+  }
+  closeValue(end) {
+    const entry = this.#current;
+    entry.end = end;
+    this.#current = null;
+  }
+};
+function assertNever(value, context) {
+  const rendered = JSON.stringify(value) ?? String(value);
+  throw new Error(`unreachable variant${context ? ` in ${context}` : ""}: ${rendered}`);
+}
+
+// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/util/workspace-path/lib/index.js
+function isWindowsStylePath(value) {
+  return /^[A-Za-z]:[/\\]/.test(value) || value.startsWith("\\\\");
+}
+function abbreviateHomePath(path, home) {
+  if (home === void 0 || home === "") return path;
+  if (isWindowsStylePath(path) || isWindowsStylePath(home)) return path;
+  const root = home.replace(/\/+$/, "");
+  if (root === "" || root === "/") return path;
+  if (path.replace(/\/+$/, "") === root) return "~";
+  if (path.startsWith(`${root}/`)) return `~${path.slice(root.length)}`;
+  return path;
+}
+function workspaceTitleOf(path) {
+  const trimmed = path.replace(/[/\\]+$/, "");
+  const separator = Math.max(trimmed.lastIndexOf("/"), trimmed.lastIndexOf("\\"));
+  return trimmed.slice(separator + 1);
+}
+
+// src/client/tree.ts
+var UNGROUPED_KEY = "";
+function owningGroupKey(workspaces, sessionId) {
+  return workspaces.find((workspace) => workspace.sessionIds.includes(sessionId))?.workspaceId ?? UNGROUPED_KEY;
+}
+function currentRowSessionId(list) {
+  let session = Object.values(list.byId).find((row) => (row.retainedBy.mainView ?? 0) > 0);
+  const seen2 = /* @__PURE__ */ new Set();
+  while ((session?.origin === "subagent" || session?.origin === "side") && session.parentId !== void 0 && !seen2.has(session.id)) {
+    seen2.add(session.id);
+    const parent = list.byId[session.parentId];
+    if (parent === void 0) break;
+    session = parent;
+  }
+  return session?.id;
+}
+function workspaceLabel(cwd) {
+  if (cwd === void 0 || cwd === "") return "";
+  const base = workspaceTitleOf(cwd);
+  return base !== "" ? base : cwd;
+}
+function orderByRecency(sessionIds, summaries) {
+  return sessionIds.flatMap((id) => {
+    const summary = summaries[id];
+    if (summary === void 0) return [];
+    return [{ id, rank: summary.updatedAt }];
+  }).sort((a, b) => {
+    if (a.rank !== b.rank) return b.rank - a.rank;
+    return a.id < b.id ? -1 : 1;
+  }).map((member) => member.id);
+}
+function reconcileManualOrder(memberIds, savedOrder, summaries, rowState) {
+  const members = new Map(memberIds.map((id) => [id, id]));
+  const included = /* @__PURE__ */ new Set();
+  const ordered = [];
+  for (const key of savedOrder ?? []) {
+    const id = members.get(key);
+    if (id === void 0 || included.has(key)) continue;
+    ordered.push(id);
+    included.add(key);
+  }
+  const archived = new Set(rowState?.archivedSessionIds);
+  const pins = [];
+  for (const sessionId of rowState?.pinnedSessionIds ?? []) {
+    const id = members.get(sessionId);
+    if (id === void 0 || included.has(id) || archived.has(id) || summaries[id] === void 0) continue;
+    pins.push(id);
+    included.add(id);
+  }
+  const ordinary = [];
+  const archives = [];
+  for (const id of orderByRecency([...members.values()].filter((id2) => !included.has(id2)), summaries)) {
+    if (archived.has(id)) archives.push(id);
+    else ordinary.push(id);
+  }
+  return [...pins, ...ordered, ...ordinary, ...archives];
+}
+function reconcileManualOrderFilled(memberIds, savedOrder, summaries, rowState) {
+  const members = new Set(memberIds);
+  const saved = (savedOrder ?? []).filter((id) => members.has(id));
+  const savedSet = new Set(saved);
+  const archived = new Set(rowState?.archivedSessionIds);
+  const missingPinned = [];
+  for (const sessionId of rowState?.pinnedSessionIds ?? []) {
+    if (!members.has(sessionId) || savedSet.has(sessionId) || archived.has(sessionId)) continue;
+    missingPinned.push(sessionId);
+    savedSet.add(sessionId);
+  }
+  const missingOthers = orderByRecency(
+    memberIds.filter((id) => !savedSet.has(id) && !archived.has(id)).filter((id) => summaries[id] !== void 0),
+    summaries
+  );
+  const merged = [...saved];
+  for (const id of missingOthers) {
+    const updatedAt = summaries[id]?.updatedAt ?? Number.NEGATIVE_INFINITY;
+    const at = merged.findIndex((existing) => (summaries[existing]?.updatedAt ?? Number.NEGATIVE_INFINITY) < updatedAt);
+    merged.splice(at === -1 ? merged.length : at, 0, id);
+  }
+  const archives = memberIds.filter((id) => archived.has(id) && !savedSet.has(id));
+  return [...missingPinned, ...merged, ...archives];
+}
+function pinCurrentBlank(order, currentBlank) {
+  if (currentBlank === void 0) return [...order];
+  return [currentBlank, ...order.filter((id) => id !== currentBlank)];
+}
+function sessionVisible(session, current2, archived, archivedFilter) {
+  if (session.origin === "subagent" || session.origin === "side") return false;
+  if (session.blank && session.id !== current2) return false;
+  switch (archivedFilter) {
+    case "default":
+      return !archived.has(session.id);
+    case "show":
+      return true;
+    case "only":
+      return archived.has(session.id);
+    /* v8 ignore next 2 -- closed-union backstop; only reached if the filter is forged */
+    default:
+      return assertNever(archivedFilter);
+  }
+}
+function sectionMembers(members, _pinned, _archived) {
+  const placeholders = [];
+  const rest = [];
+  for (const member of members) {
+    if (member.blank) placeholders.push(member);
+    else rest.push(member);
+  }
+  return [...placeholders, ...rest];
+}
+function sessionTitle(session) {
+  return session.blank ? "" : session.title?.trim() ?? "";
+}
+function buildGroup(key, workspaceId, cwd, createdAt, label, members) {
+  return { key, workspaceId, cwd, createdAt, label, sessions: [...members] };
+}
+function orderedUngrouped(members, stored, summaries) {
+  const byId = new Map(members.map((session) => [session.id, session]));
+  const ids = stored === void 0 ? orderByRecency(members.map((session) => session.id), summaries) : reconcileManualOrder(members.map((session) => session.id), stored, summaries);
+  return ids.flatMap((id) => {
+    const session = byId.get(id);
+    return session === void 0 ? [] : [session];
+  });
+}
+function groupByWorkspace(list, workspaces, archived, archivedFilter, ungroupedOrder) {
+  const current2 = currentRowSessionId(list);
+  const groups = [];
+  const accounted = /* @__PURE__ */ new Set();
+  for (const workspace of workspaces) {
+    const members = [];
+    for (const id of workspace.sessionIds) {
+      const summary = list.byId[id];
+      if (summary === void 0) continue;
+      accounted.add(id);
+      if (!sessionVisible(summary, current2, archived, archivedFilter)) continue;
+      members.push(summary);
+    }
+    if (archivedFilter === "only" && members.length === 0) continue;
+    groups.push(buildGroup(
+      workspace.workspaceId,
+      workspace.workspaceId,
+      workspace.path,
+      Date.parse(workspace.createdAt),
+      workspace.title,
+      members
+    ));
+  }
+  const stray = list.ids.map((id) => list.byId[id]).filter((s) => s !== void 0 && !accounted.has(s.id) && sessionVisible(s, current2, archived, archivedFilter));
+  if (stray.length > 0) {
+    groups.push(buildGroup(
+      UNGROUPED_KEY,
+      void 0,
+      void 0,
+      void 0,
+      "",
+      orderedUngrouped(stray, ungroupedOrder, list.byId)
+    ));
+  }
+  return groups;
+}
+function visiblePendingKind(kind) {
+  switch (kind) {
+    case "approval":
+    case "plan-review":
+    case "question":
+      return kind;
+    default:
+      return void 0;
+  }
+}
+function runningChildCount(list, parentId, statuses) {
+  return list.projectionsBySession[parentId]?.values.subagentCatalog?.reduce(
+    (count, child) => count + ((statuses.get(child.id)?.running ?? list.byId[child.id]?.running) === true ? 1 : 0),
+    0
+  ) ?? 0;
+}
+function sessionNode(s, list, statuses, pinned, archived) {
+  const status = statuses.get(s.id);
+  const pendingInteraction = visiblePendingKind(status?.pendingInteraction?.kind);
+  const root = selectSessionDirectory(list, s.id);
+  return {
+    id: s.id,
+    title: sessionTitle(s),
+    blank: s.blank,
+    running: status?.running ?? s.running,
+    runningSubagentCount: runningChildCount(list, s.id, statuses),
+    completed: status?.completionUnread === true,
+    failed: status?.completionFailed === true,
+    pinned: !archived.has(s.id) && pinned.has(s.id),
+    archived: archived.has(s.id),
+    updatedAt: s.updatedAt,
+    ...root === void 0 || root === "" ? {} : { cwd: root },
+    ...pendingInteraction === void 0 ? {} : { pendingInteraction }
+  };
+}
+function deriveGroups(list, workspaces, rowState, statuses, view) {
+  const archived = new Set(rowState.archivedSessionIds);
+  const pinned = new Set(rowState.pinnedSessionIds);
+  const expandedGroups = new Set(view.expandedGroups);
+  const current2 = currentRowSessionId(list);
+  const currentGroup = current2 === void 0 ? void 0 : owningGroupKey(workspaces, current2);
+  const groups = [];
+  for (const g of groupByWorkspace(list, workspaces, archived, rowState.archivedFilter, view.ungroupedOrder)) {
+    const expanded = expandedGroups.has(g.key);
+    groups.push({
+      key: g.key,
+      workspaceId: g.workspaceId,
+      cwd: g.cwd,
+      createdAt: g.createdAt,
+      label: g.label,
+      sessionCount: g.sessions.length,
+      expanded,
+      containsCurrent: g.key === currentGroup,
+      sessions: expanded ? sectionMembers(g.sessions, pinned, archived).map((session) => sessionNode(session, list, statuses, pinned, archived)) : []
+    });
+  }
+  return groups;
+}
+function sessionMemberIds(list) {
+  return visibleSessionIds(list, [], "show");
+}
+function visibleSessionIds(list, archivedSessionIds, archivedFilter) {
+  const archived = new Set(archivedSessionIds);
+  const current2 = currentRowSessionId(list);
+  return list.ids.filter((id) => {
+    const s = list.byId[id];
+    return s !== void 0 && sessionVisible(s, current2, archived, archivedFilter);
+  });
+}
+function deriveFlat(list, sessionIds, rowState, statuses) {
+  const archived = new Set(rowState.archivedSessionIds);
+  const pinned = new Set(rowState.pinnedSessionIds);
+  const current2 = currentRowSessionId(list);
+  const members = sessionIds.flatMap((id) => {
+    const session = list.byId[id];
+    return session !== void 0 && sessionVisible(session, current2, archived, rowState.archivedFilter) ? [session] : [];
+  });
+  return sectionMembers(members, pinned, archived).map((session) => sessionNode(session, list, statuses, pinned, archived));
+}
+function workspaceLabels(workspaces) {
+  const workspaceBySession = /* @__PURE__ */ new Map();
+  for (const workspace of workspaces) {
+    for (const sessionId of workspace.sessionIds) {
+      if (!workspaceBySession.has(sessionId)) workspaceBySession.set(sessionId, workspace.title);
+    }
+  }
+  return (summary) => workspaceBySession.get(summary.id) ?? workspaceLabel(summary.cwd);
+}
+function sessionSearchIndex(list, workspaces, archivedSessionIds, archivedFilter, previous) {
+  const archived = new Set(archivedSessionIds);
+  const current2 = currentRowSessionId(list);
+  const labelOf = workspaceLabels(workspaces);
+  const visible = list.ids.filter((id) => {
+    const summary = list.byId[id];
+    return summary !== void 0 && !summary.blank && sessionVisible(summary, current2, archived, archivedFilter);
+  });
+  const sessions = orderByRecency(visible, list.byId).map((id) => list.byId[id]);
+  const keys = (summary) => ({ fuzzy: [sessionTitle(summary), labelOf(summary)], substring: [summary.id] });
+  return previous === void 0 ? new TextSearchIndex(sessions, keys) : previous.update(sessions, keys);
+}
+function deriveSearchResults(list, workspaces, query, archivedSessionIds, archivedFilter, statuses, content, limit, index) {
+  if (query.trim() === "") return { items: [], hasMore: false };
+  const archived = new Set(archivedSessionIds);
+  const current2 = currentRowSessionId(list);
+  const labelOf = workspaceLabels(workspaces);
+  const contentBySession = /* @__PURE__ */ new Map();
+  for (const item of content.items) {
+    if (!contentBySession.has(item.sessionId)) contentBySession.set(item.sessionId, item);
+  }
+  const orderedLocal = index.search(query);
+  const ordered = [];
+  const included = /* @__PURE__ */ new Set();
+  const include = (summary) => {
+    if (included.has(summary.id)) return;
+    included.add(summary.id);
+    ordered.push(summary);
+  };
+  for (const summary of orderedLocal) include(summary);
+  for (const item of content.items) {
+    const summary = list.byId[item.sessionId];
+    if (summary !== void 0 && !summary.blank && sessionVisible(summary, current2, archived, archivedFilter)) include(summary);
+  }
+  return {
+    items: ordered.slice(0, limit).map((summary) => {
+      const match = contentBySession.get(summary.id);
+      const status = statuses.get(summary.id);
+      const pendingInteraction = visiblePendingKind(status?.pendingInteraction?.kind);
+      return {
+        id: summary.id,
+        title: sessionTitle(summary),
+        workspace: labelOf(summary),
+        running: status?.running ?? summary.running,
+        runningSubagentCount: runningChildCount(list, summary.id, statuses),
+        ...pendingInteraction === void 0 ? {} : { pendingInteraction },
+        completed: status?.completionUnread === true,
+        failed: status?.completionFailed === true,
+        archived: archived.has(summary.id),
+        ...match === void 0 ? {} : { snippet: match.snippet }
+      };
+    }),
+    hasMore: content.hasMore || ordered.length > limit
+  };
+}
+function folderPath(path) {
+  const windows = /^[A-Za-z]:[/\\]/.test(path) || path.startsWith("\\\\");
+  return (windows ? path.replaceAll("\\", "/") : path).replace(/\/+$/, "");
+}
+function owningParentFolder(path, parents) {
+  const child = folderPath(path);
+  let owner;
+  let length = -1;
+  for (const parent of parents) {
+    const root = folderPath(parent);
+    if (root.length > length && child !== root && child.startsWith(`${root}/`)) {
+      owner = parent;
+      length = root.length;
+    }
+  }
+  return owner;
+}
+
+// src/client/stores.ts
+var FLAT_SESSION_ORDER_KEY = "__flat_session_order__";
+var ALL_WORKSPACES_KEY = "__all_workspaces__";
+function copySessionOrders(orders) {
+  return Object.fromEntries(Object.entries(orders).map(([key, order]) => [key, [...order]]));
+}
+function createWorkspaceViewStore() {
+  return (0, import_dsh_client_store2.defineStore)({
+    init: () => ({
+      groupBy: "switcher",
+      orderBy: "updated",
+      groupExpansion: {},
+      sessionOrderByAccount: {},
+      archivedFilter: "default",
+      activeWorkspaceKey: ALL_WORKSPACES_KEY
+    }),
+    persist: "dsh-workspace-switcher:view:v1",
+    actions: {
+      setGroupBy: (d, mode) => {
+        d.groupBy = mode;
+      },
+      setActiveWorkspaceKey: (d, key) => {
+        d.activeWorkspaceKey = key;
+      },
+      setOrderBy: (d, mode, initialOrders) => {
+        if (mode === d.orderBy) return;
+        d.sessionOrderByAccount = mode === "manual" ? copySessionOrders(initialOrders) : {};
+        d.orderBy = mode;
+      },
+      setGroupExpanded: (d, key, expanded) => {
+        d.groupExpansion[key] = expanded;
+      },
+      retainAccountKeys: (d, workspaceKeys) => {
+        const retained = new Set(workspaceKeys);
+        d.groupExpansion = Object.fromEntries(
+          Object.entries(d.groupExpansion).filter(([key]) => retained.has(key))
+        );
+        d.sessionOrderByAccount = Object.fromEntries(
+          Object.entries(d.sessionOrderByAccount).filter(([key]) => retained.has(key))
+        );
+        delete d.sessionUpdatedAtByAccount;
+      },
+      syncSessionOrders: (d, orders) => {
+        if (d.orderBy !== "manual") return;
+        Object.assign(d.sessionOrderByAccount, copySessionOrders(orders));
+      },
+      setSessionOrder: (d, accountKey, order, initialOrders) => {
+        if (d.orderBy === "updated") d.sessionOrderByAccount = copySessionOrders(initialOrders);
+        else Object.assign(d.sessionOrderByAccount, copySessionOrders(initialOrders));
+        d.orderBy = "manual";
+        d.sessionOrderByAccount[accountKey] = [...order];
+      },
+      pinSessionOrder: (d, sessionId, accountKeys, source) => {
+        const selected = new Set(accountKeys);
+        d.sessionOrderByAccount = Object.fromEntries(Object.entries(source.members).map(([key, members]) => {
+          const order = reconcileManualOrder(members, d.sessionOrderByAccount[key], source.summaries, source.rowState);
+          return [key, selected.has(key) ? [sessionId, ...order.filter((id) => id !== sessionId)] : order];
+        }));
+      },
+      placeForkOrder: (d, childId, sourceId, accountKeys, source) => {
+        if (d.orderBy !== "manual") return;
+        const selected = new Set(accountKeys);
+        for (const [key, members] of Object.entries(source.members)) {
+          if (!selected.has(key) || d.sessionOrderByAccount[key]?.includes(childId)) continue;
+          const order = reconcileManualOrder(members, d.sessionOrderByAccount[key], source.summaries, source.rowState).filter((id) => id !== childId);
+          const at = order.indexOf(sourceId);
+          if (at === -1) continue;
+          d.sessionOrderByAccount[key] = [...order.slice(0, at), childId, ...order.slice(at)];
+        }
+      },
+      setArchivedFilter: (d, filter) => {
+        d.archivedFilter = filter;
+      }
+    }
+  });
+}
+
+// src/client/pin-order.ts
+function pinOrderSource(workspaces, list, rowState) {
+  const accounted = new Set(workspaces.flatMap((workspace) => workspace.sessionIds));
+  return {
+    members: Object.fromEntries([
+      ...workspaces.map((workspace) => [workspace.workspaceId, workspace.sessionIds]),
+      [UNGROUPED_KEY, list.ids.filter((id) => list.byId[id] !== void 0 && !accounted.has(id))],
+      [FLAT_SESSION_ORDER_KEY, sessionMemberIds(list)]
+    ]),
+    summaries: list.byId,
+    rowState
+  };
+}
+function pinOrderAccounts(workspaces, sessionId) {
+  return [owningGroupKey(workspaces, sessionId), FLAT_SESSION_ORDER_KEY];
+}
+
+// src/client/recent-views.ts
+var RecentSessionViews = class {
+  /**
+   * @param sessions - Session Controller that owns the references.
+   * @param workspaces - Workspace Controller whose archived Sessions leave the list and whose pins order eviction.
+   * @param status - unified Session UI status deciding which Sessions need attention.
+   * @param limit - Host-synced count of Sessions needing no attention kept besides the main-view Session;
+   * absent until a value arrives.
+   */
+  constructor(sessions, workspaces, status, limit) {
+    this.sessions = sessions;
+    this.workspaces = workspaces;
+    this.status = status;
+    this.limit = limit;
+  }
+  sessions;
+  workspaces;
+  status;
+  limit;
+  /** Sessions the main view left that are still candidates, most recently left first. */
+  order = [];
+  current;
+  held = /* @__PURE__ */ new Map();
+  syncing = false;
+  /** Incremented by every sync request, so a running pass repeats while requests arrive during it. */
+  requests = 0;
+  /**
+   * Record the Session the main view shows now and sync; call after retaining its main-view reference and before
+   * releasing the previous one, so the previous Session is retained here first.
+   * @param sessionId - Session the main view shows, or undefined when it shows none.
+   */
+  show(sessionId) {
+    const previous = this.current;
+    if (previous !== void 0 && previous !== sessionId) {
+      this.order = [previous, ...this.order.filter((id) => id !== previous)];
+    }
+    if (sessionId !== void 0) this.order = this.order.filter((id) => id !== sessionId);
+    this.current = sessionId;
+    this.sync();
+  }
+  /**
+   * Sync whenever the Session list, Workspace list, Session UI status, or recent-view limit changes.
+   * @returns disposer that stops syncing and releases every held Session.
+   */
+  start() {
+    const sync = () => {
+      this.sync();
+    };
+    const stops = [
+      this.sessions.list.subscribe(sync),
+      this.workspaces.list.subscribe(sync),
+      this.status.subscribe(sync),
+      this.limit.subscribe(sync)
+    ];
+    return () => {
+      for (const stop of stops) stop();
+      this.order = [];
+      this.current = void 0;
+      this.sync();
+    };
+  }
+  /**
+   * Hold exactly the Sessions the current state selects, retaining before releasing. Retaining publishes the
+   * Session list synchronously, so a re-entrant call only records its request and the running sync repeats.
+   */
+  sync() {
+    this.requests++;
+    if (this.syncing) return;
+    this.syncing = true;
+    try {
+      let handled;
+      do {
+        handled = this.requests;
+        this.order = this.selected();
+        const wanted = new Set(this.order);
+        for (const sessionId of this.order) {
+          if (!this.held.has(sessionId)) this.acquire(sessionId);
+        }
+        for (const [sessionId, reference] of [...this.held]) {
+          if (wanted.has(sessionId)) continue;
+          this.held.delete(sessionId);
+          reference.release();
+        }
+      } while (this.requests !== handled);
+    } finally {
+      this.syncing = false;
+    }
+  }
+  /**
+   * The candidates to keep, in order: every eligible Session needing attention plus the first `limit` others.
+   * No limit keeps every counted Session, which reaches the same result as the main view alone being loaded before
+   * the Host sends one.
+   */
+  selected() {
+    const { byId } = this.sessions.list.getSnapshot();
+    const workspaces = this.workspaces.list.getSnapshot();
+    const status = this.status.getSnapshot();
+    const eligible = this.order.filter((id) => id !== this.current && isEligible(id, byId, workspaces));
+    const counted = eligible.filter((id) => !needsAttention(id, byId, status) && (byId[id]?.retainedBy.mainView ?? 0) === 0);
+    const countedIds = new Set(counted);
+    const pinned = new Set(workspaces.pinnedSessionIds);
+    const kept = new Set([
+      ...counted.filter((id) => pinned.has(id)),
+      ...counted.filter((id) => !pinned.has(id))
+    ].slice(0, this.limit.getSnapshot() ?? Number.POSITIVE_INFINITY));
+    return eligible.filter((id) => kept.has(id) || !countedIds.has(id));
+  }
+  acquire(sessionId) {
+    const target = this.sessions.subagentAddress(sessionId) ?? sessionId;
+    try {
+      this.held.set(sessionId, this.sessions.retain(target, { source: "recentViews" }));
+    } catch (error) {
+      console.warn("recent Session view retention failed:", error);
+      this.order = this.order.filter((id) => id !== sessionId);
+      this.requests++;
+    }
+  }
+};
+function isEligible(sessionId, byId, workspaces) {
+  const row = byId[sessionId];
+  return row !== void 0 && !row.blank && !workspaces.archivedSessionIds.includes(sessionId);
+}
+function needsAttention(sessionId, byId, status) {
+  const current2 = status.get(sessionId);
+  return byId[sessionId]?.running === true || current2?.running === true || current2?.pendingInteraction !== void 0 || current2?.completionUnread === true;
+}
+
+// src/client/navigation.ts
+var DirectoryBrowseError = class extends Error {
+  /** @param rpcError - Host directory business failure. */
+  constructor(rpcError) {
+    super(`directory browse failed: ${rpcError.code}: ${rpcError.message}`);
+    this.rpcError = rpcError;
+  }
+  rpcError;
+  name = "DirectoryBrowseError";
+};
+var UiWorkspaceService = class extends import_cordis.Service {
+  /**
+   * @param ctx - Client root Context.
+   * @param directoryPicker - the directory-picking Remote namespace.
+   * @param workspaces - pure Workspace Controller.
+   * @param sessions - pure Session Controller.
+   * @param view - the browser's viewing-store write set (one instance shared with its registration).
+   * @param notify - show one notice through the Workspace notice channel.
+   * @param recentViewLimit - Host-synced count of recently viewed Sessions needing no attention kept
+   * besides the main-view Session; absent until a value arrives, and followed while it changes.
+   */
+  constructor(ctx, directoryPicker, workspaces, sessions, view, notify, recentViewLimit) {
+    super(ctx, "uiWorkspace");
+    this.directoryPicker = directoryPicker;
+    this.workspaces = workspaces;
+    this.sessions = sessions;
+    this.view = view;
+    this.notify = notify;
+    this.recentViews = new RecentSessionViews(sessions, workspaces, ctx.uiSession.sessionStatus, recentViewLimit);
+    ctx.effect(() => {
+      const stop = this.watchNavigation();
+      const stopRecentViews = this.recentViews.start();
+      return () => {
+        stop();
+        this.lifetime.abort();
+        const reference = this.mainReference;
+        this.mainReference = void 0;
+        reference?.release();
+        stopRecentViews();
+      };
+    }, "ui-workspace: Workspace navigation policy");
+  }
+  directoryPicker;
+  workspaces;
+  sessions;
+  view;
+  notify;
+  /** The latest in-flight connection per Workspace; a request joins it only when both name the same preset. */
+  connecting = /* @__PURE__ */ new Map();
+  lifetime = new AbortController();
+  selection = (0, import_dsh_client_store3.createSnapshotStore)(
+    {},
+    { persist: { name: "dsh.sessions.current" } }
+  );
+  mainReference;
+  recentViews;
+  restorationNavigation;
+  connectWorkspace(workspaceId, options = {}) {
+    return this.connectBlank(workspaceId, options);
+  }
+  /**
+   * @param reuse - preset for the reused or created blank.
+   */
+  async connectBlank(workspaceId, reuse) {
+    const workspace = this.workspaces.list.getSnapshot().items.find((item) => item.workspaceId === workspaceId);
+    if (workspace === void 0) {
+      throw new Error(`uiWorkspace.connectWorkspace: unknown workspace ${workspaceId}`);
+    }
+    const inflight = this.connecting.get(workspaceId);
+    if (inflight !== void 0 && inflight.agentPreset === reuse.agentPreset) return inflight.attempt;
+    const attempt = this.createInWorkspace(workspace, reuse).finally(() => {
+      if (this.connecting.get(workspaceId)?.attempt === attempt) this.connecting.delete(workspaceId);
+    });
+    this.connecting.set(workspaceId, { agentPreset: reuse.agentPreset, attempt });
+    return attempt;
+  }
+  /** Name the first reusable member blank; a requested preset also skips blanks listing another preset. */
+  createInWorkspace(workspace, options) {
+    const archived = this.workspaces.list.getSnapshot().archivedSessionIds;
+    const sessions = this.sessions.list.getSnapshot();
+    const blank = sessions.ids.find((id) => {
+      const summary = sessions.byId[id];
+      const listed = summary?.projectionValues?.agentPreset;
+      return summary !== void 0 && summary.blank && summary.cwd === workspace.path && workspace.sessionIds.includes(id) && !archived.includes(id) && (options.agentPreset === void 0 || typeof listed !== "string" || listed === options.agentPreset);
+    });
+    return this.createNamed({
+      workspaceId: workspace.workspaceId,
+      ...blank === void 0 ? {} : { sessionId: blank },
+      ...options.agentPreset === void 0 ? {} : { agentPreset: options.agentPreset }
+    });
+  }
+  /**
+   * Create through the Host. A named blank the Host declined may still read as
+   * blank from stale cached list metadata, which hides it from the Session tree;
+   * its projections are reloaded so the row reflects its log.
+   */
+  async createNamed(request2) {
+    const sessionId = await this.sessions.create(request2);
+    const named = request2.sessionId;
+    if (named !== void 0 && named !== sessionId) {
+      void this.sessions.refreshProjections(named).catch((reason) => {
+        console.warn("declined blank Session projection reload failed:", reason);
+      });
+    }
+    return sessionId;
+  }
+  /**
+   * Reopen a saved blank Session under the preset its log recorded, or under
+   * the Host default once that preset no longer activates. Listed values are
+   * cached hints that can lag the log after an unclean Host exit, so the
+   * Session's projections are reloaded before the preset is read; a Session
+   * that still awaits a format migration reloads only those cached hints.
+   */
+  async restoreBlank(workspaceId, sessionId) {
+    await this.sessions.refreshProjections(sessionId);
+    const recorded = this.sessions.list.getSnapshot().byId[sessionId]?.projectionValues?.agentPreset;
+    const request2 = { workspaceId, sessionId };
+    if (typeof recorded !== "string") return this.createNamed(request2);
+    try {
+      return await this.createNamed({ ...request2, agentPreset: recorded });
+    } catch (error) {
+      const code = sessionCreateErrorOf(error)?.rpcError.code;
+      if (code !== "agent-preset/not-found" && code !== "agent-preset/invalid") throw error;
+      return this.createNamed(request2);
+    }
+  }
+  openSession(target) {
+    this.replaceMain(target, this.lifetime.signal, "reveal");
+  }
+  openWorkspace(workspaceId, beforeOpen, options = {}) {
+    return this.openWorkspaceSession(workspaceId, beforeOpen, options);
+  }
+  async openWorkspaceSession(workspaceId, beforeOpen, reuse) {
+    const navigation = AbortSignal.any([this.ctx.layout.beginNavigation(), this.lifetime.signal]);
+    let sessionId;
+    try {
+      sessionId = await this.connectBlank(workspaceId, reuse);
+    } catch (error) {
+      if (!navigation.aborted) this.notify({ kind: "createFailed", message: creationFailureMessage(error) });
+      throw error;
+    }
+    if (navigation.aborted) return;
+    this.replaceMain(sessionId, navigation, "reveal", (id) => {
+      if (reuse.prompt !== void 0) {
+        const binding = this.sessions.binding(id);
+        if (binding === void 0) this.draftPreparationFailed();
+        else this.prepareDraft(binding, { prompt: reuse.prompt, whenDraftExists: "replace" });
+      }
+      beforeOpen?.(id);
+    });
+  }
+  async forkSession(sessionId, onCreated, options) {
+    return this.sessions.fork({
+      sessionId,
+      increaseTitle: true,
+      onCreated: (childId) => {
+        onCreated?.(childId);
+        this.placeFork(childId, sessionId);
+      },
+      ...options?.allowMigration === void 0 ? {} : { allowMigration: options.allowMigration },
+      ...options?.atSeq === void 0 ? {} : { atSeq: options.atSeq }
+    });
+  }
+  /**
+   * Save a Manual fork child directly above its source in each order that lists the source:
+   * the source's group or Ungrouped, and the flat list. An order that already saves the child keeps
+   * its position. Owner disposal or a pending Workspace list suppresses the write.
+   */
+  placeFork(childId, sourceId) {
+    const { items, pinnedSessionIds, archivedSessionIds, phase } = this.workspaces.list.getSnapshot();
+    if (this.lifetime.signal.aborted || phase !== "ready") return;
+    this.view.placeForkOrder(
+      childId,
+      sourceId,
+      pinOrderAccounts(items, sourceId),
+      pinOrderSource(items, this.sessions.list.getSnapshot(), { pinnedSessionIds, archivedSessionIds })
+    );
+  }
+  startSession(workspaceId, options) {
+    const { agentPreset, ...draft } = options ?? {};
+    const draftOptions = options === void 0 ? void 0 : draft;
+    const initializeDraft = draftOptions !== void 0 && (draftOptions.prompt !== void 0 || (draftOptions.whenDraftExists ?? (draftOptions.clearPreviousDraft === true ? "replace" : "keep")) === "replace");
+    const workspace = this.workspaces.list.getSnapshot();
+    const sessions = this.sessions.list.getSnapshot();
+    const current2 = this.mainReference?.sessionId;
+    const currentWorkspaceId = current2 === void 0 ? void 0 : workspace.items.find((item) => item.sessionIds.includes(current2))?.workspaceId;
+    const recent = workspace.phase === "ready" && sessions.phase === "ready" ? recentWorkspace(workspace.items, sessions.byId) : void 0;
+    const target = workspaceId ?? currentWorkspaceId ?? recent;
+    if (target === void 0) {
+      if (initializeDraft) {
+        this.notify({ kind: "createFailed", message: this.ctx.locale.bind("workspace")("draft.workspaceRequired") });
+        return;
+      }
+      this.clearMain();
+      return;
+    }
+    const opening = this.openWorkspace(target, initializeDraft ? (id) => {
+      const binding = this.sessions.binding(id);
+      if (binding === void 0) this.draftPreparationFailed();
+      this.prepareDraft(binding, draftOptions);
+    } : void 0, agentPreset === void 0 ? {} : { agentPreset });
+    void opening.catch(
+      (reason) => {
+        console.warn("new session failed:", reason);
+      }
+    );
+  }
+  prepareDraft(binding, options) {
+    const conversation = this.ctx.get("conversation");
+    if (conversation === void 0) this.draftPreparationFailed();
+    if (conversation.input.requestDraftInitialization(binding, options) === "blocked") this.draftPreparationFailed();
+  }
+  draftPreparationFailed() {
+    const message = this.ctx.locale.bind("workspace")("draft.initializationFailed");
+    this.notify({ kind: "createFailed", message });
+    throw new Error(message);
+  }
+  async archiveSession(sessionId, options = {}) {
+    await this.workspaces.archiveSession(sessionId, options);
+    if (this.mainReference?.sessionId === sessionId) this.clearMain();
+  }
+  async unarchiveSession(sessionId) {
+    await this.workspaces.unarchiveSession(sessionId);
+  }
+  async archiveAllSessions(workspaceId) {
+    const archived = await this.workspaces.archiveAllSessions(workspaceId);
+    const current2 = this.mainReference?.sessionId;
+    if (current2 !== void 0 && archived.includes(current2)) this.clearMain();
+    return archived;
+  }
+  async pinSession(sessionId) {
+    await this.workspaces.pinSession(sessionId);
+    const { items, pinnedSessionIds, archivedSessionIds } = this.workspaces.list.getSnapshot();
+    this.view.pinSessionOrder(
+      sessionId,
+      pinOrderAccounts(items, sessionId),
+      pinOrderSource(items, this.sessions.list.getSnapshot(), { pinnedSessionIds, archivedSessionIds })
+    );
+  }
+  async unpinSession(sessionId) {
+    await this.workspaces.unpinSession(sessionId);
+  }
+  async pickDirectory() {
+    const result = await this.directoryPicker.pick();
+    if (!result.ok) throw new Error(`directory picker failed: ${result.error.message}`);
+    return result.value;
+  }
+  async listDirectory(path, signal) {
+    const result = await this.directoryPicker.list(path, signal);
+    if (!result.ok) throw new DirectoryBrowseError(result.error);
+    return result.value;
+  }
+  async createDirectory(path, name) {
+    const result = await this.directoryPicker.createDirectory(path, name);
+    if (!result.ok) throw new DirectoryBrowseError(result.error);
+    return result.value;
+  }
+  whenAccess(workspaceId, action, callback) {
+    const access = this.ctx.get("remoteAccess");
+    if (access === void 0) throw new Error("ui-workspace: whenAccess requires the remoteAccess service");
+    return access.whenResourceAccess("workspace", workspaceId, action, callback);
+  }
+  watchNavigation() {
+    let initial = "waiting";
+    const reconcile = () => {
+      if (this.lifetime.signal.aborted) return;
+      if (this.clearArchivedCurrent()) return;
+      if (initial !== "waiting" || this.restorationNavigation?.aborted === true) return;
+      const workspace = this.workspaces.list.getSnapshot();
+      const sessions = this.sessions.list.getSnapshot();
+      if (workspace.phase !== "ready" || sessions.phase !== "ready") return;
+      if (this.mainReference !== void 0) {
+        initial = "done";
+        return;
+      }
+      initial = "connecting";
+      void this.restoreSelection(workspace, sessions).then(
+        () => {
+          initial = "done";
+        },
+        (reason) => {
+          if (this.lifetime.signal.aborted) return;
+          initial = "waiting";
+          console.warn("initial Session restoration failed:", reason);
+        }
+      );
+    };
+    const disposeWorkspaces = this.workspaces.list.subscribe(reconcile);
+    const disposeSessions = this.sessions.list.subscribe(reconcile);
+    reconcile();
+    return () => {
+      this.lifetime.abort();
+      disposeSessions();
+      disposeWorkspaces();
+    };
+  }
+  async restoreSelection(workspaces, sessions) {
+    const saved = this.selection.getSnapshot();
+    if (saved.subagentAddress !== void 0) {
+      this.replaceMain(saved.subagentAddress, this.lifetime.signal, "preserve");
+      return;
+    }
+    const summary = saved.sessionId === void 0 ? void 0 : sessions.byId[saved.sessionId];
+    const workspace = summary === void 0 ? void 0 : workspaces.items.find((item) => item.sessionIds.includes(summary.id));
+    if (summary !== void 0 && (!summary.blank || workspace === void 0)) {
+      this.replaceMain(summary.id, this.lifetime.signal, "preserve");
+      return;
+    }
+    const navigation = AbortSignal.any([this.ctx.layout.beginNavigation(), this.lifetime.signal]);
+    this.restorationNavigation = navigation;
+    let sessionId;
+    if (summary !== void 0 && workspace !== void 0 && summary.cwd === workspace.path && !workspaces.archivedSessionIds.includes(summary.id)) {
+      sessionId = await this.restoreBlank(workspace.workspaceId, summary.id);
+    }
+    let target = workspace?.workspaceId ?? recentWorkspace(workspaces.items, sessions.byId);
+    if (target === void 0 && workspaces.items.length === 0 && sessions.ids.length === 0) {
+      const prepared = await this.initializeDefaultWorkspace(navigation);
+      if (navigation.aborted) return;
+      target = prepared?.workspaceId;
+    }
+    if (sessionId === void 0 && target !== void 0) sessionId = await this.connectWorkspace(target);
+    if (sessionId !== void 0 && !navigation.aborted) {
+      this.replaceMain(sessionId, navigation, "preserve");
+    }
+  }
+  async initializeDefaultWorkspace(signal) {
+    try {
+      return await this.workspaces.initializeDefault(signal);
+    } catch (_error) {
+      if (!signal.aborted) this.notify({ kind: "defaultWorkspaceFailed" });
+      return void 0;
+    }
+  }
+  /** @returns true when an archived current selection was cleared. */
+  clearArchivedCurrent() {
+    const current2 = this.mainReference?.sessionId;
+    if (current2 === void 0 || !this.workspaces.list.getSnapshot().archivedSessionIds.includes(current2)) return false;
+    this.clearMain();
+    return true;
+  }
+  clearMain() {
+    const previous = this.mainReference;
+    this.mainReference = void 0;
+    this.selection.set({});
+    this.recentViews.show(void 0);
+    previous?.release();
+    this.ctx.layout.selectPanel(null);
+  }
+  replaceMain(target, signal, panel, beforeOpen) {
+    signal.throwIfAborted();
+    const reference = this.sessions.retain(target, { source: "mainView", facets: { conversation: true } });
+    try {
+      signal.throwIfAborted();
+      beforeOpen?.(reference.sessionId);
+      if (signal.aborted) {
+        reference.release();
+        return;
+      }
+      const subagentAddress = typeof target === "string" ? this.sessions.subagentAddress(reference.sessionId) : target;
+      this.selection.set({
+        sessionId: reference.sessionId,
+        ...subagentAddress === void 0 ? {} : { subagentAddress }
+      });
+    } catch (error) {
+      reference.release();
+      throw error;
+    }
+    const previous = this.mainReference;
+    this.mainReference = reference;
+    this.recentViews.show(reference.sessionId);
+    previous?.release();
+    if (panel === "reveal") this.ctx.layout.selectPanel(null);
+  }
+};
+function sessionCreateErrorOf(error) {
+  return error instanceof Error && error.name === "SessionCreateError" ? error : void 0;
+}
+function creationFailureMessage(error) {
+  const refused = sessionCreateErrorOf(error);
+  if (refused !== void 0) return `${refused.rpcError.code}: ${refused.rpcError.message}`;
+  return error instanceof Error ? error.message : String(error);
+}
+function recentWorkspace(workspaces, sessions) {
+  let selected;
+  let selectedTime = Number.NEGATIVE_INFINITY;
+  for (const workspace of workspaces) {
+    let latest = Number.NEGATIVE_INFINITY;
+    for (const sessionId of workspace.sessionIds) {
+      const session = sessions[sessionId];
+      if (session !== void 0) latest = Math.max(latest, session.updatedAt);
+    }
+    if (latest === Number.NEGATIVE_INFINITY) latest = Date.parse(workspace.createdAt);
+    if (selected === void 0 || latest > selectedTime) {
+      selected = workspace.workspaceId;
+      selectedTime = latest;
+    }
+  }
+  return selected;
+}
+
+// src/client/rows/WorkspaceBrowser.tsx
+var import_react7 = require("react");
+
+// ../deepseek-harness/node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs
+function r(e) {
+  var t, f, n = "";
+  if ("string" == typeof e || "number" == typeof e) n += e;
+  else if ("object" == typeof e) if (Array.isArray(e)) {
+    var o = e.length;
+    for (t = 0; t < o; t++) e[t] && (f = r(e[t])) && (n && (n += " "), n += f);
+  } else for (f in e) e[f] && (n && (n += " "), n += f);
+  return n;
+}
+function clsx() {
+  for (var e, t, f = 0, n = "", o = arguments.length; f < o; f++) (e = arguments[f]) && (t = r(e)) && (n && (n += " "), n += t);
+  return n;
+}
+var clsx_default = clsx;
+
+// src/client/rows/SessionAppearanceEditor.tsx
+var import_react2 = require("react");
+var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/rows/appearance-icons.ts
 var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
@@ -4868,9 +6935,9 @@ var SESSION_COLOR_PRESETS = [
 var AppearanceGlyph_default = AppearanceGlyph;
 
 // src/client/rows/AppearanceGlyph.tsx
-var import_jsx_runtime2 = require("react/jsx-runtime");
+var import_jsx_runtime = require("react/jsx-runtime");
 function IconBody({ body, size }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
     "svg",
     {
       width: size,
@@ -4882,19 +6949,315 @@ function IconBody({ body, size }) {
   );
 }
 function AppearanceGlyph2({ icon, size = 14 }) {
-  if (icon.startsWith("data:")) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { className: AppearanceGlyph_default.image, src: icon, alt: "" });
+  if (icon.startsWith("data:")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { className: AppearanceGlyph_default.image, src: icon, alt: "" });
   if (icon.startsWith("icon:")) {
     const key = icon.slice(5);
     const body = APPEARANCE_ICON_BODIES[key];
-    if (body !== void 0) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(IconBody, { body, size });
+    if (body !== void 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBody, { body, size });
     const entry = APPEARANCE_ICONS.find((candidate) => candidate.name === key);
-    if (entry !== void 0) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(entry.component, { size });
+    if (entry !== void 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(entry.component, { size });
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: icon });
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: icon });
+}
+
+// ws-css-module:./SessionAppearanceEditor.module.css
+var SessionAppearanceEditor_default = SessionAppearanceEditor;
+
+// src/client/rows/SessionAppearanceEditor.tsx
+var import_jsx_runtime2 = require("react/jsx-runtime");
+function SessionAppearanceEditor2({ request: request2, settle, save, t }) {
+  const [color, setColor] = (0, import_react2.useState)(request2.appearance?.color);
+  const [icon, setIcon] = (0, import_react2.useState)(request2.appearance?.icon);
+  const [query, setQuery] = (0, import_react2.useState)("");
+  const [custom, setCustom] = (0, import_react2.useState)(request2.appearance?.icon?.startsWith("icon:") === true ? "" : request2.appearance?.icon ?? "");
+  const [saving, setSaving] = (0, import_react2.useState)(false);
+  const [error, setError] = (0, import_react2.useState)(false);
+  const normalizedQuery = query.trim().toLowerCase();
+  const icons = (0, import_react2.useMemo)(
+    () => normalizedQuery === "" ? APPEARANCE_PLUGIN_ICONS : APPEARANCE_PLUGIN_ICONS.filter((entry) => entry.keywords.some((keyword) => keyword.toLowerCase().includes(normalizedQuery))),
+    [normalizedQuery]
+  );
+  const close = (0, import_react2.useCallback)(() => {
+    if (saving) return;
+    settle();
+  }, [saving, settle]);
+  const clearAll = (0, import_react2.useCallback)(() => {
+    setColor(void 0);
+    setIcon(void 0);
+    setCustom("");
+  }, []);
+  const confirm = (0, import_react2.useCallback)(() => {
+    setSaving(true);
+    setError(false);
+    const next = {
+      ...color === void 0 ? {} : { color },
+      ...icon === void 0 ? {} : { icon }
+    };
+    save(request2.sessionId, next).then(() => {
+      setSaving(false);
+      settle();
+    }).catch(() => {
+      setSaving(false);
+      setError(true);
+    });
+  }, [color, icon, request2.sessionId, save, settle]);
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    import_client2.Modal,
+    {
+      open: true,
+      onClose: close,
+      closeLabel: t("close"),
+      title: t("menu.appearance"),
+      description: request2.displayTitle,
+      footer: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.Button, { variant: "ghost", className: SessionAppearanceEditor_default.footerClear, disabled: saving, onClick: clearAll, children: t("menu.clearAppearance") }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.Button, { variant: "outline", disabled: saving, onClick: close, children: t("cancel") }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_client2.Button, { variant: "primary", disabled: saving, onClick: confirm, children: t("save") })
+      ] }),
+      children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: SessionAppearanceEditor_default.sections, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: SessionAppearanceEditor_default.section, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: SessionAppearanceEditor_default.heading, children: t("appearance.color") }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: SessionAppearanceEditor_default.swatches, children: SESSION_COLOR_PRESETS.map((preset) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            "button",
+            {
+              type: "button",
+              className: SessionAppearanceEditor_default.swatch,
+              style: { "--dsh-swatch": preset },
+              "aria-label": preset,
+              "aria-pressed": color === preset,
+              onClick: () => {
+                setColor(preset);
+              }
+            },
+            preset
+          )) }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: SessionAppearanceEditor_default.colorRow, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: SessionAppearanceEditor_default.rowLabel, children: t("appearance.customColor") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              "input",
+              {
+                type: "color",
+                className: SessionAppearanceEditor_default.colorInput,
+                value: color ?? "#3b82f6",
+                "aria-label": t("appearance.customColor"),
+                onChange: (event) => {
+                  setColor(event.target.value);
+                }
+              }
+            )
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: SessionAppearanceEditor_default.section, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: SessionAppearanceEditor_default.heading, children: t("appearance.icon") }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            "input",
+            {
+              className: SessionAppearanceEditor_default.search,
+              value: query,
+              placeholder: t("appearance.search"),
+              onChange: (event) => {
+                setQuery(event.target.value);
+              }
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: SessionAppearanceEditor_default.icons, children: [
+            icons.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              "button",
+              {
+                type: "button",
+                className: SessionAppearanceEditor_default.iconButton,
+                "aria-label": entry.label,
+                "aria-pressed": icon === `icon:${entry.id}`,
+                onClick: () => {
+                  setIcon(`icon:${entry.id}`);
+                  setCustom("");
+                },
+                children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(IconBody, { body: entry.body, size: 16 })
+              },
+              entry.id
+            )),
+            icons.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: SessionAppearanceEditor_default.note, children: t("appearance.noMatch") })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { className: SessionAppearanceEditor_default.custom, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("appearance.customIcon") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              "input",
+              {
+                className: SessionAppearanceEditor_default.input,
+                "aria-label": t("appearance.customIcon"),
+                value: custom,
+                maxLength: 8,
+                onChange: (event) => {
+                  setCustom(event.target.value);
+                  setIcon(event.target.value.trim() === "" ? void 0 : event.target.value.trim());
+                }
+              }
+            )
+          ] })
+        ] }),
+        error && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: SessionAppearanceEditor_default.error, children: t("appearance.saveFailed") })
+      ] })
+    }
+  );
+}
+
+// src/client/rows/WorkspaceDialogs.tsx
+var import_react3 = require("react");
+var import_client3 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// ws-css-module:./WorkspaceBrowser.module.css
+var WorkspaceBrowser_default = WorkspaceBrowser;
+
+// src/client/rows/WorkspaceDialogs.tsx
+var import_jsx_runtime3 = require("react/jsx-runtime");
+function WorkspaceDialogs({ request: request2, workspaces, renameWorkspace, deleteWorkspace, settleWorkspaceAction, t }) {
+  const composingRef = (0, import_react3.useRef)(false);
+  const renameTarget = request2.action === "rename" ? request2 : null;
+  const [renameDraft, setRenameDraft] = (0, import_react3.useState)(request2.displayTitle);
+  const [renaming, setRenaming] = (0, import_react3.useState)(false);
+  const [renameError, setRenameError] = (0, import_react3.useState)(null);
+  const renameTrimmed = renameDraft.trim();
+  const renameDuplicate = renameTarget !== null && renameTrimmed !== "" && workspaces.some((w) => w.workspaceId !== renameTarget.workspaceId && w.title === renameTrimmed);
+  const renameBlocked = renaming || renameTrimmed === "" || renameTarget === null || renameTrimmed === renameTarget.storedTitle || renameDuplicate;
+  const closeRename = (0, import_react3.useCallback)(() => {
+    if (renaming) return;
+    settleWorkspaceAction();
+    setRenameError(null);
+  }, [renaming, settleWorkspaceAction]);
+  const confirmRename = (0, import_react3.useCallback)(() => {
+    if (renameBlocked) return;
+    setRenaming(true);
+    setRenameError(null);
+    renameWorkspace(renameTarget.workspaceId, renameTrimmed).then(() => {
+      setRenaming(false);
+      settleWorkspaceAction();
+    }).catch((reason) => {
+      setRenaming(false);
+      setRenameError(reason instanceof Error ? reason.message : String(reason));
+    });
+  }, [renameBlocked, renameTarget, renameTrimmed, renameWorkspace, settleWorkspaceAction]);
+  const deleteTarget = request2.action === "delete" ? request2 : null;
+  const [deleting, setDeleting] = (0, import_react3.useState)(false);
+  const [deleteCommittedId, setDeleteCommittedId] = (0, import_react3.useState)(null);
+  const [deleteError, setDeleteError] = (0, import_react3.useState)(null);
+  (0, import_react3.useEffect)(() => {
+    if (deleteCommittedId === null || workspaces.some((workspace) => workspace.workspaceId === deleteCommittedId)) return;
+    setDeleting(false);
+    setDeleteCommittedId(null);
+    settleWorkspaceAction();
+  }, [deleteCommittedId, workspaces, settleWorkspaceAction]);
+  const closeDelete = (0, import_react3.useCallback)(() => {
+    if (deleting) return;
+    settleWorkspaceAction();
+    setDeleteError(null);
+  }, [deleting, settleWorkspaceAction]);
+  const confirmDelete = (0, import_react3.useCallback)(() => {
+    if (deleting || deleteTarget === null) return;
+    setDeleting(true);
+    setDeleteCommittedId(null);
+    setDeleteError(null);
+    deleteWorkspace(deleteTarget.workspaceId).then(() => {
+      setDeleteCommittedId(deleteTarget.workspaceId);
+    }).catch((reason) => {
+      setDeleting(false);
+      setDeleteError(reason instanceof Error ? reason.message : String(reason));
+    });
+  }, [deleteTarget, deleteWorkspace, deleting]);
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      import_client3.Modal,
+      {
+        open: renameTarget !== null,
+        onClose: closeRename,
+        closeLabel: t("close"),
+        title: t("rename.workspace.title"),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.Button, { variant: "outline", disabled: renaming, onClick: closeRename, children: t("cancel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.Button, { variant: "primary", disabled: renameBlocked, onClick: confirmRename, children: t("rename") })
+        ] }),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            "input",
+            {
+              className: WorkspaceBrowser_default.renameInput,
+              value: renameDraft,
+              "aria-label": t("field.workspaceName"),
+              "data-modal-autofocus": true,
+              disabled: renaming,
+              onFocus: (e) => {
+                e.target.select();
+              },
+              onChange: (e) => {
+                setRenameDraft(e.target.value);
+                setRenameError(null);
+              },
+              onCompositionStart: () => {
+                composingRef.current = true;
+              },
+              onCompositionEnd: () => {
+                composingRef.current = false;
+              },
+              onKeyDown: (e) => {
+                if (e.key === "Enter" && !composingRef.current) {
+                  e.preventDefault();
+                  confirmRename();
+                }
+              }
+            }
+          ),
+          renameDuplicate && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkspaceBrowser_default.renameError, role: "alert", children: t("conflict.named", { name: renameTrimmed }) }),
+          renameError !== null && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkspaceBrowser_default.renameError, role: "alert", children: renameError })
+        ]
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      import_client3.Modal,
+      {
+        open: deleteTarget !== null,
+        onClose: closeDelete,
+        closeLabel: t("close"),
+        title: t("delete.workspace"),
+        ...deleteTarget === null ? {} : { description: t("delete.desc", { name: deleteTarget.displayTitle }) },
+        footer: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client3.Button, { variant: "outline", disabled: deleting, onClick: closeDelete, children: t("cancel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            import_client3.Button,
+            {
+              variant: "outline",
+              className: WorkspaceBrowser_default.deleteAction,
+              disabled: deleting,
+              onClick: confirmDelete,
+              children: t("delete.workspace")
+            }
+          )
+        ] }),
+        children: [
+          deleting && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkspaceBrowser_default.deleteStatus, role: "status", children: t("delete.pending") }),
+          deleteError !== null && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: WorkspaceBrowser_default.renameError, role: "alert", children: deleteError })
+        ]
+      }
+    )
+  ] });
+}
+
+// src/client/rows/WorkspaceBrowser.tsx
+var import_client7 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/api/workspace-controller/lib/types/default-workspace.js
+var DEFAULT_WORKSPACE_DIRECTORY = "default-workspace";
+function workspaceDisplayTitle(title, localizedDefault) {
+  return title === DEFAULT_WORKSPACE_DIRECTORY ? localizedDefault : title;
 }
 
 // src/client/rows/Rows.tsx
-var import_jsx_runtime3 = require("react/jsx-runtime");
+var import_react4 = require("react");
+var import_client4 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// ws-css-module:./Rows.module.css
+var Rows_default = Rows;
+
+// src/client/rows/Rows.tsx
+var import_jsx_runtime4 = require("react/jsx-runtime");
 var DRAG_PREVIEW_PROPERTIES = [
   "--dsh-sidebar-row-padding",
   "--dsh-sidebar-label-gap",
@@ -4905,16 +7268,141 @@ function displayTitle(node, t) {
   return node.blank ? t("session.new") : node.title || t("session.untitled");
 }
 function timeLabel(updatedAt, now, t) {
-  const { unit, n } = (0, import_client2.relativeTime)(updatedAt, now);
+  const { unit, n } = (0, import_client4.relativeTime)(updatedAt, now);
   return unit === "now" ? t("time.now") : t(`time.${unit}`, { n });
 }
 function hoverTimeLabel(updatedAt, now, t) {
-  const { unit, n } = (0, import_client2.relativeTime)(updatedAt, now);
+  const { unit, n } = (0, import_client4.relativeTime)(updatedAt, now);
   return unit === "now" ? t("time.now") : t("time.ago", { t: t(`time.${unit}`, { n }) });
+}
+function createdLabel(createdAt, t) {
+  const d = new Date(createdAt);
+  const pad2 = (v) => String(v).padStart(2, "0");
+  const date = t("date.ymd", { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() });
+  return t("hover.created", { time: `${date} ${pad2(d.getHours())}:${pad2(d.getMinutes())}` });
+}
+function WorkspaceHoverContent({ label, cwd, createdAt, t }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: Rows_default.hoverContent, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: Rows_default.hoverTitle, children: label }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: Rows_default.hoverPath, children: cwd }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: Rows_default.hoverTime, children: createdLabel(createdAt, t) })
+  ] });
 }
 function rowHalf(e) {
   const rect = e.currentTarget.getBoundingClientRect();
   return e.clientY < rect.top + rect.height / 2 ? "before" : "after";
+}
+function ProjectRowItem(props) {
+  const workspaceId = props.group.workspaceId;
+  return workspaceId === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(UngroupedProjectRow, { ...props }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(WorkspaceProjectRow, { ...props, workspaceId });
+}
+function UngroupedProjectRow(props) {
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ProjectRow, { ...props, actions: { reorder: false } });
+}
+function WorkspaceProjectRow({ workspaceId, ...props }) {
+  const { useWorkspaceAccess } = props;
+  const create = useWorkspaceAccess(workspaceId, "session/create");
+  const actions = {
+    create: create ? () => {
+      props.onCreate(workspaceId);
+    } : void 0,
+    reorder: useWorkspaceAccess(workspaceId, "workspace/insertBefore")
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ProjectRow, { ...props, actions });
+}
+function ProjectRow({
+  group,
+  containsCurrentDescendant = false,
+  onToggle,
+  drag: offeredDrag,
+  home,
+  newShortcut,
+  t,
+  actions,
+  renderFactorySlot,
+  useContextMenuOpener,
+  useContextMenu
+}) {
+  const { getTriggerProps } = useContextMenu();
+  const drag = actions.reorder ? offeredDrag : void 0;
+  const create = actions.create;
+  const row = group;
+  const label = row.workspaceId === void 0 ? t("group.ungrouped") : row.label;
+  const active = containsCurrentDescendant || group.expanded && group.containsCurrent;
+  const menuOpener = (0, import_react4.useId)();
+  const menuOpen = useContextMenuOpener((opener) => opener === menuOpener);
+  const dragPreview = (0, import_client4.useRowDragPreview)(Rows_default.dragPreview, DRAG_PREVIEW_PROPERTIES);
+  const workspaceMenuTarget = row.workspaceId !== void 0 && row.cwd !== void 0 ? { workspaceId: row.workspaceId, path: row.cwd } : void 0;
+  const ownRow = /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+    "div",
+    {
+      className: clsx_default(Rows_default.projectRow, menuOpen && Rows_default.menuOpen),
+      "data-row-key": `workspace:${group.key}`,
+      role: "treeitem",
+      "aria-expanded": row.expanded,
+      onClick: onToggle,
+      ...getTriggerProps(workspaceMenuTarget === void 0 ? void 0 : { kind: "workspace", value: { ...workspaceMenuTarget, displayTitle: label } }, void 0, menuOpener),
+      draggable: drag !== void 0,
+      onDragStart: drag === void 0 ? void 0 : (e) => {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", row.key);
+        drag.start();
+        dragPreview.start(e);
+      },
+      onDragEnd: () => {
+        if (dragPreview.clear()) drag?.end();
+      },
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: clsx_default(Rows_default.slot, Rows_default.folder, active && Rows_default.folderActive), children: row.expanded ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.IconFolderOpenRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.IconFolderCloseRegular, {}) }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: clsx_default(Rows_default.slot, Rows_default.chevron), children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.IconTriangleRightFillRegular, { className: clsx_default(Rows_default.arrow, row.expanded && Rows_default.arrowOpen) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.projectText, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.title, children: label }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: Rows_default.rowActions, children: [
+          workspaceMenuTarget !== void 0 && renderFactorySlot("contextMenu.button", {
+            target: { kind: "workspace", value: { ...workspaceMenuTarget, displayTitle: label } },
+            label: t("actions.workspace.aria", { name: label }),
+            size: "row",
+            opener: menuOpener
+          }),
+          create !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.Tooltip, { label: t("actions.newSession"), shortcutKeys: newShortcut?.keys, side: "bottom", align: "end", delayMs: 500, portal: true, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            "button",
+            {
+              type: "button",
+              className: Rows_default.iconButton,
+              "aria-keyshortcuts": newShortcut?.aria,
+              "aria-label": t("actions.newSession.aria", { name: label }),
+              onClick: (e) => {
+                e.stopPropagation();
+                create();
+              },
+              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.IconNewChatOutlineRegular, { size: 14 })
+            }
+          ) })
+        ] })
+      ]
+    }
+  );
+  if (row.createdAt === void 0) return ownRow;
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    import_client4.HoverCard,
+    {
+      anchor: ownRow,
+      content: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        WorkspaceHoverContent,
+        {
+          label: row.label,
+          cwd: row.cwd === void 0 ? void 0 : abbreviateHomePath(row.cwd, home),
+          createdAt: row.createdAt,
+          t
+        }
+      ),
+      openDelayMs: 800,
+      grouped: true,
+      disabled: menuOpen,
+      copyText: row.cwd,
+      copyLabel: t("copy"),
+      copiedLabel: t("hover.copied")
+    }
+  );
 }
 function assertNever2(value) {
   throw new Error(`unknown pending interaction: ${String(value)}`);
@@ -4968,31 +7456,79 @@ function sessionStatuses(node, t) {
   return [{ state: "idle", label: t("status.idle") }];
 }
 function SessionStatusDots({ statuses }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.StateDot, { state: statuses[0].state }),
-    statuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.visuallyHidden, children: status.label }, status.label))
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.StateDot, { state: statuses[0].state }),
+    statuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.visuallyHidden, children: status.label }, status.label))
   ] });
 }
 function PinnedIndicator({ t }) {
   const label = t("row.pinned");
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.pinIndicator, role: "img", "aria-label": label, title: label, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.IconPinFillRegular, { size: 14 }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.pinIndicator, role: "img", "aria-label": label, title: label, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.IconPinFillRegular, { size: 14 }) });
 }
 function SessionHoverContent({ node, cwd, now, renderSlot, t }) {
   const statuses = sessionStatuses(node.archived ? { ...node, completed: false } : node, t).filter((status) => !(node.archived && status.state === "idle"));
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: Rows_default.hoverContent, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: Rows_default.hoverTitle, children: displayTitle(node, t) }),
-    cwd !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: Rows_default.hoverPath, children: cwd }),
-    !node.blank && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: Rows_default.hoverTime, children: hoverTimeLabel(node.updatedAt, now, t) }),
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: Rows_default.hoverContent, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: Rows_default.hoverTitle, children: displayTitle(node, t) }),
+    cwd !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: Rows_default.hoverPath, children: cwd }),
+    !node.blank && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: Rows_default.hoverTime, children: hoverTimeLabel(node.updatedAt, now, t) }),
     renderSlot("sidebar.session.row.hover", { sessionId: node.id }),
-    statuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: Rows_default.hoverStatus, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.StateDot, { state: status.state }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: status.label })
+    statuses.map((status) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: Rows_default.hoverStatus, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.StateDot, { state: status.state }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: status.label })
     ] }, status.label)),
-    node.archived && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: clsx_default(Rows_default.hoverStatus, Rows_default.hoverArchived), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.IconArchiveOutlineRegular, { size: 14 }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: t("row.archived") })
+    node.archived && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: clsx_default(Rows_default.hoverStatus, Rows_default.hoverArchived), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.IconArchiveOutlineRegular, { size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: t("row.archived") })
     ] })
   ] });
+}
+function SearchResultItem({
+  result,
+  currentId,
+  onOpen,
+  onUnarchive,
+  useSessionAccess,
+  t
+}) {
+  const selected = result.id === currentId;
+  const canUnarchive = useSessionAccess(result.id, "workspace/unarchiveSession");
+  const statuses = sessionStatuses(result, t);
+  const primaryStatus = statuses[0];
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+    "div",
+    {
+      className: clsx_default(Rows_default.searchResultRow, selected && Rows_default.selected, result.archived && Rows_default.archived),
+      role: "treeitem",
+      "aria-selected": selected,
+      "aria-description": result.archived ? t("toast.archivedNotOpenable") : void 0,
+      onClick: () => {
+        onOpen(result.id);
+      },
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: Rows_default.searchResultHeading, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.slot, children: !result.archived && primaryStatus.state !== "idle" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(SessionStatusDots, { statuses }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.searchResultTitle, children: result.title || t("session.untitled") }),
+          result.archived && canUnarchive && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.rowActions, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.Tooltip, { label: t("actions.unarchive"), side: "bottom", align: "end", delayMs: 500, portal: true, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            "button",
+            {
+              type: "button",
+              className: Rows_default.iconButton,
+              "aria-label": t("menu.unarchiveSession"),
+              onClick: (e) => {
+                e.stopPropagation();
+                onUnarchive(result.id);
+              },
+              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.IconUnarchiveOutlineRegular, { size: 14 })
+            }
+          ) }) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: Rows_default.searchResultMeta, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.searchResultWorkspace, children: result.workspace || t("group.ungrouped") }),
+          result.snippet !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.searchResultSnippet, children: result.snippet })
+        ] })
+      ]
+    }
+  );
 }
 function SessionNodeItem({
   node,
@@ -5024,33 +7560,33 @@ function SessionNodeItem({
   const reorderable = useSessionAccess(node.id, "workspace/insertSessionBefore");
   const draggable = !row.blank && !row.archived;
   const reorderDraggable = draggable && drag !== void 0 && reorderable;
-  const menuOpener = (0, import_react2.useId)();
+  const menuOpener = (0, import_react4.useId)();
   const menuOpen = useContextMenuOpener((opener) => opener === menuOpener);
-  const dragPreview = (0, import_client2.useRowDragPreview)(Rows_default.dragPreview, DRAG_PREVIEW_PROPERTIES);
-  const rowRef = (0, import_react2.useRef)(null);
-  const titleRef = (0, import_react2.useRef)(null);
-  const renameArmed = (0, import_react2.useRef)(false);
-  const disarmRename = (0, import_react2.useRef)(() => {
+  const dragPreview = (0, import_client4.useRowDragPreview)(Rows_default.dragPreview, DRAG_PREVIEW_PROPERTIES);
+  const rowRef = (0, import_react4.useRef)(null);
+  const titleRef = (0, import_react4.useRef)(null);
+  const renameArmed = (0, import_react4.useRef)(false);
+  const disarmRename = (0, import_react4.useRef)(() => {
     renameArmed.current = false;
   }).current;
-  const marquee = (0, import_client2.useHoverMarquee)(titleRef, { hold: menuOpen });
-  (0, import_react2.useEffect)(() => {
+  const marquee = (0, import_client4.useHoverMarquee)(titleRef, { hold: menuOpen });
+  (0, import_react4.useEffect)(() => {
     if (onReveal === void 0) return;
     rowRef.current?.scrollIntoView({ block: "nearest" });
     onReveal(node);
   }, [node, onReveal]);
-  const armRename = (0, import_react2.useCallback)((e) => {
+  const armRename = (0, import_react4.useCallback)((e) => {
     if (e.detail !== 1) return;
     renameArmed.current = true;
     window.addEventListener("blur", disarmRename, { once: true });
   }, [disarmRename]);
-  const requestRename = (0, import_react2.useCallback)((e) => {
+  const requestRename = (0, import_react4.useCallback)((e) => {
     e.stopPropagation();
     if (!renameArmed.current) return;
     renameArmed.current = false;
     onRenameRequest(node.id, row.title);
   }, [node.id, onRenameRequest, row.title]);
-  const ownRow = /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+  const ownRow = /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
     "div",
     {
       ref: rowRef,
@@ -5105,23 +7641,23 @@ function SessionNodeItem({
         drag.drop(rowHalf(e));
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           "span",
           {
             className: Rows_default.slot,
             "data-leading": appearance?.icon !== void 0 || showStatus ? "filled" : "slot",
-            children: !row.archived && !row.blank && node.running ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.runningSpinner, role: "img", "aria-label": t("status.running") }) : !row.archived && !row.blank && node.pendingInteraction !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionStatusDots, { statuses }) : appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
+            children: !row.archived && !row.blank && node.running ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.runningSpinner, role: "img", "aria-label": t("status.running") }) : !row.archived && !row.blank && node.pendingInteraction !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(SessionStatusDots, { statuses }) : appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
-          import_client2.MarqueeText,
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+          import_client4.MarqueeText,
           {
             ref: titleRef,
             className: Rows_default.title,
             onMouseDown: armRename,
             onDoubleClick: row.blank || !renamable ? void 0 : requestRename,
             children: [
-              issueNumber !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: Rows_default.issuePrefix, children: [
+              issueNumber !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: Rows_default.issuePrefix, children: [
                 "#",
                 issueNumber,
                 " "
@@ -5130,8 +7666,8 @@ function SessionNodeItem({
             ]
           }
         ),
-        !row.blank && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: Rows_default.rowResting, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        !row.blank && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: Rows_default.rowResting, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
             "span",
             {
               className: clsx_default(Rows_default.time, primaryStatus.trailingLabel === void 0 && Rows_default.timestamp),
@@ -5140,9 +7676,9 @@ function SessionNodeItem({
             }
           ),
           renderSlot("sidebar.session.row.trailing", { sessionId: node.id }),
-          row.pinned && !row.archived && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PinnedIndicator, { t })
+          row.pinned && !row.archived && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PinnedIndicator, { t })
         ] }),
-        !row.blank && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: Rows_default.rowActions, onClick: (e) => {
+        !row.blank && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: Rows_default.rowActions, onClick: (e) => {
           e.stopPropagation();
         }, children: [
           renderFactorySlot("contextMenu.button", {
@@ -5151,15 +7687,15 @@ function SessionNodeItem({
             size: "row",
             opener: menuOpener
           }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.rowQuickActions, children: onTogglePin !== void 0 && !row.archived && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-            import_client2.Tooltip,
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: Rows_default.rowQuickActions, children: onTogglePin !== void 0 && !row.archived && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            import_client4.Tooltip,
             {
               label: t(row.pinned ? "actions.unpin" : "actions.pin"),
               side: "bottom",
               align: "end",
               delayMs: 500,
               portal: true,
-              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "button",
                 {
                   type: "button",
@@ -5168,7 +7704,7 @@ function SessionNodeItem({
                   onClick: () => {
                     onTogglePin(node.id, !row.pinned);
                   },
-                  children: row.pinned ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.IconPinFillRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.IconPinOutlineRegular, { size: 14 })
+                  children: row.pinned ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.IconPinFillRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client4.IconPinOutlineRegular, { size: 14 })
                 }
               )
             }
@@ -5177,11 +7713,11 @@ function SessionNodeItem({
       ]
     }
   );
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-    import_client2.HoverCard,
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    import_client4.HoverCard,
     {
       anchor: ownRow,
-      content: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      content: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         SessionHoverContent,
         {
           node,
@@ -5201,7 +7737,92 @@ function SessionNodeItem({
   );
 }
 
+// src/client/rows/WorkSwitcher.tsx
+var import_react5 = require("react");
+var import_client5 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// src/client/order.ts
+var ORDER_KEY = "dsh-workspace-switcher:order:v1";
+function load() {
+  try {
+    const raw = globalThis.localStorage?.getItem(ORDER_KEY);
+    const parsed = raw === null || raw === void 0 ? {} : JSON.parse(raw);
+    const byAccount = typeof parsed === "object" && parsed !== null && typeof parsed.byAccount === "object" && parsed.byAccount !== null ? parsed.byAccount : {};
+    return { byAccount };
+  } catch {
+    return { byAccount: {} };
+  }
+}
+var state = load();
+var listeners = /* @__PURE__ */ new Set();
+function getOrderState() {
+  return state;
+}
+function subscribeOrder(listener) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+function setAccountOrder(accountKey, order) {
+  state = { byAccount: { ...state.byAccount, [accountKey]: [...order] } };
+  try {
+    globalThis.localStorage?.setItem(ORDER_KEY, JSON.stringify(state));
+  } catch {
+  }
+  for (const listener of listeners) listener();
+}
+
+// src/client/workspace-appearance-request.ts
+var request = null;
+var listeners2 = /* @__PURE__ */ new Set();
+function setWorkspaceAppearanceRequest(next) {
+  if (request === next) return;
+  request = next;
+  for (const listener of listeners2) listener();
+}
+
+// src/client/settings.ts
+var SETTINGS_KEY = "dsh-workspace-switcher:settings:v2";
+var DEFAULT_SECTION_SETTINGS = {
+  showNeedsYou: false,
+  showWorking: false,
+  showToday: true,
+  tileRows: 2
+};
+function load2() {
+  try {
+    const raw = globalThis.localStorage?.getItem(SETTINGS_KEY);
+    const parsed = raw === null || raw === void 0 ? {} : JSON.parse(raw);
+    const value = typeof parsed === "object" && parsed !== null ? parsed : {};
+    return { ...DEFAULT_SECTION_SETTINGS, ...value };
+  } catch {
+    return { ...DEFAULT_SECTION_SETTINGS };
+  }
+}
+var current = load2();
+var listeners3 = /* @__PURE__ */ new Set();
+function getSectionSettings() {
+  return current;
+}
+function subscribeSectionSettings(listener) {
+  listeners3.add(listener);
+  return () => {
+    listeners3.delete(listener);
+  };
+}
+
 // src/client/workspace-icon.ts
+var WORKSPACE_COLORS = [
+  "#ef4444",
+  "#f97316",
+  "#eab308",
+  "#22c55e",
+  "#06b6d4",
+  "#3b82f6",
+  "#8b5cf6",
+  "#ec4899"
+];
 var ICON_SIZE = 64;
 function encodeWorkspaceIcon(file) {
   return new Promise((resolve, reject) => {
@@ -5234,12 +7855,35 @@ function encodeWorkspaceIcon(file) {
     reader.readAsDataURL(file);
   });
 }
+function pickWorkspaceIcon() {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.hidden = true;
+    input.onchange = () => {
+      resolve(input.files?.[0]);
+      input.remove();
+    };
+    input.oncancel = () => {
+      resolve(void 0);
+      input.remove();
+    };
+    document.body.appendChild(input);
+    input.click();
+  });
+}
+async function uploadWorkspaceIcon(workspaceId, setIcon) {
+  const file = await pickWorkspaceIcon();
+  if (file === void 0) return;
+  await setIcon(workspaceId, await encodeWorkspaceIcon(file));
+}
 
 // ws-css-module:./WorkSwitcher.module.css
 var WorkSwitcher_default = WorkSwitcher;
 
 // src/client/rows/WorkSwitcher.tsx
-var import_jsx_runtime4 = require("react/jsx-runtime");
+var import_jsx_runtime5 = require("react/jsx-runtime");
 function tileHalf(e) {
   const rect = e.currentTarget.getBoundingClientRect();
   return e.clientX < rect.left + rect.width / 2 ? "before" : "after";
@@ -5268,7 +7912,6 @@ function WorkSwitcher2({
   currentId,
   now,
   home,
-  settings,
   activeWorkspaceKey,
   onSelectWorkspace,
   onNewSession,
@@ -5277,7 +7920,6 @@ function WorkSwitcher2({
   insertWorkspaceBefore,
   onRenameRequest,
   onTogglePin,
-  allSessionsLabel,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -5287,35 +7929,36 @@ function WorkSwitcher2({
   t
 }) {
   const statuses = useSessionStatus((state2) => state2);
+  const settings = (0, import_react5.useSyncExternalStore)(subscribeSectionSettings, getSectionSettings, getSectionSettings);
   const { getTriggerProps } = useContextMenu();
-  const [tilesExpanded, setTilesExpanded] = (0, import_react3.useState)(false);
-  const iconTarget = (0, import_react3.useRef)(null);
-  const iconInput = (0, import_react3.useRef)(null);
-  const [tileDrag, setTileDrag] = (0, import_react3.useState)(null);
-  const tileDropCommitted = (0, import_react3.useRef)(false);
-  const visible = (0, import_react3.useMemo)(
+  const [tilesExpanded, setTilesExpanded] = (0, import_react5.useState)(false);
+  const iconTarget = (0, import_react5.useRef)(null);
+  const iconInput = (0, import_react5.useRef)(null);
+  const [tileDrag, setTileDrag] = (0, import_react5.useState)(null);
+  const tileDropCommitted = (0, import_react5.useRef)(false);
+  const visible = (0, import_react5.useMemo)(
     () => visibleSessionIds(list, rowState.archivedSessionIds, rowState.archivedFilter),
     [list, rowState.archivedFilter, rowState.archivedSessionIds]
   );
-  const visibleSet = (0, import_react3.useMemo)(() => new Set(visible), [visible]);
+  const visibleSet = (0, import_react5.useMemo)(() => new Set(visible), [visible]);
   const fallbackKey = activeWorkspaceKey !== ALL_WORKSPACES_KEY && !workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey) ? ALL_WORKSPACES_KEY : activeWorkspaceKey;
   const activeWorkspace = workspaces.find((workspace) => workspace.workspaceId === fallbackKey);
   const accountKey = activeWorkspace === void 0 ? FLAT_SESSION_ORDER_KEY : String(activeWorkspace.workspaceId);
-  const orderState = (0, import_react3.useSyncExternalStore)(subscribeOrder, getOrderState, getOrderState);
-  const scopedMembers = (0, import_react3.useMemo)(() => {
+  const orderState = (0, import_react5.useSyncExternalStore)(subscribeOrder, getOrderState, getOrderState);
+  const scopedMembers = (0, import_react5.useMemo)(() => {
     const members = activeWorkspace === void 0 ? visible : activeWorkspace.sessionIds;
     return members.filter((id) => visibleSet.has(id) && list.byId[id] !== void 0);
   }, [activeWorkspace, list.byId, visible, visibleSet]);
-  const scopedIds = (0, import_react3.useMemo)(
+  const scopedIds = (0, import_react5.useMemo)(
     () => reconcileManualOrderFilled(scopedMembers, orderState.byAccount[accountKey], list.byId, rowState),
     [scopedMembers, orderState, accountKey, list.byId, rowState]
   );
-  const nodes = (0, import_react3.useMemo)(
+  const nodes = (0, import_react5.useMemo)(
     () => deriveFlat(list, scopedIds, rowState, statuses),
     [list, rowState, scopedIds, statuses]
   );
-  const [rowDrag, setRowDrag] = (0, import_react3.useState)(null);
-  const commitRowDrop = (0, import_react3.useCallback)((overId, half) => {
+  const [rowDrag, setRowDrag] = (0, import_react5.useState)(null);
+  const commitRowDrop = (0, import_react5.useCallback)((overId, half) => {
     if (rowDrag === null) return;
     const next = sessionDragOrder(scopedIds, nodes, rowDrag, { id: overId, half });
     if (next !== void 0) setAccountOrder(accountKey, next);
@@ -5373,16 +8016,16 @@ function WorkSwitcher2({
   const shownTiles = tilesExpanded ? tiles : tiles.slice(0, tileLimit);
   const hiddenTiles = tiles.length - shownTiles.length;
   const tileMarker = tileDrag?.over ?? null;
-  const startTileDrag = (0, import_react3.useCallback)((workspaceId, event) => {
+  const startTileDrag = (0, import_react5.useCallback)((workspaceId, event) => {
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData("application/x-dsh-workspace", workspaceId);
     setTileDrag({ workspaceId, over: null });
     tileDropCommitted.current = false;
   }, []);
-  const moveTileDrag = (0, import_react3.useCallback)((workspaceId, half) => {
+  const moveTileDrag = (0, import_react5.useCallback)((workspaceId, half) => {
     setTileDrag((drag) => drag === null || drag.workspaceId === workspaceId ? drag : { ...drag, over: { id: workspaceId, half } });
   }, []);
-  const commitTileDrag = (0, import_react3.useCallback)((event) => {
+  const commitTileDrag = (0, import_react5.useCallback)((event) => {
     event.preventDefault();
     if (tileDropCommitted.current) return;
     tileDropCommitted.current = true;
@@ -5399,10 +8042,10 @@ function WorkSwitcher2({
       console.warn("workspace reorder rejected:", reason);
     });
   }, [insertWorkspaceBefore, tileDrag, tiles]);
-  const cancelTileDrag = (0, import_react3.useCallback)(() => {
+  const cancelTileDrag = (0, import_react5.useCallback)(() => {
     setTileDrag(null);
   }, []);
-  const renderRow = (node) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+  const renderRow = (node) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
     SessionNodeItem,
     {
       node,
@@ -5424,9 +8067,9 @@ function WorkSwitcher2({
     },
     node.id
   );
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: WorkSwitcher_default.root, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: WorkSwitcher_default.tiles, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: WorkSwitcher_default.root, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: WorkSwitcher_default.tiles, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
         "button",
         {
           type: "button",
@@ -5435,11 +8078,11 @@ function WorkSwitcher2({
             onSelectWorkspace(ALL_WORKSPACES_KEY);
           },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileIcon, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client3.IconFolderCloseRegular, {}) }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileName, children: t("switcher.all") }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileCount, children: visible.length }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: WorkSwitcher_default.tileIcon, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client5.IconFolderCloseRegular, {}) }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: WorkSwitcher_default.tileName, children: t("switcher.all") }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: WorkSwitcher_default.tileCount, children: visible.length }),
                 " ",
                 t("section.sessions")
               ] })
@@ -5447,7 +8090,7 @@ function WorkSwitcher2({
           ]
         }
       ),
-      shownTiles.map((tile) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      shownTiles.map((tile) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
         "div",
         {
           role: "button",
@@ -5483,8 +8126,8 @@ function WorkSwitcher2({
           },
           title: tile.title,
           children: [
-            tileMarker?.id === tile.workspaceId && tileMarker.half === "before" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.insertMark, "data-side": "before" }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            tileMarker?.id === tile.workspaceId && tileMarker.half === "before" && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: WorkSwitcher_default.insertMark, "data-side": "before" }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
               "button",
               {
                 type: "button",
@@ -5494,14 +8137,14 @@ function WorkSwitcher2({
                   event.stopPropagation();
                   setWorkspaceAppearanceRequest({ workspaceId: String(tile.workspaceId) });
                 },
-                children: tile.icon === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client3.IconFolderCloseRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { className: WorkSwitcher_default.tileImage, src: tile.icon, alt: "" })
+                children: tile.icon === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client5.IconFolderCloseRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { className: WorkSwitcher_default.tileImage, src: tile.icon, alt: "" })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileName, children: tile.title }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
-                tile.running && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileSpinner, role: "img", "aria-label": t("status.running") }),
-                tile.pending && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: WorkSwitcher_default.tileName, children: tile.title }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
+                tile.running && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: WorkSwitcher_default.tileSpinner, role: "img", "aria-label": t("status.running") }),
+                tile.pending && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
                   "span",
                   {
                     className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotPending),
@@ -5510,7 +8153,7 @@ function WorkSwitcher2({
                     title: t("section.needsYou")
                   }
                 ),
-                tile.unreadDone && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                tile.unreadDone && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
                   "span",
                   {
                     className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotDone),
@@ -5519,7 +8162,7 @@ function WorkSwitcher2({
                     title: t("status.unread")
                   }
                 ),
-                tile.unreadFailed && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                tile.unreadFailed && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
                   "span",
                   {
                     className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotFailed),
@@ -5528,12 +8171,12 @@ function WorkSwitcher2({
                     title: t("status.failed")
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileCount, children: tile.count }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: WorkSwitcher_default.tileCount, children: tile.count }),
                 " ",
                 t("section.sessions")
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
               "button",
               {
                 type: "button",
@@ -5542,12 +8185,12 @@ function WorkSwitcher2({
                 title: t("actions.newSession"),
                 onClick: (event) => {
                   event.stopPropagation();
-                  onNewSession(tile.workspaceId);
+                  onNewSession?.(tile.workspaceId);
                 },
                 onKeyDown: (event) => {
                   event.stopPropagation();
                 },
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client3.IconPlusOutlineRegular, { size: 14 })
+                children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client5.IconPlusOutlineRegular, { size: 14 })
               }
             )
           ]
@@ -5555,7 +8198,7 @@ function WorkSwitcher2({
         tile.key
       ))
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
       "input",
       {
         ref: iconInput,
@@ -5575,7 +8218,7 @@ function WorkSwitcher2({
         }
       }
     ),
-    (hiddenTiles > 0 || tilesExpanded && tiles.length > tileLimit) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    (hiddenTiles > 0 || tilesExpanded && tiles.length > tileLimit) && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
       "button",
       {
         type: "button",
@@ -5586,306 +8229,2073 @@ function WorkSwitcher2({
         children: tilesExpanded ? t("sessions.collapse") : t("switcher.more", { n: hiddenTiles })
       }
     ),
-    nodes.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.empty, children: t("empty.none") }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: WorkSwitcher_default.sections, children: [
-      pinned.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("row.pinned") }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: pinned.map(renderRow) })
+    nodes.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: WorkSwitcher_default.empty, children: t("empty.none") }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: WorkSwitcher_default.sections, children: [
+      pinned.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: WorkSwitcher_default.section, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("row.pinned") }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: WorkSwitcher_default.rows, children: pinned.map(renderRow) })
       ] }),
-      needsYou.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.needsYou") }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: needsYou.map(renderRow) })
+      needsYou.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: WorkSwitcher_default.section, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.needsYou") }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: WorkSwitcher_default.rows, children: needsYou.map(renderRow) })
       ] }),
-      working.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("status.running") }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: working.map(renderRow) })
+      working.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: WorkSwitcher_default.section, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("status.running") }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: WorkSwitcher_default.rows, children: working.map(renderRow) })
       ] }),
-      today.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: WorkSwitcher_default.section, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: allSessionsLabel }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: WorkSwitcher_default.rows, children: today.map(renderRow) })
+      today.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: WorkSwitcher_default.section, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: WorkSwitcher_default.sectionLabel, children: t("section.sessions") }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: WorkSwitcher_default.rows, children: today.map(renderRow) })
       ] })
     ] })
   ] });
 }
 
-// src/client/rows/SessionAppearanceEditor.tsx
-var import_react4 = require("react");
-var import_client4 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+// src/client/WorkspacePicker.tsx
+var import_react6 = require("react");
+var import_client6 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
-// ws-css-module:./SessionAppearanceEditor.module.css
-var SessionAppearanceEditor_default = SessionAppearanceEditor;
+// src/client/path-suffix.ts
+function distinguishingPathSuffixes(workspaces) {
+  const rows = workspaces.map((workspace) => ({ ...workspace, parts: workspace.path.split(/([\\/])/) }));
+  const suffix = (parts, count) => parts.slice(-(2 * count - 1)).join("");
+  const suffixes = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    const peers = rows.filter((other) => other !== row && other.title === row.title);
+    if (peers.length === 0) continue;
+    let count = 1;
+    while (2 * count - 1 < row.parts.length && (suffix(row.parts, count) === "" || peers.some((peer) => suffix(peer.parts, count) === suffix(row.parts, count)))) count++;
+    suffixes.set(row.id, suffix(row.parts, count));
+  }
+  return suffixes;
+}
 
-// src/client/rows/SessionAppearanceEditor.tsx
-var import_jsx_runtime5 = require("react/jsx-runtime");
-function SessionAppearanceEditor2({ request: request2, settle, save, t }) {
-  const [color, setColor] = (0, import_react4.useState)(request2.appearance?.color);
-  const [icon, setIcon] = (0, import_react4.useState)(request2.appearance?.icon);
-  const [query, setQuery] = (0, import_react4.useState)("");
-  const [custom, setCustom] = (0, import_react4.useState)(request2.appearance?.icon?.startsWith("icon:") === true ? "" : request2.appearance?.icon ?? "");
-  const [saving, setSaving] = (0, import_react4.useState)(false);
-  const [error, setError] = (0, import_react4.useState)(false);
-  const normalizedQuery = query.trim().toLowerCase();
-  const icons = (0, import_react4.useMemo)(
-    () => normalizedQuery === "" ? APPEARANCE_PLUGIN_ICONS : APPEARANCE_PLUGIN_ICONS.filter((entry) => entry.keywords.some((keyword) => keyword.toLowerCase().includes(normalizedQuery))),
-    [normalizedQuery]
-  );
-  const close = (0, import_react4.useCallback)(() => {
-    if (saving) return;
-    settle();
-  }, [saving, settle]);
-  const clearAll = (0, import_react4.useCallback)(() => {
-    setColor(void 0);
-    setIcon(void 0);
-    setCustom("");
+// ws-css-module:./WorkspacePicker.module.css
+var WorkspacePicker_default = WorkspacePicker;
+
+// src/client/WorkspacePicker.tsx
+var import_jsx_runtime6 = require("react/jsx-runtime");
+var ADD_WORKSPACE = "::add-workspace";
+var VISIBLE_WORKSPACE_ROWS = 6;
+function WorkspacePickFlow({
+  t,
+  open,
+  anchorRef,
+  useWorkspaces,
+  createWorkspace,
+  useDirectoryFlow,
+  renderDirectoryFlow,
+  onPick,
+  onClose,
+  addOnly = false,
+  onBusyChange,
+  side = "bottom",
+  selectedId
+}) {
+  const absentAnchor = (0, import_react6.useRef)(null);
+  const workspaceSnapshot = useWorkspaces((state2) => state2);
+  const workspaces = workspaceSnapshot.items;
+  const showSearch = !addOnly && workspaces.length > 1;
+  const [query, setQuery] = (0, import_react6.useState)("");
+  if ((!open || !showSearch) && query !== "") setQuery("");
+  const [errorOpen, setErrorOpen] = (0, import_react6.useState)(false);
+  const [modalError, setModalError] = (0, import_react6.useState)(null);
+  const [flowOpen, setFlowOpen] = (0, import_react6.useState)(false);
+  const [pickingFolder, setPickingFolder] = (0, import_react6.useState)(false);
+  const flowBusy = flowOpen || pickingFolder;
+  (0, import_react6.useEffect)(() => {
+    onBusyChange?.(flowBusy);
+  }, [flowBusy, onBusyChange]);
+  const flowAvailable = useDirectoryFlow((occupied) => occupied);
+  (0, import_react6.useEffect)(() => {
+    if (flowOpen && !flowAvailable) setFlowOpen(false);
+  }, [flowOpen, flowAvailable]);
+  const addEntries = flowAvailable ? [{ id: ADD_WORKSPACE, label: t("menu.addWorkspace"), icon: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_client6.IconPlusOutlineRegular, { size: 16 }), disabled: flowBusy }] : [];
+  const pinAdd = !addOnly && workspaces.length > 0;
+  const defaultWorkspaceName = t("workspace.defaultName");
+  const listed = (0, import_react6.useMemo)(() => {
+    if (!pinAdd) return [];
+    const rows = workspaces.map((workspace) => ({
+      id: workspace.workspaceId,
+      title: workspaceDisplayTitle(workspace.title, defaultWorkspaceName),
+      path: workspace.path
+    }));
+    const suffixes = distinguishingPathSuffixes(rows);
+    return rows.map((row) => ({ ...row, suffix: suffixes.get(row.id) }));
+  }, [pinAdd, workspaces, defaultWorkspaceName]);
+  const searchIndex = (0, import_react6.useMemo)(() => open && showSearch ? new TextSearchIndex(listed, ({ title, path }) => ({ fuzzy: [title], substring: [path] })) : void 0, [open, showSearch, listed]);
+  const matching = searchIndex?.search(query) ?? listed;
+  const items = pinAdd ? matching.map(({ id, title, path, suffix }) => ({
+    id,
+    // The title gives way first, so the suffix that tells the rows apart
+    // stays visible; the native tooltip carries the full path.
+    label: suffix === void 0 ? title : /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: WorkspacePicker_default.disambiguated, title: path, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: WorkspacePicker_default.title, children: title }),
+      " ",
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: WorkspacePicker_default.pathSuffix, children: suffix })
+    ] }),
+    icon: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_client6.IconFolderCloseRegular, { size: 16 }),
+    disabled: flowBusy
+  })) : addEntries;
+  const menuIsEmpty = !pinAdd && addEntries.length === 0;
+  const closeModal = (0, import_react6.useCallback)(() => {
+    setErrorOpen(false);
+    setModalError(null);
   }, []);
-  const confirm = (0, import_react4.useCallback)(() => {
-    setSaving(true);
-    setError(false);
-    const next = {
-      ...color === void 0 ? {} : { color },
-      ...icon === void 0 ? {} : { icon }
+  const adoptDirectory = (path) => createWorkspace({ path }).then((workspace) => {
+    setFlowOpen(false);
+    onPick(workspace.workspaceId);
+  }).catch((reason) => {
+    setModalError(reason instanceof Error ? reason.message : String(reason));
+    setFlowOpen(false);
+    setErrorOpen(true);
+  });
+  const openDirectoryFlow = (0, import_react6.useCallback)(() => {
+    onClose();
+    setErrorOpen(false);
+    setModalError(null);
+    setFlowOpen(true);
+  }, [onClose]);
+  const listSettled = addOnly || workspaceSnapshot.phase === "ready";
+  const addIsTheOnlyEntry = !pinAdd && listSettled && addEntries.length === 1;
+  (0, import_react6.useEffect)(() => {
+    if (open && addIsTheOnlyEntry && !flowBusy) openDirectoryFlow();
+  }, [open, addIsTheOnlyEntry, flowBusy, openDirectoryFlow]);
+  const flowOwner = {
+    open: flowOpen,
+    busy: pickingFolder,
+    onPicked: (path) => {
+      setPickingFolder(true);
+      void adoptDirectory(path).finally(() => {
+        setPickingFolder(false);
+      });
+    },
+    onCancel: () => {
+      setFlowOpen(false);
+    },
+    onError: (message) => {
+      setFlowOpen(false);
+      setModalError(message);
+      setErrorOpen(true);
+    }
+  };
+  const handleSelect = (0, import_react6.useCallback)((id) => {
+    if (id === ADD_WORKSPACE) {
+      openDirectoryFlow();
+      return;
+    }
+    onPick(id);
+  }, [onPick, openDirectoryFlow]);
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      import_client6.Menu,
+      {
+        open: open && !addIsTheOnlyEntry && !menuIsEmpty,
+        anchor: null,
+        items,
+        ...pinAdd ? { footer: addEntries } : {},
+        search: showSearch ? {
+          label: t("picker.search"),
+          value: query,
+          onChange: setQuery,
+          emptyMessage: t("picker.noResults"),
+          skipAutoFocusOnTouch: true
+        } : void 0,
+        maxVisibleRows: pinAdd ? VISIBLE_WORKSPACE_ROWS : void 0,
+        selectedId,
+        onSelect: handleSelect,
+        onClose,
+        side,
+        portal: true,
+        anchorRef: anchorRef ?? absentAnchor
+      }
+    ),
+    open && !addIsTheOnlyEntry && !menuIsEmpty && workspaceSnapshot.phase === "pending" && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: WorkspacePicker_default.menuStatus, role: "status", children: t("picker.loading") }),
+    renderDirectoryFlow(flowOwner),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      import_client6.Modal,
+      {
+        open: errorOpen,
+        onClose: closeModal,
+        closeLabel: t("close"),
+        title: t("folderError.title"),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_client6.Button, { variant: "outline", className: WorkspacePicker_default.modalAction, onClick: closeModal, children: t("cancel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_client6.Button, { variant: "primary", className: WorkspacePicker_default.modalAction, disabled: !flowAvailable, onClick: openDirectoryFlow, children: t("folderError.retry") })
+        ] }),
+        children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: WorkspacePicker_default.modalError, role: "alert", children: modalError })
+      }
+    )
+  ] });
+}
+function surfaceFlow({ t, open, anchorRef, useWorkspaces, createWorkspace, useDirectoryFlow, selectedId, onPick, onClose }, renderDirectoryFlow) {
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+    WorkspacePickFlow,
+    {
+      t,
+      open,
+      anchorRef,
+      useWorkspaces,
+      createWorkspace,
+      useDirectoryFlow,
+      renderDirectoryFlow,
+      selectedId,
+      onPick,
+      onClose
+    }
+  );
+}
+function WorkspacePicker2(props) {
+  const { renderSlot } = props;
+  return surfaceFlow(props, (owner) => renderSlot("conversation.hero.workspace.directoryFlow", owner));
+}
+function WorkspacePickerFactory(props) {
+  const { renderSlot } = props;
+  return surfaceFlow(props, (owner) => renderSlot("workspace.picker.directoryFlow", owner));
+}
+
+// src/client/rows/WorkspaceBrowser.tsx
+var import_jsx_runtime7 = require("react/jsx-runtime");
+var UNAVAILABLE_ISSUES = async () => ({
+  status: "unavailable",
+  repo: null,
+  reason: "subprocess-unavailable"
+});
+var NOOP_OPEN_ISSUES = () => {
+};
+var NOOP_SET_ICON = async () => {
+};
+var EXPAND_SLIDE_MS = 300;
+var SEARCH_DEBOUNCE_MS = 250;
+var SEARCH_QUERY_MAX_CODE_UNITS = 500;
+var SESSION_WATERMARK_BASE = 5;
+var SESSION_WATERMARK_AUTO_MAX = 50;
+function watermarkRows(sessions, watermark) {
+  let count = 0;
+  const rows = sessions.filter((session) => {
+    if (session.blank) return true;
+    count += 1;
+    return count <= watermark;
+  });
+  return { rows, hiddenCount: sessions.length - rows.length };
+}
+function requiredWatermark(sessions, current2, revealSessionId) {
+  let index = 0;
+  let required = 0;
+  for (const session of sessions) {
+    if (session.blank) continue;
+    index += 1;
+    const attention = index <= SESSION_WATERMARK_AUTO_MAX && (session.running || session.runningSubagentCount > 0 || session.pendingInteraction !== void 0 || session.completed || session.id === current2);
+    if (attention || session.id === revealSessionId) required = index;
+  }
+  return required;
+}
+function raiseWatermarks(marks, required) {
+  let raised = marks;
+  for (const [key, watermark] of required) {
+    if (watermark > (raised[key] ?? SESSION_WATERMARK_BASE)) raised = { ...raised, [key]: watermark };
+  }
+  return raised;
+}
+function sanitizeSearchQuery(value) {
+  const withoutNul = value.replaceAll("\0", "");
+  if (withoutNul.length <= SEARCH_QUERY_MAX_CODE_UNITS) return withoutNul;
+  let end = SEARCH_QUERY_MAX_CODE_UNITS;
+  const last = withoutNul.charCodeAt(end - 1);
+  const next = withoutNul.charCodeAt(end);
+  if (last >= 55296 && last <= 56319 && next >= 56320 && next <= 57343) end--;
+  return withoutNul.slice(0, end);
+}
+function useNativeDragAcceptance(active) {
+  (0, import_react7.useEffect)(() => {
+    if (!active) return;
+    const acceptDrag = (event) => {
+      event.preventDefault();
+      if (event.dataTransfer !== null) event.dataTransfer.dropEffect = "move";
     };
-    save(request2.sessionId, next).then(() => {
-      setSaving(false);
-      settle();
-    }).catch(() => {
-      setSaving(false);
-      setError(true);
+    const acceptDrop = (event) => {
+      event.preventDefault();
+    };
+    document.addEventListener("dragover", acceptDrag);
+    document.addEventListener("drop", acceptDrop);
+    return () => {
+      document.removeEventListener("dragover", acceptDrag);
+      document.removeEventListener("drop", acceptDrop);
+    };
+  }, [active]);
+}
+function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrderPick, onArchivedFilterPick, t }) {
+  const [open, setOpen] = (0, import_react7.useState)(false);
+  const closeOptions = (0, import_react7.useCallback)(() => {
+    setOpen(false);
+  }, []);
+  const selectOption = (0, import_react7.useCallback)((id) => {
+    if (id === "switcher" || id === "workspace" || id === "workspace-tree" || id === "flat") onGroupPick(id);
+    else if (id === "manual" || id === "updated") onOrderPick(id);
+    else if (id === "hide-archived") onArchivedFilterPick("default");
+    else if (id === "show-archived") onArchivedFilterPick("show");
+    else if (id === "only-archived") onArchivedFilterPick("only");
+    setOpen(false);
+  }, [onArchivedFilterPick, onGroupPick, onOrderPick]);
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    import_client7.Menu,
+    {
+      open,
+      onClose: closeOptions,
+      items: [
+        { type: "label", id: "group-by", text: t("groupBy.label") },
+        { id: "switcher", label: t("groupBy.switcher"), icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconFolderOpenRegular, {}) },
+        { id: "workspace", label: t("groupBy.workspace"), icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconFolderCloseRegular, {}) },
+        { id: "workspace-tree", label: t("groupBy.workspaceTree"), icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconWorkspaceTreeOutlineRegular, {}) },
+        { id: "flat", label: t("groupBy.flat"), icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconFlatListOutlineRegular, {}) },
+        { type: "separator", id: "order-by-separator" },
+        { type: "label", id: "order-by", text: t("orderBy.label") },
+        { id: "manual", label: t("orderBy.manual"), icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconChevronsUpDownOutlineRegular, {}) },
+        { id: "updated", label: t("orderBy.updated"), icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconClockOutlineRegular, {}) },
+        { type: "separator", id: "archived-filter-separator" },
+        { type: "label", id: "filter-by", text: t("filterBy.label") },
+        { id: "hide-archived", label: t("viewOptions.hideArchived"), icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconArchiveOffOutlineRegular, {}) },
+        { id: "show-archived", label: t("viewOptions.showArchived"), icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconQueueOutlineRegular, {}) },
+        { id: "only-archived", label: t("viewOptions.onlyArchived"), icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconArchiveCheckOutlineRegular, {}) }
+      ],
+      selectedIds: [
+        groupBy,
+        orderBy,
+        { default: "hide-archived", show: "show-archived", only: "only-archived" }[archivedFilter]
+      ],
+      onSelect: selectOption,
+      align: "end",
+      dense: true,
+      listClassName: WorkspaceBrowser_default.viewOptionsMenu,
+      portal: true,
+      anchor: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.Tooltip, { label: t("viewOptions.label"), side: "bottom", delayMs: 500, portal: true, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        "button",
+        {
+          type: "button",
+          className: clsx_default(WorkspaceBrowser_default.iconButton, WorkspaceBrowser_default.wide),
+          "aria-label": t("viewOptions.label"),
+          onClick: () => {
+            setOpen((v) => !v);
+          },
+          children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconSlidersTwoOutlineRegular, {})
+        }
+      ) })
+    }
+  );
+}
+function sessionDragOrder2(order, rows, drag, over) {
+  const source = rows.find((row) => row.id === drag.sessionId);
+  const target = rows.find((row) => row.id === over.id);
+  if (source === void 0 || target === void 0 || source.blank || source.pinned !== drag.pinned || target.pinned !== drag.pinned || source.id === target.id || !order.includes(source.id)) return;
+  const section = rows.filter((row) => row.pinned === drag.pinned);
+  const sourceIndex = section.findIndex((row) => row.id === source.id);
+  const withoutSource = section.filter((row) => row.id !== source.id);
+  const insertAt = withoutSource.findIndex((row) => row.id === target.id) + (over.half === "after" ? 1 : 0);
+  if (insertAt === sourceIndex) return;
+  const next = order.filter((id) => id !== source.id);
+  const targetIndex = next.indexOf(target.id);
+  if (targetIndex === -1) return;
+  next.splice(targetIndex + (over.half === "after" ? 1 : 0), 0, source.id);
+  return pinCurrentBlank(next, rows.find((row) => row.blank)?.id);
+}
+function workspaceGroupHalf(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  return e.clientY < rect.top + rect.height / 2 ? "before" : "after";
+}
+function EmptySessions({ rowState, onLeaveArchivedOnly, t }) {
+  const archivedOnly = rowState.archivedFilter === "only";
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: WorkspaceBrowser_default.emptyState, "data-row-key": "empty", children: [
+    archivedOnly ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconArchiveOutlineRegular, { size: 24 }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconQueueOutlineRegular, { size: 24 }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { children: archivedOnly ? t("empty.noneArchived") : t("empty.none") }),
+    archivedOnly && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: WorkspaceBrowser_default.emptyAction, onClick: onLeaveArchivedOnly, children: t("empty.viewOthers") })
+  ] });
+}
+function withinGroupOf(parents, key, root) {
+  for (let owner = key; owner !== void 0; owner = parents.get(owner)) {
+    if (owner === root) return true;
+  }
+  return false;
+}
+function GroupProjectRow({ group, parents, dropWatermarks, setGroupExpanded, startSession, ...rest }) {
+  const toggle = (0, import_react7.useCallback)(() => {
+    if (group.expanded) dropWatermarks((key) => withinGroupOf(parents, key, group.key));
+    setGroupExpanded(group.key, !group.expanded);
+  }, [dropWatermarks, group.expanded, group.key, parents, setGroupExpanded]);
+  const create = (0, import_react7.useCallback)((workspaceId) => {
+    setGroupExpanded(group.key, true);
+    startSession(workspaceId);
+  }, [group.key, setGroupExpanded, startSession]);
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ProjectRowItem, { ...rest, group, onToggle: toggle, onCreate: create });
+}
+function SessionTree({
+  list,
+  useSessionStatus,
+  startSession,
+  open,
+  workspaces,
+  ungroupedSessionIds,
+  rowState,
+  sessionAppearance,
+  onLeaveArchivedOnly,
+  workspaceReady,
+  animationResetKey,
+  usePanelInfo,
+  useSessionAccess,
+  useWorkspaceAccess,
+  onSessionRenameRequest,
+  renderSlot,
+  renderFactorySlot,
+  useContextMenuOpener,
+  useContextMenu,
+  insertWorkspaceBefore,
+  nestWorkspaces,
+  groupExpansion,
+  setGroupExpanded,
+  setSessionOrder,
+  home,
+  t,
+  revealSessionId,
+  onSessionRevealed,
+  shortcuts
+}) {
+  const panelActive = usePanelInfo((info) => info.activePanelId !== null);
+  const statuses = useSessionStatus((s) => s);
+  const current2 = panelActive ? void 0 : currentRowSessionId(list);
+  const revealGroup = revealSessionId === void 0 || !workspaceReady ? void 0 : owningGroupKey(workspaces, revealSessionId);
+  const revealSession = (0, import_react7.useCallback)((node) => {
+    onSessionRevealed(node.id);
+  }, [onSessionRevealed]);
+  const [storedWatermarks, setStoredWatermarks] = (0, import_react7.useState)({});
+  const [watermarkMotionKey, setWatermarkMotionKey] = (0, import_react7.useState)(0);
+  const [drag, setDrag] = (0, import_react7.useState)(null);
+  const sessionDropCommitted = (0, import_react7.useRef)(false);
+  const [workspaceDrag, setWorkspaceDrag] = (0, import_react7.useState)(null);
+  const workspaceDropCommitted = (0, import_react7.useRef)(false);
+  const nativeDragActive = drag !== null || workspaceDrag !== null;
+  useNativeDragAcceptance(nativeDragActive);
+  const currentGroup = current2 === void 0 || !workspaceReady ? void 0 : owningGroupKey(workspaces, current2);
+  (0, import_react7.useEffect)(() => {
+    if (current2 === void 0 || currentGroup === void 0 || Object.hasOwn(groupExpansion, currentGroup)) return;
+    setGroupExpanded(currentGroup, true);
+  }, [current2, currentGroup, setGroupExpanded, groupExpansion]);
+  const parents = (0, import_react7.useMemo)(() => {
+    if (!nestWorkspaces) return /* @__PURE__ */ new Map();
+    const keysByPath = new Map(workspaces.map((workspace) => [workspace.path, workspace.workspaceId]));
+    const paths = [...keysByPath.keys()];
+    return new Map(workspaces.map((workspace) => {
+      const path = owningParentFolder(workspace.path, paths);
+      return [workspace.workspaceId, path === void 0 ? void 0 : keysByPath.get(path)];
+    }));
+  }, [nestWorkspaces, workspaces]);
+  const currentAncestors = (0, import_react7.useMemo)(() => {
+    const keys = /* @__PURE__ */ new Set();
+    for (let key = currentGroup === void 0 ? void 0 : parents.get(currentGroup); key !== void 0; key = parents.get(key)) {
+      keys.add(key);
+    }
+    return keys;
+  }, [currentGroup, parents]);
+  const expandedGroups = (0, import_react7.useMemo)(() => {
+    const ancestorKeys = new Set(parents.values());
+    return [...workspaces.map((workspace) => workspace.workspaceId), UNGROUPED_KEY].filter((key) => groupExpansion[key] ?? ancestorKeys.has(key));
+  }, [groupExpansion, parents, workspaces]);
+  const groups = (0, import_react7.useMemo)(
+    () => deriveGroups(list, workspaces, rowState, statuses, {
+      expandedGroups,
+      ungroupedOrder: ungroupedSessionIds
+    }),
+    [list, workspaces, rowState, statuses, expandedGroups, ungroupedSessionIds]
+  );
+  (0, import_react7.useEffect)(() => {
+    for (let key = revealGroup; key !== void 0; key = parents.get(key)) {
+      if (groupExpansion[key] === false || key === revealGroup && groupExpansion[key] !== true) {
+        setGroupExpanded(key, true);
+      }
+    }
+  }, [groupExpansion, parents, revealGroup, setGroupExpanded]);
+  const baselines = new Map(groups.map((group) => [group.key, Math.max(SESSION_WATERMARK_BASE, requiredWatermark(
+    group.sessions,
+    current2,
+    group.key === revealGroup ? revealSessionId : void 0
+  ))]));
+  const foldedKeys = new Set(groups.filter((group) => !group.expanded).map((group) => group.key));
+  const underFoldedAncestor = (key) => {
+    for (let owner = parents.get(key); owner !== void 0; owner = parents.get(owner)) {
+      if (foldedKeys.has(owner)) return true;
+    }
+    return false;
+  };
+  const requiredWatermarks = new Map([...baselines].filter(([key]) => !underFoldedAncestor(key)));
+  const sessionWatermarks = raiseWatermarks(storedWatermarks, requiredWatermarks);
+  if (sessionWatermarks !== storedWatermarks) setStoredWatermarks((marks) => raiseWatermarks(marks, requiredWatermarks));
+  const dropWatermarks = (0, import_react7.useCallback)((drop) => {
+    if (!Object.keys(storedWatermarks).some(drop)) return;
+    setStoredWatermarks((marks) => Object.fromEntries(Object.entries(marks).filter(([key]) => !drop(key))));
+    setWatermarkMotionKey((key) => key + 1);
+  }, [storedWatermarks]);
+  const now = Date.now();
+  const commitSessionDrag = (activeDrag, over) => {
+    if (sessionDropCommitted.current) return;
+    sessionDropCommitted.current = true;
+    setDrag(null);
+    const group = groups.find((candidate) => candidate.key === activeDrag.accountKey);
+    if (group === void 0) return;
+    if (over.id === activeDrag.sessionId) return;
+    const accountSessionIds = activeDrag.accountKey === UNGROUPED_KEY ? ungroupedSessionIds : workspaces.find((workspace) => workspace.workspaceId === activeDrag.accountKey)?.sessionIds;
+    if (accountSessionIds === void 0) return;
+    const renderedSessions = watermarkRows(group.sessions, sessionWatermarks[group.key] ?? SESSION_WATERMARK_BASE).rows;
+    const nextOrder = sessionDragOrder2(accountSessionIds, renderedSessions, activeDrag, over);
+    if (nextOrder !== void 0) setSessionOrder(activeDrag.accountKey, nextOrder);
+  };
+  const commitWorkspaceDrag = (activeDrag, over) => {
+    if (workspaceDropCommitted.current) return;
+    workspaceDropCommitted.current = true;
+    setWorkspaceDrag(null);
+    const owner = parents.get(activeDrag.workspaceId);
+    const siblings = workspaces.filter((workspace) => parents.get(workspace.workspaceId) === owner);
+    const rowIndex = siblings.findIndex((workspace) => workspace.workspaceId === over.id);
+    if (rowIndex === -1) return;
+    const anchor = over.half === "before" ? over.id : siblings[rowIndex + 1]?.workspaceId;
+    if (anchor === activeDrag.workspaceId) return;
+    const sourceIndex = siblings.findIndex((workspace) => workspace.workspaceId === activeDrag.workspaceId);
+    const anchorIndex = anchor === void 0 ? siblings.length : siblings.findIndex((workspace) => workspace.workspaceId === anchor);
+    if (sourceIndex !== -1 && (anchorIndex === sourceIndex || anchorIndex === sourceIndex + 1)) return;
+    insertWorkspaceBefore(activeDrag.workspaceId, anchor).catch((reason) => {
+      console.warn("workspace reorder rejected:", reason);
     });
-  }, [color, icon, request2.sessionId, save, settle]);
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-    import_client4.Modal,
+  };
+  const childrenByParent = (0, import_react7.useMemo)(() => {
+    const rendered = new Set(groups.map((group) => group.key));
+    const children = /* @__PURE__ */ new Map();
+    for (const group of groups) {
+      let parent = parents.get(group.key);
+      while (parent !== void 0 && !rendered.has(parent)) parent = parents.get(parent);
+      const siblings = children.get(parent);
+      if (siblings === void 0) children.set(parent, [group]);
+      else siblings.push(group);
+    }
+    return children;
+  }, [groups, parents]);
+  const rootGroups = childrenByParent.get(void 0) ?? [];
+  const workspaceDropAtListStart = rootGroups[0]?.workspaceId !== void 0 && workspaceDrag?.over?.id === rootGroups[0].workspaceId && workspaceDrag.over.half === "before";
+  const rowKeys = groups.length === 0 ? ["empty"] : [];
+  const renderGroup = (group, depth) => {
+    const workspaceId = group.workspaceId;
+    const children = childrenByParent.get(group.key) ?? [];
+    const compatibleDrag = workspaceDrag !== null && parents.get(workspaceDrag.workspaceId) === parents.get(group.key);
+    const watermark = sessionWatermarks[group.key] ?? SESSION_WATERMARK_BASE;
+    const collapsed = watermarkRows(group.sessions, baselines.get(group.key) ?? SESSION_WATERMARK_BASE);
+    const visible = watermarkRows(group.sessions, watermark);
+    const sessionsExpanded = visible.hiddenCount === 0;
+    rowKeys.push(`workspace:${group.key}`);
+    const childRows = group.expanded ? children.map((child) => renderGroup(child, depth + 1)) : [];
+    const sessions = visible.rows;
+    for (const node of sessions) rowKeys.push(`session:${node.id}`);
+    if (collapsed.hiddenCount > 0) rowKeys.push(`overflow:${group.key}`);
+    const workspaceMarker = workspaceId !== void 0 && workspaceDrag?.over?.id === workspaceId ? workspaceDrag.over.half : null;
+    const workspaceDragProps = workspaceId === void 0 ? void 0 : {
+      start: () => {
+        workspaceDropCommitted.current = false;
+        setWorkspaceDrag({ workspaceId, over: null });
+      },
+      end: () => {
+        if (workspaceDrag?.over !== null && workspaceDrag?.over !== void 0) {
+          commitWorkspaceDrag(workspaceDrag, workspaceDrag.over);
+        } else {
+          setWorkspaceDrag(null);
+        }
+        workspaceDropCommitted.current = false;
+      }
+    };
+    const hoverWorkspace = workspaceId === void 0 || !compatibleDrag ? void 0 : (half) => {
+      setWorkspaceDrag((active) => active === null ? active : { ...active, over: { id: workspaceId, half } });
+    };
+    const dropWorkspace = workspaceId === void 0 || !compatibleDrag ? void 0 : (half) => {
+      commitWorkspaceDrag(workspaceDrag, { id: workspaceId, half });
+    };
+    return (
+      // Group section: header, descendant Workspaces, and own Session rows. The
+      // inter-group breathing room is the section's own margin
+      // (WorkspaceBrowser.module.css).
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+        "div",
+        {
+          style: { "--dsh-workspace-indent": `${depth * 12}px` },
+          className: clsx_default(
+            WorkspaceBrowser_default.groupSection,
+            workspaceMarker === "before" && WorkspaceBrowser_default.workspaceDropBefore,
+            workspaceMarker === "after" && WorkspaceBrowser_default.workspaceDropAfter
+          ),
+          onDragOver: workspaceDrag === null ? void 0 : (e) => {
+            e.preventDefault();
+            if (hoverWorkspace === void 0 && parents.get(group.key) !== void 0) return;
+            e.stopPropagation();
+            if (hoverWorkspace === void 0) {
+              e.dataTransfer.dropEffect = "none";
+              if (workspaceDrag.over !== null) setWorkspaceDrag({ ...workspaceDrag, over: null });
+            } else {
+              e.dataTransfer.dropEffect = "move";
+              hoverWorkspace(workspaceGroupHalf(e));
+            }
+          },
+          onDrop: workspaceDrag === null ? void 0 : (e) => {
+            e.preventDefault();
+            if (dropWorkspace === void 0 && parents.get(group.key) !== void 0) return;
+            e.stopPropagation();
+            if (dropWorkspace === void 0) {
+              workspaceDropCommitted.current = true;
+              setWorkspaceDrag(null);
+            } else {
+              dropWorkspace(workspaceGroupHalf(e));
+            }
+          },
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+              GroupProjectRow,
+              {
+                newShortcut: shortcuts.find((row) => row.id === "session.new"),
+                group,
+                renderFactorySlot,
+                useContextMenu,
+                useContextMenuOpener,
+                useWorkspaceAccess,
+                containsCurrentDescendant: currentAncestors.has(group.key),
+                home,
+                t,
+                parents,
+                dropWatermarks,
+                setGroupExpanded,
+                startSession,
+                drag: workspaceDragProps
+              }
+            ),
+            childRows.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { role: "group", children: childRows }),
+            sessions.map((node) => {
+              const sameGroupDrag = drag !== null && drag.accountKey === group.key;
+              const compatibleTarget = sameGroupDrag && drag.pinned === node.pinned;
+              const normalizeHalf = (half) => node.blank ? "after" : half;
+              const dragProps = {
+                start: () => {
+                  sessionDropCommitted.current = false;
+                  setDrag({ accountKey: group.key, sessionId: node.id, pinned: node.pinned, over: null });
+                },
+                active: compatibleTarget,
+                marker: sameGroupDrag && drag.over?.id === node.id ? drag.over.half : null,
+                hover: (half) => {
+                  setDrag((d) => d === null ? d : {
+                    ...d,
+                    over: { id: node.id, half: normalizeHalf(half) }
+                  });
+                },
+                drop: (half) => {
+                  if (drag === null) return;
+                  commitSessionDrag(drag, { id: node.id, half: normalizeHalf(half) });
+                },
+                end: (claimed) => {
+                  if (!claimed && drag?.over !== null && drag?.over !== void 0) commitSessionDrag(drag, drag.over);
+                  else setDrag(null);
+                  sessionDropCommitted.current = false;
+                }
+              };
+              return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+                SessionNodeItem,
+                {
+                  node,
+                  currentId: current2,
+                  now,
+                  onOpen: open,
+                  onRenameRequest: onSessionRenameRequest,
+                  appearance: sessionAppearance[node.id],
+                  renderSlot,
+                  renderFactorySlot,
+                  useContextMenu,
+                  useContextMenuOpener,
+                  onReveal: node.id === revealSessionId && group.key === revealGroup ? revealSession : void 0,
+                  drag: dragProps,
+                  home,
+                  useSessionAccess,
+                  t
+                },
+                node.id
+              );
+            }),
+            collapsed.hiddenCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+              "button",
+              {
+                type: "button",
+                className: WorkspaceBrowser_default.sessionOverflowButton,
+                "data-row-key": `overflow:${group.key}`,
+                "aria-expanded": sessionsExpanded,
+                onClick: () => {
+                  if (sessionsExpanded) {
+                    dropWatermarks((key) => key === group.key);
+                    return;
+                  }
+                  setStoredWatermarks((marks) => ({
+                    ...marks,
+                    [group.key]: visible.hiddenCount <= SESSION_WATERMARK_BASE ? Infinity : watermark + SESSION_WATERMARK_BASE
+                  }));
+                  setWatermarkMotionKey((key) => key + 1);
+                },
+                children: sessionsExpanded ? t("sessions.collapse") : t("sessions.expand", { n: visible.hiddenCount })
+              }
+            )
+          ]
+        },
+        group.key
+      )
+    );
+  };
+  const groupRows = rootGroups.map((group) => renderGroup(group, 0));
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_client7.HoverCardGroup, { className: clsx_default(WorkspaceBrowser_default.treeBody, WorkspaceBrowser_default.wide), children: [
+    workspaceDropAtListStart && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: WorkspaceBrowser_default.listTopDropIndicator, "aria-hidden": "true" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+      import_client7.AnimatedRows,
+      {
+        className: clsx_default(WorkspaceBrowser_default.list, workspaceDropAtListStart && WorkspaceBrowser_default.listTopDropActive),
+        role: "tree",
+        label: t("section.sessions"),
+        rowKeys,
+        ready: list.phase === "ready" && workspaceReady && !nativeDragActive,
+        resetKey: JSON.stringify([animationResetKey, watermarkMotionKey]),
+        children: [
+          groups.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(EmptySessions, { rowState, onLeaveArchivedOnly, t }),
+          groupRows
+        ]
+      }
+    )
+  ] });
+}
+function FlatList({
+  list,
+  sessionIds,
+  rowState,
+  sessionAppearance,
+  onLeaveArchivedOnly,
+  useSessionStatus,
+  useSessionAccess,
+  open,
+  onSessionRenameRequest,
+  usePanelInfo,
+  setSessionOrder,
+  workspaceReady,
+  animationResetKey,
+  revealSessionId,
+  onSessionRevealed,
+  renderSlot,
+  renderFactorySlot,
+  useContextMenuOpener,
+  useContextMenu,
+  home,
+  t
+}) {
+  const revealSession = (0, import_react7.useCallback)((node) => {
+    onSessionRevealed(node.id);
+  }, [onSessionRevealed]);
+  const panelActive = usePanelInfo((info) => info.activePanelId !== null);
+  const statuses = useSessionStatus((s) => s);
+  const rows = (0, import_react7.useMemo)(
+    () => deriveFlat(list, sessionIds, rowState, statuses),
+    [list, sessionIds, rowState, statuses]
+  );
+  const [drag, setDrag] = (0, import_react7.useState)(null);
+  const dropCommitted = (0, import_react7.useRef)(false);
+  useNativeDragAcceptance(drag !== null);
+  const currentId = panelActive ? void 0 : currentRowSessionId(list);
+  const commitDrag = (activeDrag, over) => {
+    if (dropCommitted.current) return;
+    dropCommitted.current = true;
+    setDrag(null);
+    const nextOrder = sessionDragOrder2(sessionIds, rows, activeDrag, over);
+    if (nextOrder !== void 0) setSessionOrder(FLAT_SESSION_ORDER_KEY, nextOrder);
+  };
+  const now = Date.now();
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.HoverCardGroup, { className: clsx_default(WorkspaceBrowser_default.treeBody, WorkspaceBrowser_default.wide), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+    import_client7.AnimatedRows,
+    {
+      className: clsx_default(WorkspaceBrowser_default.list, WorkspaceBrowser_default.flatList),
+      role: "tree",
+      label: t("section.sessions"),
+      rowKeys: rows.length === 0 ? ["empty"] : rows.map((row) => `session:${row.id}`),
+      ready: list.phase === "ready" && workspaceReady && drag === null,
+      resetKey: animationResetKey,
+      children: [
+        rows.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(EmptySessions, { rowState, onLeaveArchivedOnly, t }),
+        rows.map((node) => {
+          const active = drag !== null && drag.pinned === node.pinned;
+          const normalizeHalf = (half) => node.blank ? "after" : half;
+          return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+            SessionNodeItem,
+            {
+              node,
+              currentId,
+              now,
+              onOpen: open,
+              onRenameRequest: onSessionRenameRequest,
+              appearance: sessionAppearance[node.id],
+              renderSlot,
+              renderFactorySlot,
+              useContextMenu,
+              useContextMenuOpener,
+              onReveal: node.id === revealSessionId ? revealSession : void 0,
+              useSessionAccess,
+              drag: {
+                start: () => {
+                  dropCommitted.current = false;
+                  setDrag({ accountKey: FLAT_SESSION_ORDER_KEY, sessionId: node.id, pinned: node.pinned, over: null });
+                },
+                active,
+                marker: active && drag.over?.id === node.id ? drag.over.half : null,
+                hover: (half) => {
+                  setDrag((current2) => current2 === null ? current2 : {
+                    ...current2,
+                    over: { id: node.id, half: normalizeHalf(half) }
+                  });
+                },
+                drop: (half) => {
+                  if (drag !== null) commitDrag(drag, { id: node.id, half: normalizeHalf(half) });
+                },
+                end: (claimed) => {
+                  if (!claimed && drag?.over !== null && drag?.over !== void 0) commitDrag(drag, drag.over);
+                  else setDrag(null);
+                  dropCommitted.current = false;
+                }
+              },
+              home,
+              t
+            },
+            node.id
+          );
+        })
+      ]
+    }
+  ) });
+}
+function SearchResults({
+  useSessions,
+  useSessionStatus,
+  open,
+  onUnarchive,
+  workspaces,
+  archivedSessionIds,
+  archivedFilter,
+  query,
+  remote,
+  resultLimit,
+  usePanelInfo,
+  useSessionAccess,
+  t
+}) {
+  const panelActive = usePanelInfo((info) => info.activePanelId !== null);
+  const list = useSessions((s) => s);
+  const statuses = useSessionStatus((s) => s);
+  const currentRemote = remote.query === query ? remote : { query, status: "loading", items: [], hasMore: false };
+  const [built, setBuilt] = (0, import_react7.useState)(() => ({
+    list,
+    workspaces,
+    archivedSessionIds,
+    archivedFilter,
+    index: sessionSearchIndex(list, workspaces, archivedSessionIds, archivedFilter)
+  }));
+  let index = built.index;
+  if (built.list !== list || built.workspaces !== workspaces || built.archivedSessionIds !== archivedSessionIds || built.archivedFilter !== archivedFilter) {
+    index = sessionSearchIndex(list, workspaces, archivedSessionIds, archivedFilter, built.index);
+    setBuilt({ list, workspaces, archivedSessionIds, archivedFilter, index });
+  }
+  const results = (0, import_react7.useMemo)(
+    () => deriveSearchResults(
+      list,
+      workspaces,
+      query,
+      archivedSessionIds,
+      archivedFilter,
+      statuses,
+      currentRemote,
+      resultLimit,
+      index
+    ),
+    [list, workspaces, query, archivedSessionIds, archivedFilter, statuses, currentRemote, resultLimit, index]
+  );
+  const pending = currentRemote.status === "loading";
+  const currentId = panelActive ? void 0 : currentRowSessionId(list);
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: clsx_default(WorkspaceBrowser_default.treeBody, WorkspaceBrowser_default.wide), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: WorkspaceBrowser_default.list, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: WorkspaceBrowser_default.searchTree, role: "tree", "aria-label": t("search.results.aria"), children: results.items.map((result) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      SearchResultItem,
+      {
+        result,
+        currentId,
+        onOpen: open,
+        onUnarchive,
+        useSessionAccess,
+        t
+      },
+      result.id
+    )) }),
+    pending && /* Two skeleton rows on an empty list, one when local matches already
+       show and only the content hits are outstanding. */
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { role: "status", "aria-label": t("search.pending"), children: (results.items.length === 0 ? [0, 1] : [0]).map((i) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: WorkspaceBrowser_default.skeletonRow, "aria-hidden": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: WorkspaceBrowser_default.skeletonDot }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: WorkspaceBrowser_default.skeletonBars, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: WorkspaceBrowser_default.skeletonBar }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: clsx_default(WorkspaceBrowser_default.skeletonBar, WorkspaceBrowser_default.skeletonBarWide) })
+      ] })
+    ] }, i)) }),
+    !pending && results.items.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: WorkspaceBrowser_default.empty, children: t("search.noMatches") }),
+    results.hasMore && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: WorkspaceBrowser_default.searchStatus, children: t("search.hasMore", { n: resultLimit }) })
+  ] }) });
+}
+function WorkspaceBrowser2({
+  wide,
+  usePanelInfo,
+  expandSidebar,
+  useSectionScroller,
+  useSessions,
+  useSessionStatus,
+  useSessionAccess,
+  useWorkspaceAccess,
+  useWorkspaces,
+  useStore,
+  actions,
+  startSession,
+  togglePin,
+  open,
+  requestSessionRename,
+  notifyArchivedNotOpenable,
+  renameWorkspace,
+  useWorkspaceActionRequest,
+  settleWorkspaceAction,
+  useSessionAppearanceRequest,
+  settleSessionAppearance,
+  setSessionAppearance,
+  deleteWorkspace,
+  insertWorkspaceBefore,
+  unarchiveSession,
+  createWorkspace,
+  searchSessions,
+  searchResultLimit,
+  useDirectoryFlow,
+  useHostInfo,
+  useShortcuts,
+  useWorkspaceShortcuts,
+  requestSearch,
+  requestAddWorkspace,
+  closeAddWorkspace,
+  setDirectoryBusy,
+  renderSlot,
+  renderFactorySlot,
+  useContextMenuOpener,
+  useContextMenu,
+  listIssues,
+  openIssuesPanel,
+  setWorkspaceIcon,
+  t
+}) {
+  const home = useHostInfo((info) => info.home);
+  const shortcuts = useShortcuts((rows) => rows);
+  const searchShortcut = shortcuts.find((row) => row.id === "session.search");
+  const addShortcut = shortcuts.find((row) => row.id === "workspace.add");
+  const shortcutState = useWorkspaceShortcuts((state2) => state2);
+  const list = useSessions((state2) => state2);
+  const storedWorkspaces = useWorkspaces((state2) => state2.items);
+  const defaultWorkspaceName = t("workspace.defaultName");
+  const workspaces = (0, import_react7.useMemo)(
+    () => storedWorkspaces.map((workspace) => ({
+      ...workspace,
+      title: workspaceDisplayTitle(workspace.title, defaultWorkspaceName)
+    })),
+    [storedWorkspaces, defaultWorkspaceName]
+  );
+  const workspacePhase = useWorkspaces((state2) => state2.phase);
+  const workspaceStreamState = useWorkspaces((state2) => state2.state);
+  const archivedSessionIds = useWorkspaces((state2) => state2.archivedSessionIds);
+  const pinnedSessionIds = useWorkspaces((state2) => state2.pinnedSessionIds);
+  const sessionIssues = useWorkspaces((state2) => state2.sessionIssues ?? {});
+  const sessionAppearance = useWorkspaces((state2) => state2.sessionAppearance ?? {});
+  const directoryFlowAvailable = useDirectoryFlow((occupied) => occupied);
+  const groupBy = useStore((s) => s.groupBy);
+  const activeWorkspaceKey = useStore((s) => s.activeWorkspaceKey ?? ALL_WORKSPACES_KEY);
+  const orderBy = useStore((s) => s.orderBy);
+  const archivedFilter = useStore((s) => s.archivedFilter ?? "default");
+  const groupExpansion = useStore((s) => s.groupExpansion);
+  const sessionOrderByAccount = useStore((s) => s.sessionOrderByAccount);
+  const guardedOpen = (0, import_react7.useCallback)((sessionId) => {
+    if (archivedSessionIds.includes(sessionId)) {
+      notifyArchivedNotOpenable();
+      return;
+    }
+    open(sessionId);
+  }, [archivedSessionIds, notifyArchivedNotOpenable, open]);
+  const leaveArchivedOnly = (0, import_react7.useCallback)(() => {
+    actions.setArchivedFilter("default");
+  }, [actions]);
+  const workspaceReady = workspacePhase === "ready" && workspaceStreamState !== "loading";
+  const now = Date.now();
+  const currentRowId = currentRowSessionId(list);
+  const currentBlank = currentRowId !== void 0 && list.byId[currentRowId]?.blank === true ? currentRowId : void 0;
+  const ungroupedMemberIds = (0, import_react7.useMemo)(() => {
+    const accounted = new Set(workspaces.flatMap((workspace) => workspace.sessionIds));
+    return list.ids.filter((id) => list.byId[id] !== void 0 && !accounted.has(id));
+  }, [list, workspaces]);
+  const orderState = (0, import_react7.useMemo)(
+    () => ({ pinnedSessionIds, archivedSessionIds }),
+    [archivedSessionIds, pinnedSessionIds]
+  );
+  const rowState = (0, import_react7.useMemo)(
+    () => ({ ...orderState, archivedFilter }),
+    [orderState, archivedFilter]
+  );
+  const flatMemberIds = (0, import_react7.useMemo)(() => sessionMemberIds(list), [list]);
+  const orderedWorkspaces = (0, import_react7.useMemo)(() => workspaces.map((workspace) => {
+    const memberIds = workspace.sessionIds;
+    const baseOrder = orderBy === "updated" ? orderByRecency(memberIds, list.byId) : reconcileManualOrder(memberIds, sessionOrderByAccount[workspace.workspaceId], list.byId, orderState);
+    return {
+      ...workspace,
+      sessionIds: pinCurrentBlank(
+        baseOrder,
+        currentBlank !== void 0 && memberIds.includes(currentBlank) ? currentBlank : void 0
+      )
+    };
+  }), [currentBlank, list.byId, orderBy, orderState, sessionOrderByAccount, workspaces]);
+  const orderedUngroupedSessionIds = (0, import_react7.useMemo)(() => {
+    const baseOrder = orderBy === "updated" ? orderByRecency(ungroupedMemberIds, list.byId) : reconcileManualOrder(ungroupedMemberIds, sessionOrderByAccount[UNGROUPED_KEY], list.byId, orderState);
+    return pinCurrentBlank(
+      baseOrder,
+      currentBlank !== void 0 && ungroupedMemberIds.includes(currentBlank) ? currentBlank : void 0
+    );
+  }, [currentBlank, list.byId, orderBy, orderState, sessionOrderByAccount, ungroupedMemberIds]);
+  const orderedFlatSessionIds = (0, import_react7.useMemo)(() => {
+    const baseOrder = orderBy === "updated" ? orderByRecency(flatMemberIds, list.byId) : reconcileManualOrder(flatMemberIds, sessionOrderByAccount[FLAT_SESSION_ORDER_KEY], list.byId, orderState);
+    return pinCurrentBlank(
+      baseOrder,
+      currentBlank !== void 0 && flatMemberIds.includes(currentBlank) ? currentBlank : void 0
+    );
+  }, [currentBlank, flatMemberIds, list.byId, orderBy, orderState, sessionOrderByAccount]);
+  const activeSessionOrders = (0, import_react7.useMemo)(() => Object.fromEntries([
+    ...orderedWorkspaces.map((workspace) => [workspace.workspaceId, workspace.sessionIds]),
+    [UNGROUPED_KEY, orderedUngroupedSessionIds],
+    [FLAT_SESSION_ORDER_KEY, orderedFlatSessionIds]
+  ]), [orderedFlatSessionIds, orderedUngroupedSessionIds, orderedWorkspaces]);
+  (0, import_react7.useEffect)(() => {
+    if (workspacePhase !== "ready") return;
+    actions.retainAccountKeys([
+      UNGROUPED_KEY,
+      FLAT_SESSION_ORDER_KEY,
+      ...workspaces.map((workspace) => workspace.workspaceId)
+    ]);
+  }, [actions.retainAccountKeys, workspacePhase, workspaces]);
+  (0, import_react7.useEffect)(() => {
+    if (list.phase !== "ready" || workspaceReady || orderBy !== "manual" || currentBlank === void 0) return;
+    const changed = {};
+    for (const [key, ids] of Object.entries(activeSessionOrders)) {
+      if (key !== FLAT_SESSION_ORDER_KEY && workspacePhase !== "ready") continue;
+      const saved = sessionOrderByAccount[key] ?? [];
+      if (ids[0] !== currentBlank || saved[0] === currentBlank) continue;
+      changed[key] = [currentBlank, ...saved.filter((id) => id !== currentBlank)];
+    }
+    if (Object.keys(changed).length > 0) actions.syncSessionOrders(changed);
+  }, [
+    actions.syncSessionOrders,
+    activeSessionOrders,
+    currentBlank,
+    list.phase,
+    orderBy,
+    sessionOrderByAccount,
+    workspacePhase,
+    workspaceReady
+  ]);
+  (0, import_react7.useEffect)(() => {
+    if (list.phase !== "ready" || !workspaceReady || orderBy !== "manual" || currentBlank === void 0) return;
+    const moved = Object.entries(activeSessionOrders).some(([key, ids]) => ids[0] === currentBlank && sessionOrderByAccount[key]?.[0] !== currentBlank);
+    if (moved) actions.syncSessionOrders(activeSessionOrders);
+  }, [
+    actions.syncSessionOrders,
+    activeSessionOrders,
+    currentBlank,
+    list.phase,
+    orderBy,
+    sessionOrderByAccount,
+    workspaceReady
+  ]);
+  const saveSessionOrder = (0, import_react7.useCallback)((accountKey, order) => {
+    actions.setSessionOrder(accountKey, order, activeSessionOrders);
+  }, [actions, activeSessionOrders]);
+  const [query, setQuery] = (0, import_react7.useState)("");
+  const [searchExpanded, setSearchExpanded] = (0, import_react7.useState)(false);
+  const [searchSpacingMotionEnabled, setSearchSpacingMotionEnabled] = (0, import_react7.useState)(false);
+  const [searchOnExpand, setSearchOnExpand] = (0, import_react7.useState)(false);
+  const [lastSearchRequest, setLastSearchRequest] = (0, import_react7.useState)(0);
+  if (lastSearchRequest !== shortcutState.searchRequest) {
+    setLastSearchRequest(shortcutState.searchRequest);
+    if (shortcutState.searchRequest !== 0) {
+      setSearchExpanded(true);
+      setSearchSpacingMotionEnabled(wide);
+      if (!wide) setSearchOnExpand(true);
+    }
+  }
+  if (!wide && searchSpacingMotionEnabled) setSearchSpacingMotionEnabled(false);
+  const changeSearchExpanded = (0, import_react7.useCallback)((expanded) => {
+    setSearchSpacingMotionEnabled(wide);
+    setSearchExpanded(expanded);
+  }, [wide]);
+  const [revealSessionId, setRevealSessionId] = (0, import_react7.useState)(void 0);
+  const normalizedQuery = sanitizeSearchQuery(query).trim();
+  const [remoteSearch, setRemoteSearch] = (0, import_react7.useState)({
+    query: "",
+    status: "idle",
+    items: [],
+    hasMore: false
+  });
+  const searchRoot = (0, import_react7.useRef)(null);
+  const searchInput = (0, import_react7.useRef)(null);
+  const { bindScrollerRef } = useSectionScroller();
+  const focusSearch = (0, import_react7.useCallback)(() => {
+    searchInput.current?.focus({ preventScroll: true });
+  }, []);
+  const wsPickerOpen = shortcutState.addRequested;
+  const wsPlusRef = (0, import_react7.useRef)(null);
+  const workspaceActionRequest = useWorkspaceActionRequest((value) => value);
+  const sessionAppearanceRequest = useSessionAppearanceRequest((value) => value);
+  const openSearchResult = (0, import_react7.useCallback)((sessionId) => {
+    if (archivedSessionIds.includes(sessionId)) {
+      notifyArchivedNotOpenable();
+      return;
+    }
+    setRevealSessionId(sessionId);
+    setQuery("");
+    changeSearchExpanded(false);
+    open(sessionId);
+  }, [archivedSessionIds, changeSearchExpanded, notifyArchivedNotOpenable, open]);
+  const acknowledgeSessionReveal = (0, import_react7.useCallback)((sessionId) => {
+    setRevealSessionId((current2) => current2 === sessionId ? void 0 : current2);
+  }, []);
+  (0, import_react7.useEffect)(() => {
+    if (normalizedQuery !== "") setRevealSessionId(void 0);
+  }, [normalizedQuery]);
+  (0, import_react7.useEffect)(() => {
+    if (wide && searchOnExpand) {
+      const timer = window.setTimeout(() => {
+        focusSearch();
+        setSearchOnExpand(false);
+      }, EXPAND_SLIDE_MS);
+      return () => {
+        window.clearTimeout(timer);
+      };
+    }
+  }, [wide, searchOnExpand, focusSearch]);
+  (0, import_react7.useEffect)(() => {
+    if (shortcutState.searchRequest === 0) return;
+    closeAddWorkspace();
+    if (!wide || searchInput.current?.closest("[inert]")) {
+      setSearchOnExpand(true);
+      expandSidebar();
+    } else focusSearch();
+  }, [shortcutState.searchRequest, focusSearch]);
+  (0, import_react7.useEffect)(() => {
+    if (!wide || !searchExpanded || searchOnExpand) return;
+    focusSearch();
+  }, [wide, searchExpanded, searchOnExpand, focusSearch]);
+  (0, import_react7.useEffect)(() => {
+    if (!wide || !searchExpanded || searchOnExpand) return;
+    const onClick = (event) => {
+      if (searchRoot.current?.contains(event.target) === true) return;
+      searchInput.current?.blur();
+      if (normalizedQuery !== "") return;
+      changeSearchExpanded(false);
+    };
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("click", onClick);
+    };
+  }, [normalizedQuery, wide, searchExpanded, searchOnExpand]);
+  (0, import_react7.useEffect)(() => {
+    if (normalizedQuery === "") {
+      setRemoteSearch({ query: "", status: "idle", items: [], hasMore: false });
+      return;
+    }
+    const controller = new AbortController();
+    setRemoteSearch({
+      query: normalizedQuery,
+      status: "loading",
+      items: [],
+      hasMore: false
+    });
+    const timer = window.setTimeout(() => {
+      searchSessions(normalizedQuery, controller.signal).then((result) => {
+        if (controller.signal.aborted) return;
+        setRemoteSearch({
+          query: normalizedQuery,
+          status: "ready",
+          items: result.items,
+          hasMore: result.hasMore
+        });
+      }).catch(() => {
+        if (controller.signal.aborted) return;
+        setRemoteSearch({
+          query: normalizedQuery,
+          status: "error",
+          items: [],
+          hasMore: false
+        });
+      });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [normalizedQuery, searchSessions]);
+  const onSessionUnarchive = (0, import_react7.useCallback)((sessionId) => {
+    unarchiveSession(sessionId).catch((reason) => {
+      console.warn("session unarchive rejected:", reason);
+    });
+  }, [unarchiveSession]);
+  const pickOrder = (0, import_react7.useCallback)((mode) => {
+    actions.setOrderBy(mode, activeSessionOrders);
+  }, [actions, activeSessionOrders]);
+  const renderDirectoryFlow = (0, import_react7.useCallback)(
+    (owner) => renderSlot("sidebar.workspaces.directoryFlow", owner),
+    [renderSlot]
+  );
+  const pickWorkspace = (0, import_react7.useCallback)((workspaceId) => {
+    closeAddWorkspace();
+    startSession(workspaceId, { clearPreviousDraft: false });
+  }, [closeAddWorkspace, startSession]);
+  const closePicker = (0, import_react7.useCallback)(() => {
+    closeAddWorkspace();
+  }, [closeAddWorkspace]);
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: clsx_default(WorkspaceBrowser_default.root, !wide && WorkspaceBrowser_default.rail), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: clsx_default(WorkspaceBrowser_default.sectionHeader, wide && searchSpacingMotionEnabled && WorkspaceBrowser_default.searchSpacingMotion), "data-sidebar-workspace-header": "", children: [
+      wide && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: clsx_default(WorkspaceBrowser_default.sectionLabel, WorkspaceBrowser_default.wide, searchExpanded && WorkspaceBrowser_default.sectionLabelHidden), children: groupBy === "flat" ? t("section.sessions") : t("section.workspaces") }),
+      wide && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: clsx_default(WorkspaceBrowser_default.searchSlot, searchExpanded && WorkspaceBrowser_default.searchSlotExpanded), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+        "div",
+        {
+          ref: searchRoot,
+          className: clsx_default(WorkspaceBrowser_default.search, searchExpanded && WorkspaceBrowser_default.searchExpanded),
+          onClick: () => {
+            closeAddWorkspace();
+            changeSearchExpanded(true);
+            focusSearch();
+          },
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.Tooltip, { label: t("search"), shortcutKeys: searchShortcut?.keys, side: "bottom", delayMs: 500, disabled: searchExpanded, portal: true, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+              "button",
+              {
+                type: "button",
+                className: WorkspaceBrowser_default.searchButton,
+                "aria-label": t("search.sessions.aria"),
+                "aria-keyshortcuts": searchShortcut?.aria,
+                "aria-expanded": searchExpanded,
+                onClick: () => {
+                  requestSearch();
+                },
+                children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconSearchOutlineRegular, { size: searchExpanded ? 11 : 14 })
+              }
+            ) }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+              "input",
+              {
+                ref: searchInput,
+                className: WorkspaceBrowser_default.searchInput,
+                type: "text",
+                placeholder: t("search.placeholder"),
+                maxLength: SEARCH_QUERY_MAX_CODE_UNITS,
+                value: query,
+                tabIndex: searchExpanded ? 0 : -1,
+                onChange: (e) => {
+                  setQuery(sanitizeSearchQuery(e.target.value));
+                },
+                onKeyDown: (e) => {
+                  if (e.key !== "Escape") return;
+                  setQuery("");
+                  changeSearchExpanded(false);
+                }
+              }
+            ),
+            searchExpanded && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+              "button",
+              {
+                type: "button",
+                className: WorkspaceBrowser_default.clearButton,
+                "aria-label": t("search.clear"),
+                onClick: (e) => {
+                  e.stopPropagation();
+                  setQuery("");
+                  changeSearchExpanded(false);
+                },
+                children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconCloseFillRegular, {})
+              }
+            )
+          ]
+        }
+      ) }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: clsx_default(WorkspaceBrowser_default.headerActions, wide && searchExpanded && WorkspaceBrowser_default.headerActionsHidden), children: [
+        wide && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+          ViewOptionsMenu,
+          {
+            groupBy,
+            orderBy,
+            archivedFilter,
+            onGroupPick: actions.setGroupBy,
+            onOrderPick: pickOrder,
+            onArchivedFilterPick: actions.setArchivedFilter,
+            t
+          }
+        ),
+        directoryFlowAvailable && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.Tooltip, { label: t("workspace.add"), shortcutKeys: addShortcut?.keys, side: "bottom", delayMs: 500, portal: true, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+          "button",
+          {
+            ref: wsPlusRef,
+            type: "button",
+            className: WorkspaceBrowser_default.iconButton,
+            "aria-label": t("workspace.add"),
+            "aria-keyshortcuts": addShortcut?.aria,
+            onClick: () => {
+              requestAddWorkspace();
+            },
+            children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconProjectAddOutlineRegular, { size: wide ? 16 : 18 })
+          }
+        ) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        WorkspacePickFlow,
+        {
+          t,
+          open: wsPickerOpen,
+          anchorRef: wsPlusRef,
+          useWorkspaces,
+          createWorkspace,
+          useDirectoryFlow,
+          renderDirectoryFlow,
+          addOnly: true,
+          onBusyChange: setDirectoryBusy,
+          side: "right",
+          onPick: pickWorkspace,
+          onClose: closePicker
+        }
+      )
+    ] }),
+    !wide && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: WorkspaceBrowser_default.search, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.Tooltip, { label: t("search"), shortcutKeys: searchShortcut?.keys, portal: true, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      "button",
+      {
+        type: "button",
+        className: WorkspaceBrowser_default.searchButton,
+        "aria-label": t("search.sessions.aria"),
+        "aria-keyshortcuts": searchShortcut?.aria,
+        onClick: () => {
+          requestSearch();
+        },
+        children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconSearchOutlineRegular, { size: 18 })
+      }
+    ) }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { ref: wide ? bindScrollerRef : void 0, className: WorkspaceBrowser_default.listArea, "data-sidebar-list-area": "", children: wide && (normalizedQuery !== "" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      SearchResults,
+      {
+        usePanelInfo,
+        useSessionAccess,
+        useSessions,
+        useSessionStatus,
+        open: openSearchResult,
+        onUnarchive: onSessionUnarchive,
+        workspaces,
+        archivedSessionIds,
+        archivedFilter,
+        query: normalizedQuery,
+        remote: remoteSearch,
+        resultLimit: searchResultLimit,
+        t
+      }
+    ) : groupBy === "switcher" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      WorkSwitcher2,
+      {
+        list,
+        workspaces: orderedWorkspaces,
+        rowState,
+        sessionIssues,
+        sessionAppearance,
+        currentId: currentRowId,
+        now,
+        home,
+        activeWorkspaceKey,
+        onSelectWorkspace: actions.setActiveWorkspaceKey,
+        onOpen: guardedOpen,
+        listIssues: listIssues ?? UNAVAILABLE_ISSUES,
+        openIssuesPanel: openIssuesPanel ?? NOOP_OPEN_ISSUES,
+        setWorkspaceIcon: setWorkspaceIcon ?? NOOP_SET_ICON,
+        insertWorkspaceBefore,
+        onRenameRequest: requestSessionRename,
+        onNewSession: (id) => startSession(id),
+        onTogglePin: togglePin ?? (() => {
+        }),
+        useSessionStatus,
+        useSessionAccess,
+        useContextMenu,
+        useContextMenuOpener,
+        renderSlot,
+        renderFactorySlot,
+        t
+      }
+    ) : groupBy === "flat" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      FlatList,
+      {
+        useSessionAccess,
+        usePanelInfo,
+        list,
+        sessionIds: orderedFlatSessionIds,
+        rowState,
+        sessionAppearance,
+        onLeaveArchivedOnly: leaveArchivedOnly,
+        workspaceReady,
+        animationResetKey: `${groupBy}/${orderBy}/${archivedFilter}`,
+        useSessionStatus,
+        open: guardedOpen,
+        onSessionRenameRequest: requestSessionRename,
+        renderSlot,
+        renderFactorySlot,
+        useContextMenu,
+        useContextMenuOpener,
+        setSessionOrder: saveSessionOrder,
+        revealSessionId,
+        onSessionRevealed: acknowledgeSessionReveal,
+        home,
+        t
+      }
+    ) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      SessionTree,
+      {
+        useSessionAccess,
+        useWorkspaceAccess,
+        usePanelInfo,
+        list,
+        shortcuts,
+        useSessionStatus,
+        onSessionRenameRequest: requestSessionRename,
+        renderSlot,
+        renderFactorySlot,
+        useContextMenu,
+        useContextMenuOpener,
+        workspaces: orderedWorkspaces,
+        ungroupedSessionIds: orderedUngroupedSessionIds,
+        workspaceReady,
+        nestWorkspaces: groupBy === "workspace-tree",
+        animationResetKey: `${groupBy}/${orderBy}/${archivedFilter}`,
+        groupExpansion,
+        setGroupExpanded: actions.setGroupExpanded,
+        setSessionOrder: saveSessionOrder,
+        rowState,
+        sessionAppearance,
+        onLeaveArchivedOnly: leaveArchivedOnly,
+        startSession,
+        open: guardedOpen,
+        insertWorkspaceBefore,
+        revealSessionId,
+        onSessionRevealed: acknowledgeSessionReveal,
+        home,
+        t
+      }
+    )) }),
+    sessionAppearanceRequest !== null && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      SessionAppearanceEditor2,
+      {
+        request: sessionAppearanceRequest,
+        settle: settleSessionAppearance,
+        save: setSessionAppearance,
+        t
+      },
+      sessionAppearanceRequest.sessionId
+    ),
+    workspaceActionRequest !== null && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      WorkspaceDialogs,
+      {
+        request: workspaceActionRequest,
+        workspaces,
+        renameWorkspace,
+        deleteWorkspace,
+        settleWorkspaceAction,
+        t
+      },
+      `${workspaceActionRequest.action}/${workspaceActionRequest.workspaceId}`
+    )
+  ] });
+}
+
+// src/client/session-actions/ArchiveSession.tsx
+var import_react8 = require("react");
+var import_client8 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// ws-css-module:../rows/Rows.module.css
+var Rows_default2 = Rows;
+
+// ws-css-module:../rows/WorkspaceBrowser.module.css
+var WorkspaceBrowser_default2 = WorkspaceBrowser;
+
+// src/client/session-actions/ArchiveSession.tsx
+var import_jsx_runtime8 = require("react/jsx-runtime");
+function ArchiveSessionRowButton({
+  sessionId,
+  useArchived,
+  useSessionAccess,
+  archiveSession,
+  unarchiveSession,
+  t
+}) {
+  const archived = useArchived((set) => set.has(sessionId));
+  const allowed = useSessionAccess(sessionId, archived ? "workspace/unarchiveSession" : "workspace/archiveSession");
+  if (!allowed) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client8.Tooltip, { label: t(archived ? "actions.unarchive" : "actions.archive"), side: "bottom", align: "end", delayMs: 500, portal: true, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    "button",
+    {
+      type: "button",
+      className: Rows_default2.iconButton,
+      "aria-label": t(archived ? "menu.unarchiveSession" : "menu.archiveSession"),
+      onClick: () => {
+        (archived ? unarchiveSession : archiveSession)(sessionId);
+      },
+      children: archived ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client8.IconUnarchiveOutlineRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client8.IconArchiveOutlineRegular, { size: 14 })
+    }
+  ) });
+}
+function SessionArchiveConfirmDialog({
+  useArchiveRequest,
+  settleSessionArchive,
+  stopAndArchiveSession,
+  t
+}) {
+  const request2 = useArchiveRequest((pending) => pending);
+  if (request2 === null) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    ArchiveConfirmForm,
+    {
+      request: request2,
+      stopAndArchiveSession,
+      onSettle: settleSessionArchive,
+      t
+    },
+    request2.sessionId
+  );
+}
+function ArchiveConfirmForm({ request: request2, stopAndArchiveSession, onSettle, t }) {
+  const [archiving, setArchiving] = (0, import_react8.useState)(false);
+  const [error, setError] = (0, import_react8.useState)(null);
+  const close = (0, import_react8.useCallback)(() => {
+    if (archiving) return;
+    onSettle();
+  }, [archiving, onSettle]);
+  const confirm = (0, import_react8.useCallback)(() => {
+    setArchiving(true);
+    setError(null);
+    stopAndArchiveSession(request2.sessionId).then(() => {
+      setArchiving(false);
+      onSettle();
+    }).catch((reason) => {
+      setArchiving(false);
+      setError(reason instanceof Error ? reason.message : String(reason));
+    });
+  }, [onSettle, request2.sessionId, stopAndArchiveSession]);
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+    import_client8.Modal,
     {
       open: true,
       onClose: close,
       closeLabel: t("close"),
-      title: t("menu.appearance"),
-      description: request2.displayTitle,
-      footer: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "ghost", className: SessionAppearanceEditor_default.footerClear, disabled: saving, onClick: clearAll, children: t("menu.clearAppearance") }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "outline", disabled: saving, onClick: close, children: t("cancel") }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "primary", disabled: saving, onClick: confirm, children: t("save") })
+      title: t("archive.confirm.title"),
+      description: t("archive.confirm.desc", { title: request2.displayTitle }),
+      footer: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client8.Button, { variant: "outline", disabled: archiving, onClick: close, children: t("cancel") }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+          import_client8.Button,
+          {
+            variant: "outline",
+            className: WorkspaceBrowser_default2.deleteAction,
+            disabled: archiving,
+            onClick: confirm,
+            children: t("archive.confirm.action")
+          }
+        )
       ] }),
-      children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: SessionAppearanceEditor_default.sections, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: SessionAppearanceEditor_default.section, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: SessionAppearanceEditor_default.heading, children: t("appearance.color") }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: SessionAppearanceEditor_default.swatches, children: SESSION_COLOR_PRESETS.map((preset) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-            "button",
-            {
-              type: "button",
-              className: SessionAppearanceEditor_default.swatch,
-              style: { "--dsh-swatch": preset },
-              "aria-label": preset,
-              "aria-pressed": color === preset,
-              onClick: () => {
-                setColor(preset);
-              }
-            },
-            preset
-          )) }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: SessionAppearanceEditor_default.colorRow, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: SessionAppearanceEditor_default.rowLabel, children: t("appearance.customColor") }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-              "input",
-              {
-                type: "color",
-                className: SessionAppearanceEditor_default.colorInput,
-                value: color ?? "#3b82f6",
-                "aria-label": t("appearance.customColor"),
-                onChange: (event) => {
-                  setColor(event.target.value);
-                }
-              }
-            )
-          ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: SessionAppearanceEditor_default.section, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: SessionAppearanceEditor_default.heading, children: t("appearance.icon") }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-            "input",
-            {
-              className: SessionAppearanceEditor_default.search,
-              value: query,
-              placeholder: t("appearance.search"),
-              onChange: (event) => {
-                setQuery(event.target.value);
-              }
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: SessionAppearanceEditor_default.icons, children: [
-            icons.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-              "button",
-              {
-                type: "button",
-                className: SessionAppearanceEditor_default.iconButton,
-                "aria-label": entry.label,
-                "aria-pressed": icon === `icon:${entry.id}`,
-                onClick: () => {
-                  setIcon(`icon:${entry.id}`);
-                  setCustom("");
-                },
-                children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(IconBody, { body: entry.body, size: 16 })
-              },
-              entry.id
-            )),
-            icons.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: SessionAppearanceEditor_default.note, children: t("appearance.noMatch") })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: SessionAppearanceEditor_default.custom, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: t("appearance.customIcon") }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-              "input",
-              {
-                className: SessionAppearanceEditor_default.input,
-                "aria-label": t("appearance.customIcon"),
-                value: custom,
-                maxLength: 8,
-                onChange: (event) => {
-                  setCustom(event.target.value);
-                  setIcon(event.target.value.trim() === "" ? void 0 : event.target.value.trim());
-                }
-              }
-            )
-          ] })
-        ] }),
-        error && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: SessionAppearanceEditor_default.error, children: t("appearance.saveFailed") })
-      ] })
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("ul", { className: WorkspaceBrowser_default2.archiveActivity, "aria-label": t("archive.confirm.activity"), children: request2.activity.map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("li", { children: activityLine(entry, t) }, `${entry.kind}-${String(index)}`)) }),
+        archiving && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: WorkspaceBrowser_default2.deleteStatus, role: "status", children: t("archive.confirm.pending") }),
+        error !== null && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: WorkspaceBrowser_default2.renameError, role: "alert", children: error })
+      ]
     }
   );
 }
+function activityLine(entry, t) {
+  const items = entry.items ?? [];
+  const n = items.length;
+  const names = items.map((item) => item.label ?? item.id).join(t("archive.confirm.listSeparator"));
+  const plural = n === 1 ? "one" : "other";
+  switch (entry.kind) {
+    case "turn":
+      return t("archive.confirm.turn");
+    case "subagent":
+      return t(`archive.confirm.subagents.${plural}`, { n, names });
+    case "job":
+      return t(`archive.confirm.jobs.${plural}`, { n, names });
+    case "schedule":
+      return t(`archive.confirm.schedules.${plural}`, { n, names });
+    default:
+      return t(`archive.confirm.other.${plural}`, { kind: entry.kind, n });
+  }
+}
 
-// src/client/rows/WorkspaceAppearanceEditor.tsx
-var import_react5 = require("react");
-var import_client5 = require("@deepseek-ai/dsh-client-ui-primitives/client");
-var import_jsx_runtime6 = require("react/jsx-runtime");
-function WorkspaceAppearanceEditor({ request: request2, title, color: initialColor, icon: initialIcon, settle, save, t }) {
-  const [color, setColor] = (0, import_react5.useState)(initialColor);
-  const [icon, setIcon] = (0, import_react5.useState)(initialIcon);
-  const [saving, setSaving] = (0, import_react5.useState)(false);
-  const [error, setError] = (0, import_react5.useState)(false);
-  const clearAll = () => {
-    setColor(void 0);
-    setIcon(void 0);
+// src/client/session-actions/derived.ts
+function derive(source, project) {
+  let seen2;
+  let value;
+  return {
+    getSnapshot: () => {
+      const snapshot2 = source.getSnapshot();
+      if (value === void 0 || snapshot2 !== seen2) {
+        seen2 = snapshot2;
+        value = project(snapshot2);
+      }
+      return value;
+    },
+    subscribe: (listener) => source.subscribe(listener)
   };
-  const confirm = () => {
-    setSaving(true);
-    setError(false);
-    save({ color: color ?? null, icon: icon ?? null }).then(() => {
-      setSaving(false);
-      settle();
-    }).catch(() => {
-      setSaving(false);
-      setError(true);
+}
+
+// src/client/session-actions/context-menus.tsx
+function registerSessionMenus(ctx, actions, openAppearance) {
+  const t = ctx.locale.bind("workspace");
+  const register = (id, order, endpoints, resolve, sources = []) => {
+    ctx.effect(() => ctx.contextMenus.register({
+      id: `session.${id}`,
+      target: "session",
+      order,
+      observe: ({ sessionId }) => [
+        ctx.workspaces.list,
+        ctx.locale,
+        ...sources,
+        ...endpoints.map((action) => ctx.remoteAccess.source("session", sessionId, action))
+      ],
+      resolve
+    }), `ui-workspace: ${id} menu`);
+  };
+  const allowed = (target, action) => ctx.remoteAccess.source("session", target.sessionId, action).getSnapshot();
+  const archived = (target) => ctx.workspaces.list.getSnapshot().archivedSessionIds.includes(target.sessionId);
+  register("pin", 100, ["workspace/pinSession", "workspace/unpinSession"], (target) => {
+    const pinned = ctx.workspaces.list.getSnapshot().pinnedSessionIds.includes(target.sessionId);
+    if (archived(target) || !allowed(target, pinned ? "workspace/unpinSession" : "workspace/pinSession")) return [];
+    return [{
+      id: "pin",
+      label: t(pinned ? "menu.unpinSession" : "menu.pinSession"),
+      icon: { key: pinned ? "workspace.unpin" : "workspace.pin" },
+      run: () => {
+        (pinned ? actions.unpinSession : actions.pinSession)(target.sessionId);
+      }
+    }];
+  });
+  register("appearance", 260, ["workspace/setSessionAppearance"], (target) => {
+    if (archived(target) || !allowed(target, "workspace/setSessionAppearance")) return [];
+    const current2 = ctx.workspaces.list.getSnapshot().sessionAppearance?.[target.sessionId];
+    return [{
+      id: "appearance",
+      label: t("menu.appearance"),
+      icon: { key: "workspace.appearance" },
+      run: () => {
+        openAppearance({
+          sessionId: target.sessionId,
+          displayTitle: target.displayTitle,
+          appearance: current2
+        });
+      }
+    }];
+  });
+  register("rename", 200, ["session/rename"], (target) => allowed(target, "session/rename") ? [{
+    id: "rename",
+    label: t("rename"),
+    icon: { key: "workspace.rename" },
+    commandId: "session.rename",
+    run: () => {
+      actions.requestSessionRename(target.sessionId, target.displayTitle);
+    }
+  }] : []);
+  register("read-state", 250, ["sessionStatus/mark"], (target) => {
+    if (archived(target) || !allowed(target, "sessionStatus/mark")) return [];
+    const status = ctx.uiSession.sessionStatus;
+    const unread = status.getSnapshot().get(target.sessionId)?.completionUnread === true;
+    return [{
+      id: "mark",
+      label: t(unread ? "menu.markRead" : "menu.markUnread"),
+      icon: { key: unread ? "workspace.markRead" : "workspace.markUnread" },
+      commandId: "session.toggleRead",
+      disabled: !status.readingReady.getSnapshot(),
+      run: () => {
+        actions.markSession(target.sessionId, !unread);
+      }
+    }];
+  }, [ctx.uiSession.sessionStatus, ctx.uiSession.sessionStatus.readingReady]);
+  register("fork", 300, ["session/fork"], (target) => allowed(target, "session/fork") ? [{
+    id: "fork",
+    label: t("menu.fork"),
+    icon: { key: "workspace.fork" },
+    commandId: "session.fork",
+    run: () => {
+      actions.forkSession(target.sessionId);
+    }
+  }] : []);
+  const copyId = (sessionId, separatorBefore) => ({
+    id: "copy",
+    label: t("menu.sessionId"),
+    icon: { key: "workspace.copy" },
+    separatorBefore,
+    run: () => actions.copySessionId(sessionId)
+  });
+  register("id", 450, [], (target) => [copyId(target.sessionId, true)]);
+  ctx.effect(() => ctx.contextMenus.register({
+    id: "session.id",
+    target: "sessionHeader",
+    order: 200,
+    observe: () => [ctx.locale],
+    resolve: ({ sessionId }) => [copyId(sessionId, false)]
+  }), "ui-workspace: header id menu");
+  register("archive", 600, ["workspace/archiveSession", "workspace/unarchiveSession"], (target) => {
+    const restoring = archived(target);
+    if (!allowed(target, restoring ? "workspace/unarchiveSession" : "workspace/archiveSession")) return [];
+    return [{
+      id: "archive",
+      label: t(restoring ? "menu.unarchiveSession" : "menu.archiveSession"),
+      icon: { key: restoring ? "workspace.unarchive" : "workspace.archive" },
+      separatorBefore: true,
+      afterContent: true,
+      ...restoring ? {} : { commandId: "session.archive" },
+      run: () => {
+        (restoring ? actions.unarchiveSession : actions.archiveSession)(target.sessionId);
+      }
+    }];
+  });
+}
+
+// src/client/session-actions/PinSession.tsx
+var import_client9 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var import_jsx_runtime9 = require("react/jsx-runtime");
+function usePinState({ sessionId, usePinned, useArchived, useSessionAccess }) {
+  const pinned = usePinned((set) => set.has(sessionId));
+  return {
+    pinned,
+    archived: useArchived((archived) => archived.has(sessionId)),
+    allowed: useSessionAccess(sessionId, pinned ? "workspace/unpinSession" : "workspace/pinSession")
+  };
+}
+function PinSessionRowButton(props) {
+  const { sessionId, pinSession, unpinSession, t } = props;
+  const { pinned, archived, allowed } = usePinState(props);
+  if (archived || !allowed) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_client9.Tooltip, { label: t(pinned ? "actions.unpin" : "actions.pin"), side: "bottom", align: "end", delayMs: 500, portal: true, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+    "button",
+    {
+      type: "button",
+      className: clsx_default(Rows_default2.iconButton, pinned && Rows_default2.pinnedAction),
+      "aria-label": t(pinned ? "menu.unpinSession" : "menu.pinSession"),
+      onClick: () => {
+        (pinned ? unpinSession : pinSession)(sessionId);
+      },
+      children: pinned ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_client9.IconPinFillRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_client9.IconPinOutlineRegular, { size: 14 })
+    }
+  ) });
+}
+
+// src/client/session-actions/RenameSession.tsx
+var import_react9 = require("react");
+var import_client10 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var import_jsx_runtime10 = require("react/jsx-runtime");
+function SessionRenameDialog({ useRenameRequest, settleSessionRename, renameSession, t }) {
+  const request2 = useRenameRequest((pending) => pending);
+  if (request2 === null) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+    RenameForm,
+    {
+      request: request2,
+      renameSession,
+      onSettle: settleSessionRename,
+      t
+    },
+    request2.sessionId
+  );
+}
+function RenameForm({ request: request2, renameSession, onSettle, t }) {
+  const [draft, setDraft] = (0, import_react9.useState)(request2.currentTitle);
+  const [renaming, setRenaming] = (0, import_react9.useState)(false);
+  const [error, setError] = (0, import_react9.useState)(null);
+  const composingRef = (0, import_react9.useRef)(false);
+  const trimmed = draft.trim();
+  const blocked = renaming || trimmed === "";
+  const close = (0, import_react9.useCallback)(() => {
+    if (renaming) return;
+    onSettle();
+  }, [onSettle, renaming]);
+  const confirm = (0, import_react9.useCallback)(() => {
+    if (blocked) return;
+    setRenaming(true);
+    setError(null);
+    renameSession(request2.sessionId, trimmed).then(() => {
+      setRenaming(false);
+      onSettle();
+    }).catch((reason) => {
+      setRenaming(false);
+      setError(reason instanceof Error ? reason.message : String(reason));
     });
-  };
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-    import_client5.Modal,
+  }, [blocked, onSettle, renameSession, request2.sessionId, trimmed]);
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+    import_client10.Modal,
     {
       open: true,
-      onClose: () => {
-        if (!saving) settle();
-      },
+      onClose: close,
       closeLabel: t("close"),
-      title: t("menu.appearance"),
-      description: title,
-      footer: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_client5.Button, { variant: "ghost", className: SessionAppearanceEditor_default.footerClear, disabled: saving, onClick: clearAll, children: t("menu.clearAppearance") }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_client5.Button, { variant: "outline", disabled: saving, onClick: settle, children: t("cancel") }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_client5.Button, { variant: "primary", disabled: saving, onClick: confirm, children: t("save") })
+      title: t("rename.session.title"),
+      footer: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client10.Button, { variant: "outline", disabled: renaming, onClick: close, children: t("cancel") }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client10.Button, { variant: "primary", disabled: blocked, onClick: confirm, children: t("rename") })
       ] }),
-      children: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: SessionAppearanceEditor_default.sections, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: SessionAppearanceEditor_default.section, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { className: SessionAppearanceEditor_default.heading, children: t("appearance.color") }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: SessionAppearanceEditor_default.swatches, children: SESSION_COLOR_PRESETS.map((preset) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-            "button",
-            {
-              type: "button",
-              className: SessionAppearanceEditor_default.swatch,
-              style: { "--dsh-swatch": preset },
-              "aria-label": preset,
-              "aria-pressed": color === preset,
-              onClick: () => {
-                setColor(preset);
-              }
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          "input",
+          {
+            className: WorkspaceBrowser_default2.renameInput,
+            value: draft,
+            "aria-label": t("field.sessionName"),
+            "data-modal-autofocus": true,
+            disabled: renaming,
+            onFocus: (e) => {
+              e.target.select();
             },
-            preset
-          )) }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: SessionAppearanceEditor_default.colorRow, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.rowLabel, children: t("appearance.customColor") }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-              "input",
-              {
-                type: "color",
-                className: SessionAppearanceEditor_default.colorInput,
-                value: color ?? "#3b82f6",
-                "aria-label": t("appearance.customColor"),
-                onChange: (event) => {
-                  setColor(event.target.value);
-                }
+            onChange: (e) => {
+              setDraft(e.target.value);
+              setError(null);
+            },
+            onCompositionStart: () => {
+              composingRef.current = true;
+            },
+            onCompositionEnd: () => {
+              composingRef.current = false;
+            },
+            onKeyDown: (e) => {
+              if (e.key === "Enter" && !composingRef.current) {
+                e.preventDefault();
+                confirm();
               }
-            )
-          ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: SessionAppearanceEditor_default.section, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { className: SessionAppearanceEditor_default.heading, children: t("appearance.icon") }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: SessionAppearanceEditor_default.iconRow, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.iconPreview, children: icon === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.iconPlaceholder, children: t("appearance.icon") }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { src: icon, alt: "", className: SessionAppearanceEditor_default.iconPreviewImage }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("label", { className: SessionAppearanceEditor_default.filePick, children: [
-              t("workspace.changeIcon"),
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-                "input",
-                {
-                  type: "file",
-                  accept: "image/*",
-                  hidden: true,
-                  onChange: (event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = "";
-                    if (file === void 0) return;
-                    encodeWorkspaceIcon(file).then(setIcon).catch(() => {
-                      setError(true);
-                    });
-                  }
-                }
-              )
-            ] }),
-            icon !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: SessionAppearanceEditor_default.removeIcon, onClick: () => {
-              setIcon(void 0);
-            }, children: t("menu.clearAppearance") })
-          ] }),
-          error && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.error, children: t("appearance.saveFailed") })
-        ] })
-      ] })
+            }
+          }
+        ),
+        error !== null && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: WorkspaceBrowser_default2.renameError, role: "alert", children: error })
+      ]
     }
   );
 }
 
-// src/client/issues/definition.ts
-var ISSUES_KIND = "workspace-issues";
-var ISSUES_ID = "dsh-workspace-switcher#issues";
-function issuesDefinition(t) {
-  return {
-    id: ISSUES_ID,
-    kind: ISSUES_KIND,
-    priority: "extension",
-    title: () => t("section.issues"),
-    guide: [{
-      id: "workspace-issues",
-      order: 40,
-      title: () => t("section.issues"),
-      description: () => t("issues.guide.description")
-    }]
-  };
+// src/client/session-actions/RowActionToast.tsx
+function RowActionToast({ useToast, dismissToast, renderSlot }) {
+  const notice = useToast((current2) => current2);
+  if (notice === null) return null;
+  return renderSlot("workspace.toast", { ...notice, dismissToast }, { entryKey: notice.kind });
+}
+
+// src/client/toast/Toast.tsx
+var import_client11 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var import_jsx_runtime11 = require("react/jsx-runtime");
+function ToastEntry(props) {
+  const { dismissToast, display, t, renderFactorySlot, seq } = props;
+  return renderFactorySlot("workspace.toast.content", { ...display(props, t, dismissToast), seq, onDone: dismissToast });
+}
+function ArchiveToastEntry(props) {
+  const { dismissToast, display, filterAction, useStore, t, renderFactorySlot, seq } = props;
+  const archivedVisible = useStore((state2) => (state2.archivedFilter ?? "default") !== "default");
+  const fields = display(props, t, dismissToast);
+  return renderFactorySlot("workspace.toast.content", {
+    ...fields,
+    actions: [...fields.actions ?? [], ...archivedVisible ? [] : [filterAction(props, t, dismissToast)]],
+    seq,
+    onDone: dismissToast
+  });
+}
+function WorkspaceToast({ seq, text, tone, holdMs, actions, onDone }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+    import_client11.Toast,
+    {
+      text,
+      onDone,
+      ...tone === "success" ? { tone: "success" } : {},
+      ...tone === "warning" ? { icon: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_client11.IconWarningOutlineRegular, {}) } : {},
+      ...holdMs === void 0 ? {} : { holdMs },
+      ...actions === void 0 ? {} : { actions }
+    },
+    seq
+  );
+}
+
+// src/client/toast/register.ts
+function registerToasts(ctx, viewStore, actions) {
+  const archiveInjected = () => ({
+    display: (notice, t, dismiss) => {
+      switch (notice.kind) {
+        case "archived":
+        case "stoppedAndArchived":
+          return {
+            text: notice.message ?? t(`toast.${notice.kind}`),
+            tone: notice.tone ?? "success",
+            holdMs: 6e3,
+            actions: [{ label: t("toast.archivedUndo"), onClick: () => {
+              dismiss();
+              actions.undoArchive(notice.sessionId);
+            } }]
+          };
+        case "workspaceSessionsArchived":
+          return {
+            text: t(notice.count === 1 ? "toast.workspaceSessionsArchived.one" : "toast.workspaceSessionsArchived.other", { n: notice.count }),
+            tone: "success",
+            holdMs: 6e3
+          };
+        /* v8 ignore next 2 -- closed-union backstop. */
+        default:
+          return assertNever(notice, "archive notice");
+      }
+    },
+    filterAction: (notice, t, dismiss) => ({
+      prefix: t(notice.kind === "workspaceSessionsArchived" ? "toast.workspaceSessionsArchivedFilter" : "toast.archivedOr"),
+      label: t("toast.archivedFilter"),
+      onClick: () => {
+        dismiss();
+        actions.showArchived();
+      }
+    })
+  });
+  ctx.slots.registerFactory({ name: "workspace.toast.content", scope: "root" }, WorkspaceToast);
+  ctx.slots.inject("workspace.toast", function* () {
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "readingFailed",
+      locale: "workspace",
+      inject: () => ({
+        display: (_notice, t) => ({ text: t("toast.readingFailed"), tone: "warning" })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "sessionIdCopied",
+      locale: "workspace",
+      inject: () => ({
+        display: (_notice, t) => ({ text: t("toast.sessionIdCopied"), tone: "success" })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "sessionIdCopyFailed",
+      locale: "workspace",
+      inject: () => ({
+        display: (_notice, t) => ({ text: t("toast.sessionIdCopyFailed"), tone: "warning" })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "pinFailed",
+      locale: "workspace",
+      inject: () => ({
+        display: (_notice, t) => ({ text: t("toast.pinFailed"), tone: "warning" })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "unpinFailed",
+      locale: "workspace",
+      inject: () => ({
+        display: (_notice, t) => ({ text: t("toast.unpinFailed"), tone: "warning" })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "archivedNotOpenable",
+      locale: "workspace",
+      inject: () => ({
+        display: (_notice, t) => ({ text: t("toast.archivedNotOpenable"), tone: "warning" })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "defaultWorkspaceFailed",
+      locale: "workspace",
+      inject: () => ({
+        display: (_notice, t) => ({ text: t("defaultWorkspace.failed"), tone: "warning" })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "shortcutForkFailed",
+      locale: "workspace",
+      inject: () => ({
+        display: (notice, t) => ({
+          text: t(notice.reason === "unavailable" ? "shortcut.noCompletedTurn" : "shortcut.forkFailed"),
+          tone: "plain"
+        })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "createFailed",
+      locale: "workspace",
+      inject: () => ({
+        display: (notice, t) => ({ text: t("toast.createFailed", { message: notice.message }), tone: "warning", holdMs: 6e3 })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "forkRequiresOpen",
+      locale: "workspace",
+      inject: () => ({
+        display: (notice, t, dismiss) => ({
+          text: t("toast.forkRequiresOpen"),
+          tone: "warning",
+          holdMs: 6e3,
+          actions: [{ label: t("toast.openForkSource"), onClick: () => {
+            dismiss();
+            actions.openForkSource(notice.sessionId);
+          } }]
+        })
+      })
+    }, ToastEntry);
+    for (const key of ["archived", "stoppedAndArchived", "workspaceSessionsArchived"]) {
+      yield ctx.slots.register({
+        name: "workspace.toast",
+        key,
+        locale: "workspace",
+        store: viewStore,
+        inject: archiveInjected
+      }, ArchiveToastEntry);
+    }
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "workspaceSessionsActive",
+      locale: "workspace",
+      inject: () => ({
+        display: (notice, t) => ({
+          text: t(
+            notice.count === 1 ? "toast.workspaceSessionsActive.one" : "toast.workspaceSessionsActive.other",
+            { n: notice.count }
+          ),
+          tone: "warning",
+          holdMs: 6e3
+        })
+      })
+    }, ToastEntry);
+    yield ctx.slots.register({
+      name: "workspace.toast",
+      key: "workspaceSessionsArchiveFailed",
+      locale: "workspace",
+      inject: () => ({
+        display: (_notice, t) => ({ text: t("toast.workspaceSessionsArchiveFailed"), tone: "warning" })
+      })
+    }, ToastEntry);
+  });
 }
 
 // src/client/issues/IssuesPanel.tsx
-var import_react6 = require("react");
-var import_client6 = require("@deepseek-ai/dsh-client-ui-primitives/client");
-var import_client7 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var import_react10 = require("react");
+var import_client12 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var import_client13 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // ws-css-module:./IssuesPanel.module.css
 var IssuesPanel_default = IssuesPanel;
 
 // src/client/issues/IssuesPanel.tsx
-var import_jsx_runtime7 = require("react/jsx-runtime");
+var import_jsx_runtime12 = require("react/jsx-runtime");
 var NO_LABEL = "__no_label__";
 var MARKDOWN_IMAGE = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu;
 function normalizeIssueImages(body) {
@@ -5901,9 +10311,9 @@ function IssueBody({ body, t }) {
   let index = 0;
   for (const match of normalized.matchAll(MARKDOWN_IMAGE)) {
     const start = match.index ?? 0;
-    if (start > cursor) parts.push(/* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor, start) }, `t${index}`));
+    if (start > cursor) parts.push(/* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor, start) }, `t${index}`));
     parts.push(
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         "img",
         {
           className: IssuesPanel_default.bodyImage,
@@ -5918,9 +10328,9 @@ function IssueBody({ body, t }) {
     cursor = start + match[0].length;
     index += 1;
   }
-  if (cursor < normalized.length) parts.push(/* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor) }, `t${index}`));
-  if (parts.length === 0) parts.push(/* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.bodyText, children: t("issues.noBody") }, "empty"));
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_jsx_runtime7.Fragment, { children: parts });
+  if (cursor < normalized.length) parts.push(/* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor) }, `t${index}`));
+  if (parts.length === 0) parts.push(/* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: IssuesPanel_default.bodyText, children: t("issues.noBody") }, "empty"));
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_jsx_runtime12.Fragment, { children: parts });
 }
 function IssuesPanel2({
   sessionId,
@@ -5947,13 +10357,13 @@ function IssuesPanel2({
   const issuesPinned = useIssuesPinned((value) => value);
   const followedWorkspaceId = selectedKey !== void 0 && selectedKey !== ALL_WORKSPACES_KEY && items.some((workspace) => workspace.workspaceId === selectedKey) ? selectedKey : void 0;
   const workspaceId = followedWorkspaceId ?? params?.workspaceId ?? items.find((workspace) => workspace.sessionIds.includes(sessionId))?.workspaceId;
-  const [page, setPage] = (0, import_react6.useState)(null);
-  const [loading, setLoading] = (0, import_react6.useState)(false);
-  const [refresh, setRefresh] = (0, import_react6.useState)(0);
-  const [selected, setSelected] = (0, import_react6.useState)(null);
-  const [excludedLabels, setExcludedLabels] = (0, import_react6.useState)(() => /* @__PURE__ */ new Set());
-  const [detail, setDetail] = (0, import_react6.useState)(null);
-  const [detailLoading, setDetailLoading] = (0, import_react6.useState)(false);
+  const [page, setPage] = (0, import_react10.useState)(null);
+  const [loading, setLoading] = (0, import_react10.useState)(false);
+  const [refresh, setRefresh] = (0, import_react10.useState)(0);
+  const [selected, setSelected] = (0, import_react10.useState)(null);
+  const [excludedLabels, setExcludedLabels] = (0, import_react10.useState)(() => /* @__PURE__ */ new Set());
+  const [detail, setDetail] = (0, import_react10.useState)(null);
+  const [detailLoading, setDetailLoading] = (0, import_react10.useState)(false);
   const loadDetail = (number) => {
     if (workspaceId === void 0) return;
     setDetailLoading(true);
@@ -5967,7 +10377,7 @@ function IssuesPanel2({
       setDetailLoading(false);
     });
   };
-  (0, import_react6.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     if (workspaceId === void 0) {
       setPage(null);
       setLoading(false);
@@ -5989,7 +10399,7 @@ function IssuesPanel2({
       cancelled = true;
     };
   }, [workspaceId, refresh, listIssues]);
-  (0, import_react6.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     setExcludedLabels(/* @__PURE__ */ new Set());
     setSelected(null);
     setDetail(null);
@@ -6003,7 +10413,7 @@ function IssuesPanel2({
     });
   };
   const issues = page?.status === "ok" ? page.issues : [];
-  const labels = (0, import_react6.useMemo)(
+  const labels = (0, import_react10.useMemo)(
     () => [...new Set(issues.flatMap((issue) => issue.labels))].sort((a, b) => a.localeCompare(b)),
     [issues]
   );
@@ -6011,17 +10421,17 @@ function IssuesPanel2({
   const boundIssue = sessionIssues[sessionId];
   const selectedIssue = issues.find((issue) => issue.number === selected);
   const requestedIssue = params?.issueNumber;
-  (0, import_react6.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     if (requestedIssue === void 0 || !issues.some((issue) => issue.number === requestedIssue)) return;
     setSelected(requestedIssue);
     loadDetail(requestedIssue);
   }, [requestedIssue, page]);
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.root, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.header, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.repo, children: page?.status === "ok" ? page.repo : t("section.issues") }),
-      page?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.count, children: t("issues.openCount", { n: issues.length }) }),
-      loading && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.refreshing, children: t("issues.refreshing") }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: IssuesPanel_default.root, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: IssuesPanel_default.header, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: IssuesPanel_default.repo, children: page?.status === "ok" ? page.repo : t("section.issues") }),
+      page?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: IssuesPanel_default.count, children: t("issues.openCount", { n: issues.length }) }),
+      loading && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: IssuesPanel_default.refreshing, children: t("issues.refreshing") }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         "button",
         {
           type: "button",
@@ -6030,10 +10440,10 @@ function IssuesPanel2({
           "aria-label": issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
           title: issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
           onClick: toggleIssuesPin,
-          children: issuesPinned ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconPinFillRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconPinOutlineRegular, {})
+          children: issuesPinned ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client13.IconPinFillRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client13.IconPinOutlineRegular, {})
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         "button",
         {
           type: "button",
@@ -6044,12 +10454,12 @@ function IssuesPanel2({
           onClick: () => {
             setRefresh((value) => value + 1);
           },
-          children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconRefreshOutlineRegular, {})
+          children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client13.IconRefreshOutlineRegular, {})
         }
       )
     ] }),
-    page?.status === "ok" && issues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.filters, "aria-label": t("issues.filterLabel"), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    page?.status === "ok" && issues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: IssuesPanel_default.filters, "aria-label": t("issues.filterLabel"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         "button",
         {
           type: "button",
@@ -6061,7 +10471,7 @@ function IssuesPanel2({
           children: noLabelText
         }
       ),
-      labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         "button",
         {
           type: "button",
@@ -6074,7 +10484,7 @@ function IssuesPanel2({
         },
         label
       )),
-      excludedLabels.size > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      excludedLabels.size > 0 && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         "button",
         {
           type: "button",
@@ -6086,12 +10496,12 @@ function IssuesPanel2({
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.list, children: [
-      loading && page === null && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.note, children: "\u2026" }),
-      page?.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.note, children: page.reason === "no-repo" ? t("issues.noRepo") : page.reason === "subprocess-unavailable" ? t("issues.unavailable") : page.message === void 0 ? t("issues.failed") : page.message }),
-      page?.status === "ok" && issues.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.note, children: t("issues.empty") }),
-      visibleIssues.map((issue) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_react6.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: IssuesPanel_default.list, children: [
+      loading && page === null && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: IssuesPanel_default.note, children: "\u2026" }),
+      page?.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: IssuesPanel_default.note, children: page.reason === "no-repo" ? t("issues.noRepo") : page.reason === "subprocess-unavailable" ? t("issues.unavailable") : page.message === void 0 ? t("issues.failed") : page.message }),
+      page?.status === "ok" && issues.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: IssuesPanel_default.note, children: t("issues.empty") }),
+      visibleIssues.map((issue) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_react10.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
           "button",
           {
             type: "button",
@@ -6107,14 +10517,14 @@ function IssuesPanel2({
               loadDetail(issue.number);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.number, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: IssuesPanel_default.number, children: [
                 "#",
                 issue.number
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.rowText, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.titleLine, children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.title, children: issue.title }),
-                  issue.labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: IssuesPanel_default.rowText, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: IssuesPanel_default.titleLine, children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: IssuesPanel_default.title, children: issue.title }),
+                  issue.labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
                     "span",
                     {
                       className: IssuesPanel_default.label,
@@ -6124,13 +10534,13 @@ function IssuesPanel2({
                     label
                   ))
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.meta, children: [
-                  boundIssue === issue.number && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.bound, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: IssuesPanel_default.meta, children: [
+                  boundIssue === issue.number && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: IssuesPanel_default.bound, children: [
                     "\u25CF ",
                     t("issues.boundToCurrent")
                   ] }),
                   (() => {
-                    const { unit, n } = (0, import_client6.relativeTime)(Date.parse(issue.updatedAt), Date.now());
+                    const { unit, n } = (0, import_client12.relativeTime)(Date.parse(issue.updatedAt), Date.now());
                     return unit === "now" ? t("time.now") : t(`time.${unit}`, { n });
                   })()
                 ] })
@@ -6138,24 +10548,24 @@ function IssuesPanel2({
             ]
           }
         ),
-        selected === issue.number && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.detail, children: [
-          detailLoading && detail === null && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.detailNote, children: "\u2026" }),
-          detail?.number === issue.number && detail.value.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.detailNote, children: detail.value.reason === "no-repo" ? t("issues.noRepo") : detail.value.reason === "subprocess-unavailable" ? t("issues.unavailable") : detail.value.message ?? t("issues.failed") }),
-          detail?.number === issue.number && detail.value.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.detailMeta, children: [
+        selected === issue.number && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: IssuesPanel_default.detail, children: [
+          detailLoading && detail === null && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: IssuesPanel_default.detailNote, children: "\u2026" }),
+          detail?.number === issue.number && detail.value.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: IssuesPanel_default.detailNote, children: detail.value.reason === "no-repo" ? t("issues.noRepo") : detail.value.reason === "subprocess-unavailable" ? t("issues.unavailable") : detail.value.message ?? t("issues.failed") }),
+          detail?.number === issue.number && detail.value.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: IssuesPanel_default.detailMeta, children: [
               detail.value.issue.author,
               " \xB7 ",
               detail.value.issue.state
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.body, children: detail.value.issue.body.trim() === "" ? t("issues.noBody") : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IssueBody, { body: detail.value.issue.body, t }) })
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: IssuesPanel_default.body, children: detail.value.issue.body.trim() === "" ? t("issues.noBody") : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(IssueBody, { body: detail.value.issue.body, t }) })
           ] })
         ] })
       ] }, issue.number))
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.footer, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.status, children: boundIssue !== void 0 ? t("issues.panel.current", { n: boundIssue }) : selectedIssue === void 0 ? t("issues.panel.none") : t("issues.panel.selected", { n: selectedIssue.number }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.actions, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: IssuesPanel_default.footer, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: IssuesPanel_default.status, children: boundIssue !== void 0 ? t("issues.panel.current", { n: boundIssue }) : selectedIssue === void 0 ? t("issues.panel.none") : t("issues.panel.selected", { n: selectedIssue.number }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: IssuesPanel_default.actions, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
           "button",
           {
             type: "button",
@@ -6165,12 +10575,12 @@ function IssuesPanel2({
               if (selectedIssue !== void 0) openExternal(selectedIssue.url);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconRightUpOutlineRegular, {}),
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client13.IconRightUpOutlineRegular, {}),
               t("issues.openInGitHub")
             ]
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
           "button",
           {
             type: "button",
@@ -6184,7 +10594,7 @@ function IssuesPanel2({
             children: t("issues.newSession")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
           "button",
           {
             type: "button",
@@ -6205,419 +10615,1984 @@ function IssuesPanel2({
   ] });
 }
 
+// src/client/issues/definition.ts
+var ISSUES_KIND = "workspace-issues";
+var ISSUES_ID = "dsh-workspace-switcher#issues";
+function issuesDefinition(t) {
+  return {
+    id: ISSUES_ID,
+    kind: ISSUES_KIND,
+    priority: "extension",
+    title: () => t("section.issues"),
+    guide: [{
+      id: "workspace-issues",
+      order: 40,
+      title: () => t("section.issues"),
+      description: () => t("issues.guide.description")
+    }]
+  };
+}
+
+// src/client/locales.ts
+var zh = {
+  "defaultWorkspace.failed": "\u65E0\u6CD5\u521B\u5EFA\u9ED8\u8BA4\u5DE5\u4F5C\u533A\uFF0C\u8BF7\u901A\u8FC7\u201C\u9009\u62E9\u5DE5\u4F5C\u533A\u201D\u9009\u62E9\u6587\u4EF6\u5939",
+  "draft.workspaceRequired": "\u8BF7\u5148\u9009\u62E9\u5DE5\u4F5C\u533A",
+  "draft.initializationFailed": "\u6682\u65F6\u65E0\u6CD5\u586B\u5165\u8349\u7A3F\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5",
+  "group.ungrouped": "\u672A\u5206\u7EC4",
+  "session.new": "\u65B0\u4F1A\u8BDD",
+  "session.untitled": "\u672A\u547D\u540D",
+  "shortcut.noSession": "\u8BF7\u5148\u9009\u62E9\u4E00\u4E2A\u4F1A\u8BDD",
+  "shortcut.closeDialog": "\u8BF7\u5148\u5173\u95ED\u6253\u5F00\u7684\u5BF9\u8BDD\u6846",
+  "shortcut.closePanel": "\u8BF7\u5148\u5173\u95ED\u6253\u5F00\u7684\u9762\u677F\uFF0C\u8FD4\u56DE\u4F1A\u8BDD",
+  "shortcut.archivedReading": "\u5DF2\u5F52\u6863\u7684\u4F1A\u8BDD\u6CA1\u6709\u672A\u8BFB\u63D0\u9192",
+  "shortcut.toggleRead": "\u5207\u6362\u5DF2\u8BFB/\u672A\u8BFB",
+  "shortcut.readingUnavailable": "\u5F53\u524D\u65E0\u6CD5\u4FEE\u6539\u9605\u8BFB\u72B6\u6001\uFF0C\u8BF7\u5237\u65B0\u9875\u9762\u4EE5\u91CD\u65B0\u8FDE\u63A5",
+  "shortcut.noPicker": "\u76EE\u5F55\u9009\u62E9\u5668\u4E0D\u53EF\u7528",
+  "shortcut.directoryBusy": "\u6B63\u5728\u9009\u62E9\u6216\u6DFB\u52A0\u5DE5\u4F5C\u533A",
+  "shortcut.noCompletedTurn": "\u5F53\u524D\u4F1A\u8BDD\u6CA1\u6709\u5DF2\u7ED3\u675F\u7684\u8F6E\u6B21",
+  "shortcut.forkFailed": "\u65E0\u6CD5\u5206\u53C9\u4F1A\u8BDD\uFF0C\u8BF7\u91CD\u8BD5",
+  "section.workspaces": "\u5DE5\u4F5C\u533A",
+  "section.sessions": "\u4F1A\u8BDD",
+  "section.issues": "Issues",
+  "issues.openCount": "{n} \u4E2A open",
+  "issues.empty": "\u6CA1\u6709 open \u7684 issue",
+  "issues.noRepo": "\u8FD9\u4E2A\u5DE5\u4F5C\u533A\u6CA1\u6709 GitHub \u4ED3\u5E93",
+  "issues.unavailable": "gh \u4E0D\u53EF\u7528\uFF0C\u65E0\u6CD5\u8BFB\u53D6 issue",
+  "issues.failed": "\u8BFB\u53D6 issue \u5931\u8D25",
+  "issues.noBody": "\u8FD9\u4E2A issue \u6CA1\u6709\u63CF\u8FF0",
+  "issues.refresh": "\u5237\u65B0 issue",
+  "issues.labelsMenu": "\u6807\u7B7E",
+  "issues.labelsExcluded": "\u5DF2\u6392\u9664 {n} \u4E2A",
+  "issues.labelsSelectAll": "\u5168\u9009",
+  "issues.boundToCurrent": "\u5DF2\u7ED1\u5B9A\u5F53\u524D\u4F1A\u8BDD",
+  "issues.prompt": "\u8BF7\u5904\u7406 issue#{n}",
+  "issues.refreshing": "\u5237\u65B0\u4E2D\u2026",
+  "issues.allLabels": "\u5168\u90E8",
+  "issues.filterLabel": "\u6309\u6807\u7B7E\u7B5B\u9009",
+  "issues.emptyLabel": "\u6CA1\u6709\u8BE5\u6807\u7B7E\u7684 issue",
+  "issues.viewAll": "\u67E5\u770B\u5168\u90E8 {n} \u6761",
+  "issues.bind": "\u7ED1\u5B9A\u5230\u5F53\u524D\u4F1A\u8BDD",
+  "issues.unbind": "\u53D6\u6D88\u7ED1\u5B9A",
+  "issues.newSession": "\u65B0\u5EFA\u4F1A\u8BDD",
+  "issues.openInGitHub": "\u5728 GitHub \u6253\u5F00",
+  "issues.panel.none": "\u9009\u62E9\u4E00\u4E2A issue\uFF0C\u7136\u540E\u65B0\u5EFA\u6216\u7ED1\u5B9A\u4F1A\u8BDD",
+  "issues.panel.current": "\u5F53\u524D\u4F1A\u8BDD\u5DF2\u7ED1\u5B9A #{n}",
+  "issues.panel.selected": "\u5DF2\u9009\u62E9 #{n}\uFF0C\u53EF\u65B0\u5EFA\u4F1A\u8BDD\u6216\u7ED1\u5B9A",
+  "issues.guide.description": "\u67E5\u770B\u5F53\u524D\u5DE5\u4F5C\u533A\u7684 GitHub open issues\uFF0C\u5E76\u65B0\u5EFA\u6216\u7ED1\u5B9A\u4F1A\u8BDD",
+  "switcher.all": "\u5168\u90E8",
+  "switcher.more": "\u8FD8\u6709 {n} \u4E2A",
+  "section.today": "\u4ECA\u5929",
+  "section.needsYou": "\u5F85\u4F60\u5904\u7406",
+  "viewOptions.label": "\u89C6\u56FE\u9009\u9879",
+  "groupBy.label": "\u5206\u7EC4\u65B9\u5F0F",
+  "groupBy.workspace": "\u6309\u5DE5\u4F5C\u533A",
+  "groupBy.workspaceTree": "\u6309\u5DE5\u4F5C\u533A\u6811",
+  "groupBy.flat": "\u5355\u5217\u8868",
+  "groupBy.switcher": "\u5DE5\u4F5C\u533A\u5207\u6362\u5668",
+  "orderBy.label": "\u6392\u5E8F\u65B9\u5F0F",
+  "orderBy.manual": "\u624B\u52A8\u6392\u5E8F",
+  "orderBy.updated": "\u6700\u8FD1\u66F4\u65B0",
+  "filterBy.label": "\u7B5B\u9009\u4F1A\u8BDD",
+  "viewOptions.hideArchived": "\u9690\u85CF\u5DF2\u5F52\u6863",
+  "viewOptions.showArchived": "\u5168\u90E8\u5BF9\u8BDD\uFF08\u663E\u793A\u5DF2\u5F52\u6863\uFF09",
+  "viewOptions.onlyArchived": "\u4EC5\u663E\u793A\u5DF2\u5F52\u6863",
+  "sessions.expand": "\u5C55\u5F00\u5176\u4F59 {n} \u4E2A\u4F1A\u8BDD",
+  "sessions.collapse": "\u6536\u8D77",
+  "empty.none": "\u6682\u65E0\u4F1A\u8BDD",
+  "empty.noneArchived": "\u6682\u65E0\u5DF2\u5F52\u6863\u4F1A\u8BDD",
+  "empty.viewOthers": "\u67E5\u770B\u5176\u4ED6\u4F1A\u8BDD",
+  "empty.noMatches": "\u65E0\u5339\u914D\u7ED3\u679C",
+  "workspace.add": "\u6DFB\u52A0\u5DE5\u4F5C\u533A",
+  "search.sessions.aria": "\u641C\u7D22\u4F1A\u8BDD",
+  "search.placeholder": "\u641C\u7D22\u4F1A\u8BDD\u540D\u79F0",
+  "search.clear": "\u6E05\u9664\u641C\u7D22",
+  "search.results.aria": "\u641C\u7D22\u7ED3\u679C",
+  "search.pending": "\u6B63\u5728\u641C\u7D22\u4F1A\u8BDD\u5386\u53F2\u2026",
+  "search.noMatches": "\u65E0\u5339\u914D\u4F1A\u8BDD",
+  "search.hasMore": "\u4EC5\u663E\u793A\u524D {n} \u6761\u7ED3\u679C\uFF0C\u8BF7\u7F29\u5C0F\u641C\u7D22\u8303\u56F4\u3002",
+  "menu.addWorkspace": "\u6DFB\u52A0\u5DE5\u4F5C\u533A\u2026",
+  "picker.loading": "\u6B63\u5728\u52A0\u8F7D\u5DE5\u4F5C\u533A\u2026",
+  "picker.search": "\u641C\u7D22\u5DE5\u4F5C\u533A",
+  "picker.noResults": "\u672A\u627E\u5230\u5339\u914D\u7684\u5DE5\u4F5C\u533A",
+  "conflict.named": "\u5DF2\u5B58\u5728\u540D\u4E3A\u201C{name}\u201D\u7684\u5DE5\u4F5C\u533A\u3002",
+  "folderError.title": "\u65E0\u6CD5\u6253\u5F00\u6587\u4EF6\u5939",
+  "folderError.retry": "\u91CD\u65B0\u9009\u62E9",
+  "rename": "\u91CD\u547D\u540D",
+  "workspace.changeIcon": "\u66F4\u6362\u56FE\u6807",
+  "menu.appearance": "\u56FE\u6807\u4E0E\u989C\u8272",
+  "appearance.color": "\u989C\u8272",
+  "appearance.icon": "\u56FE\u6807",
+  "appearance.customColor": "\u53D6\u8272\u5668",
+  "appearance.search": "\u641C\u7D22\u56FE\u6807\uFF08\u4E2D\u82F1\u6587\uFF09",
+  "appearance.customIcon": "\u81EA\u5B9A\u4E49\u56FE\u6807\u6216\u6587\u5B57",
+  "appearance.noMatch": "\u6CA1\u6709\u5339\u914D\u7684\u56FE\u6807",
+  "appearance.saveFailed": "\u4FDD\u5B58\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5",
+  "menu.colorGroup": "\u989C\u8272",
+  "menu.iconGroup": "\u56FE\u6807",
+  "menu.clearAppearance": "\u6E05\u9664\u5916\u89C2",
+  "rename.workspace.title": "\u91CD\u547D\u540D\u5DE5\u4F5C\u533A",
+  "rename.session.title": "\u91CD\u547D\u540D\u4F1A\u8BDD",
+  "field.workspaceName": "\u5DE5\u4F5C\u533A\u540D\u79F0",
+  "field.sessionName": "\u4F1A\u8BDD\u540D\u79F0",
+  "delete.workspace": "\u5220\u9664\u5DE5\u4F5C\u533A",
+  "delete.desc": "\u5C06\u628A\u201C{name}\u201D\u4ECE\u5DE5\u4F5C\u533A\u5217\u8868\u4E2D\u79FB\u9664\u3002\u6587\u4EF6\u5939\u4E0E\u4F1A\u8BDD\u8BB0\u5F55\u4F1A\u4FDD\u7559\uFF0C\u5176\u4F1A\u8BDD\u5C06\u663E\u793A\u5728\u201C\u672A\u5206\u7EC4\u201D\u4E0B\u3002",
+  "delete.pending": "\u6B63\u5728\u5220\u9664\u5DE5\u4F5C\u533A\u2026",
+  "menu.fork": "\u5206\u53C9\u4F1A\u8BDD",
+  "menu.archiveSession": "\u5F52\u6863\u4F1A\u8BDD",
+  "menu.unarchiveSession": "\u53D6\u6D88\u5F52\u6863",
+  "menu.archiveAllSessions": "\u5F52\u6863\u6240\u6709\u4F1A\u8BDD",
+  "toast.workspaceSessionsArchived.one": "\u5DF2\u5F52\u6863 {n} \u4E2A\u4F1A\u8BDD",
+  "toast.workspaceSessionsArchived.other": "\u5DF2\u5F52\u6863 {n} \u4E2A\u4F1A\u8BDD",
+  "toast.workspaceSessionsArchivedFilter": "\uFF0C\u53EF",
+  "toast.workspaceSessionsActive.one": "\u6709 {n} \u4E2A\u4F1A\u8BDD\u6B63\u5728\u6267\u884C\u4EFB\u52A1\uFF0C\u8BF7\u5148\u505C\u6B62\u540E\u91CD\u8BD5",
+  "toast.workspaceSessionsActive.other": "\u6709 {n} \u4E2A\u4F1A\u8BDD\u6B63\u5728\u6267\u884C\u4EFB\u52A1\uFF0C\u8BF7\u5148\u505C\u6B62\u540E\u91CD\u8BD5",
+  "toast.workspaceSessionsArchiveFailed": "\u5F52\u6863\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5",
+  "menu.pinSession": "\u7F6E\u9876\u4F1A\u8BDD",
+  "menu.unpinSession": "\u53D6\u6D88\u7F6E\u9876",
+  "menu.sessionId": "\u590D\u5236 Session ID",
+  "toast.sessionIdCopied": "Session ID \u5DF2\u590D\u5236",
+  "toast.sessionIdCopyFailed": "\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5",
+  "row.archived": "\u5DF2\u5F52\u6863",
+  "row.pinned": "\u5DF2\u7F6E\u9876",
+  "toast.archivedNotOpenable": "\u5DF2\u5F52\u6863\u5BF9\u8BDD\u6682\u65F6\u65E0\u6CD5\u67E5\u770B\uFF0C\u8BF7\u53D6\u6D88\u5F52\u6863\u540E\u67E5\u770B",
+  "toast.archived": "\u4F1A\u8BDD\u5DF2\u5F52\u6863\uFF0C\u53EF",
+  "toast.stoppedAndArchived": "\u5DF2\u505C\u6B62\u5E76\u5F52\u6863\uFF0C\u53EF",
+  "archive.confirm.title": "\u505C\u6B62\u5E76\u5F52\u6863\u6B64\u4F1A\u8BDD\uFF1F",
+  "archive.confirm.desc": "\u201C{title}\u201D\u4ECD\u6709\u6B63\u5728\u8FDB\u884C\u7684\u5DE5\u4F5C\u3002\u5F52\u6863\u4F1A\u5148\u505C\u6B62\u8FD9\u4E9B\u5DE5\u4F5C\uFF1B\u4E4B\u540E\u53EF\u5728\u4FA7\u680F\u7B5B\u9009\u201C\u5168\u90E8\u5BF9\u8BDD\uFF08\u663E\u793A\u5DF2\u5F52\u6863\uFF09\u201D\u4E2D\u6062\u590D\u4F1A\u8BDD\uFF0C\u88AB\u505C\u6B62\u7684\u5DE5\u4F5C\u4E0D\u4F1A\u81EA\u52A8\u7EE7\u7EED\u3002",
+  "archive.confirm.activity": "\u5C06\u88AB\u505C\u6B62\u7684\u5DE5\u4F5C",
+  "archive.confirm.turn": "\u8FDB\u884C\u4E2D\u7684\u56DE\u5408",
+  "archive.confirm.subagents.one": "{n} \u4E2A\u8FD0\u884C\u4E2D\u7684\u5B50\u667A\u80FD\u4F53\uFF1A{names}",
+  "archive.confirm.subagents.other": "{n} \u4E2A\u8FD0\u884C\u4E2D\u7684\u5B50\u667A\u80FD\u4F53\uFF1A{names}",
+  "archive.confirm.jobs.one": "{n} \u4E2A\u540E\u53F0\u4EFB\u52A1\uFF1A{names}",
+  "archive.confirm.jobs.other": "{n} \u4E2A\u540E\u53F0\u4EFB\u52A1\uFF1A{names}",
+  "archive.confirm.schedules.one": "{n} \u6761\u5B9A\u65F6\u63D0\u9192\uFF1A{names}",
+  "archive.confirm.schedules.other": "{n} \u6761\u5B9A\u65F6\u63D0\u9192\uFF1A{names}",
+  "archive.confirm.other.one": "{n} \u9879\u5176\u4ED6\u5DE5\u4F5C\uFF08{kind}\uFF09",
+  "archive.confirm.other.other": "{n} \u9879\u5176\u4ED6\u5DE5\u4F5C\uFF08{kind}\uFF09",
+  "archive.confirm.listSeparator": "\u3001",
+  "archive.confirm.action": "\u505C\u6B62\u5E76\u5F52\u6863",
+  "archive.confirm.pending": "\u6B63\u5728\u505C\u6B62\u5E76\u5F52\u6863\u2026",
+  "toast.archivedUndo": "\u64A4\u9500",
+  "toast.archivedOr": "\u6216",
+  "toast.archivedFilter": "\u7B5B\u9009\u5DF2\u5F52\u6863\u4F1A\u8BDD",
+  "toast.pinFailed": "\u7F6E\u9876\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5",
+  "toast.unpinFailed": "\u53D6\u6D88\u7F6E\u9876\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5",
+  "toast.createFailed": "\u65B0\u5EFA\u4F1A\u8BDD\u5931\u8D25\uFF1A{message}",
+  "toast.forkRequiresOpen": "\u8BF7\u5148\u6253\u5F00\u539F\u4F1A\u8BDD\u5B8C\u6210\u8FC1\u79FB\uFF0C\u518D\u521B\u5EFA\u5206\u652F",
+  "toast.openForkSource": "\u6253\u5F00\u539F\u4F1A\u8BDD",
+  "sessions.count.one": "{n} \u4E2A\u4F1A\u8BDD",
+  "sessions.count.other": "{n} \u4E2A\u4F1A\u8BDD",
+  "actions.workspace.aria": "\u5DE5\u4F5C\u533A\u201C{name}\u201D\u7684\u64CD\u4F5C",
+  "actions.session.aria": "\u4F1A\u8BDD\u201C{name}\u201D\u7684\u64CD\u4F5C",
+  "actions.archive": "\u5F52\u6863\u4F1A\u8BDD",
+  "actions.unarchive": "\u53D6\u6D88\u5F52\u6863",
+  "actions.pin": "\u7F6E\u9876\u4F1A\u8BDD",
+  "actions.unpin": "\u53D6\u6D88\u7F6E\u9876",
+  "actions.newSession": "\u65B0\u4F1A\u8BDD",
+  "actions.newSession.aria": "\u5728\u201C{name}\u201D\u4E2D\u65B0\u5EFA\u4F1A\u8BDD",
+  "status.running": "\u8FDB\u884C\u4E2D",
+  "status.subagentsRunning.one": "{n} \u4E2A\u5B50\u667A\u80FD\u4F53\u8FD0\u884C\u4E2D",
+  "status.subagentsRunning.other": "{n} \u4E2A\u5B50\u667A\u80FD\u4F53\u8FD0\u884C\u4E2D",
+  "status.idle": "\u7A7A\u95F2",
+  "status.waitingApproval": "\u7B49\u5F85\u5BA1\u6279",
+  "status.planReview": "\u8BA1\u5212\u5F85\u5BA1",
+  "status.waitingAnswer": "\u7B49\u5F85\u56DE\u7B54",
+  "status.compact.approval": "\u5F85\u5BA1\u6279",
+  "status.compact.planReview": "\u8BA1\u5212\u5F85\u5BA1",
+  "status.compact.answer": "\u5F85\u56DE\u7B54",
+  "status.unread": "\u672A\u8BFB",
+  "status.failed": "\u8FD0\u884C\u51FA\u9519",
+  "menu.markRead": "\u6807\u4E3A\u5DF2\u8BFB",
+  "menu.markUnread": "\u6807\u4E3A\u672A\u8BFB",
+  "toast.readingFailed": "\u672A\u80FD\u786E\u8BA4\u9605\u8BFB\u72B6\u6001\uFF0C\u8BF7\u91CD\u8BD5",
+  "hover.created": "\u521B\u5EFA\u4E8E {time}",
+  "hover.copied": "\u5DF2\u590D\u5236",
+  "date.ymd": "{y}\u5E74{m}\u6708{d}\u65E5",
+  "time.now": "\u521A\u521A",
+  "time.minutes": "{n}\u5206\u949F",
+  "time.hours": "{n}\u5C0F\u65F6",
+  "time.days": "{n}\u5929",
+  "time.months": "{n}\u4E2A\u6708",
+  "time.years": "{n}\u5E74",
+  "time.ago": "{t}\u524D"
+};
+var en = {
+  "defaultWorkspace.failed": "Unable to create default workspace. Use Choose workspace to select a folder.",
+  "draft.workspaceRequired": "Choose a workspace first.",
+  "draft.initializationFailed": "Could not fill the draft. Please try again shortly.",
+  "group.ungrouped": "Ungrouped",
+  "session.new": "New Session",
+  "session.untitled": "Untitled",
+  "shortcut.noSession": "Select a session first",
+  "shortcut.closeDialog": "Close the open dialog first",
+  "shortcut.closePanel": "Close the open panel to return to the session",
+  "shortcut.archivedReading": "Archived sessions have no unread reminders",
+  "shortcut.toggleRead": "Toggle read/unread",
+  "shortcut.readingUnavailable": "Reading state is unavailable. Reload the page to reconnect.",
+  "shortcut.noPicker": "Directory picker unavailable",
+  "shortcut.directoryBusy": "Selecting or adding a workspace",
+  "shortcut.noCompletedTurn": "This session has no completed turn",
+  "shortcut.forkFailed": "Could not fork the session. Try again.",
+  "section.workspaces": "Workspaces",
+  "section.sessions": "Sessions",
+  "section.issues": "Issues",
+  "issues.openCount": "{n} open",
+  "issues.empty": "No open issues",
+  "issues.noRepo": "This workspace has no GitHub repository",
+  "issues.unavailable": "gh is unavailable; issues cannot be read",
+  "issues.failed": "Reading issues failed",
+  "issues.noBody": "This issue has no description",
+  "issues.refresh": "Refresh issues",
+  "issues.labelsMenu": "Labels",
+  "issues.labelsExcluded": "{n} excluded",
+  "issues.labelsSelectAll": "Select all",
+  "issues.boundToCurrent": "Bound to current session",
+  "issues.prompt": "Please handle issue #{n}",
+  "issues.refreshing": "Refreshing\u2026",
+  "issues.allLabels": "All",
+  "issues.filterLabel": "Filter by label",
+  "issues.emptyLabel": "No issues with this label",
+  "issues.viewAll": "View all {n}",
+  "issues.bind": "Bind to current session",
+  "issues.unbind": "Unbind",
+  "issues.newSession": "New session",
+  "issues.openInGitHub": "Open on GitHub",
+  "issues.panel.none": "Select an issue to start or bind a session",
+  "issues.panel.current": "Current session is bound to #{n}",
+  "issues.panel.selected": "Selected #{n}; start a session or bind it",
+  "issues.guide.description": "Open GitHub issues for this workspace, and start or bind a session",
+  "switcher.all": "All",
+  "switcher.more": "{n} more",
+  "section.today": "Today",
+  "section.needsYou": "Needs you",
+  "viewOptions.label": "View options",
+  "groupBy.label": "Group by",
+  "groupBy.workspace": "WorkSpace",
+  "groupBy.workspaceTree": "Workspace Tree",
+  "groupBy.flat": "In one list",
+  "groupBy.switcher": "Workspace switcher",
+  "orderBy.label": "Order by",
+  "orderBy.manual": "Manual",
+  "orderBy.updated": "Last updated",
+  "filterBy.label": "Filter sessions",
+  "viewOptions.hideArchived": "Hide archived",
+  "viewOptions.showArchived": "All conversations (show archived)",
+  "viewOptions.onlyArchived": "Archived only",
+  "sessions.expand": "Show {n} more sessions",
+  "sessions.collapse": "Show less",
+  "empty.none": "No sessions yet",
+  "empty.noneArchived": "No archived sessions yet",
+  "empty.viewOthers": "View other sessions",
+  "empty.noMatches": "No matches",
+  "workspace.add": "Add workspace",
+  "search.sessions.aria": "Search sessions",
+  "search.placeholder": "Search session names",
+  "search.clear": "Clear search",
+  "search.results.aria": "Search results",
+  "search.pending": "Searching session history\u2026",
+  "search.noMatches": "No matching sessions",
+  "search.hasMore": "Showing the first {n} results. Narrow your search.",
+  "menu.addWorkspace": "Add workspace\u2026",
+  "picker.loading": "Loading workspaces\u2026",
+  "picker.search": "Search workspaces",
+  "picker.noResults": "No matching workspaces",
+  "conflict.named": "A workspace named \u201C{name}\u201D already exists.",
+  "folderError.title": "Couldn\u2019t open folder",
+  "folderError.retry": "Choose again",
+  "rename": "Rename",
+  "workspace.changeIcon": "Change icon",
+  "menu.appearance": "Icon and colour",
+  "appearance.color": "Colour",
+  "appearance.icon": "Icon",
+  "appearance.customColor": "System colour picker",
+  "appearance.search": "Search icons (English or Chinese)",
+  "appearance.customIcon": "Custom icon or text",
+  "appearance.noMatch": "No matching icons",
+  "appearance.saveFailed": "Saving failed; try again",
+  "menu.colorGroup": "Colour",
+  "menu.iconGroup": "Icon",
+  "menu.clearAppearance": "Clear appearance",
+  "rename.workspace.title": "Rename workspace",
+  "rename.session.title": "Rename session",
+  "field.workspaceName": "Workspace name",
+  "field.sessionName": "Session name",
+  "delete.workspace": "Delete workspace",
+  "delete.desc": "This removes \u201C{name}\u201D from the workspace list. The folder and session logs will be kept. Its sessions will appear under Ungrouped.",
+  "delete.pending": "Deleting workspace\u2026",
+  "menu.fork": "Fork session",
+  "menu.archiveSession": "Archive session",
+  "menu.unarchiveSession": "Unarchive session",
+  "menu.archiveAllSessions": "Archive all sessions",
+  "toast.workspaceSessionsArchived.one": "Archived {n} session",
+  "toast.workspaceSessionsArchived.other": "Archived {n} sessions",
+  "toast.workspaceSessionsArchivedFilter": ". You can ",
+  "toast.workspaceSessionsActive.one": "{n} session is still running. Stop it and try again.",
+  "toast.workspaceSessionsActive.other": "{n} sessions are still running. Stop them and try again.",
+  "toast.workspaceSessionsArchiveFailed": "Archive failed. Try again later.",
+  "menu.pinSession": "Pin session",
+  "menu.unpinSession": "Unpin session",
+  "menu.sessionId": "Copy Session ID",
+  "toast.sessionIdCopied": "Session ID copied",
+  "toast.sessionIdCopyFailed": "Copy failed. Try again.",
+  "row.archived": "Archived",
+  "row.pinned": "Pinned",
+  "toast.archivedNotOpenable": "Archived sessions cannot be opened. Unarchive it to view.",
+  "toast.archived": "Session archived. You can ",
+  "toast.stoppedAndArchived": "Session stopped and archived. You can ",
+  "archive.confirm.title": "Stop and archive this session?",
+  "archive.confirm.desc": "\u201C{title}\u201D still has work in progress. Archiving stops it first; you can restore the session later from the \u201CAll conversations (show archived)\u201D filter in the sidebar, and the stopped work will not resume on its own.",
+  "archive.confirm.activity": "Work that will be stopped",
+  "archive.confirm.turn": "The turn in progress",
+  "archive.confirm.subagents.one": "{n} running subagent: {names}",
+  "archive.confirm.subagents.other": "{n} running subagents: {names}",
+  "archive.confirm.jobs.one": "{n} background job: {names}",
+  "archive.confirm.jobs.other": "{n} background jobs: {names}",
+  "archive.confirm.schedules.one": "{n} scheduled reminder: {names}",
+  "archive.confirm.schedules.other": "{n} scheduled reminders: {names}",
+  "archive.confirm.other.one": "{n} other item of work ({kind})",
+  "archive.confirm.other.other": "{n} other items of work ({kind})",
+  "archive.confirm.listSeparator": ", ",
+  "archive.confirm.action": "Stop and archive",
+  "archive.confirm.pending": "Stopping and archiving\u2026",
+  "toast.archivedUndo": "undo",
+  "toast.archivedOr": " or ",
+  "toast.archivedFilter": "filter archived sessions",
+  "toast.pinFailed": "Pin failed. Try again later.",
+  "toast.unpinFailed": "Unpin failed. Try again later.",
+  "toast.createFailed": "New session failed: {message}",
+  "toast.forkRequiresOpen": "Open the original session to complete migration before creating a branch.",
+  "toast.openForkSource": "Open original session",
+  "sessions.count.one": "{n} session",
+  "sessions.count.other": "{n} sessions",
+  "actions.workspace.aria": "Workspace actions for {name}",
+  "actions.session.aria": "Session actions for {name}",
+  "actions.archive": "Archive",
+  "actions.unarchive": "Unarchive",
+  "actions.pin": "Pin",
+  "actions.unpin": "Unpin",
+  "actions.newSession": "New session",
+  "actions.newSession.aria": "New session in {name}",
+  "status.running": "Running",
+  "status.subagentsRunning.one": "{n} subagent running",
+  "status.subagentsRunning.other": "{n} subagents running",
+  "status.idle": "Idle",
+  "status.waitingApproval": "Waiting for approval",
+  "status.planReview": "Plan awaiting review",
+  "status.waitingAnswer": "Waiting for answer",
+  "status.compact.approval": "Approval",
+  "status.compact.planReview": "Plan review",
+  "status.compact.answer": "Answer",
+  "status.unread": "Unread",
+  "status.failed": "Run failed",
+  "menu.markRead": "Mark as read",
+  "menu.markUnread": "Mark as unread",
+  "toast.readingFailed": "Could not confirm reading state. Try again.",
+  "hover.created": "Created {time}",
+  "hover.copied": "Copied",
+  "date.ymd": "{y}-{m}-{d}",
+  "time.now": "now",
+  "time.minutes": "{n}min",
+  "time.hours": "{n}h",
+  "time.days": "{n}d",
+  "time.months": "{n}mo",
+  "time.years": "{n}y",
+  "time.ago": "{t} ago"
+};
+var ja = {
+  "defaultWorkspace.failed": "\u30C7\u30D5\u30A9\u30EB\u30C8\u306E\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u4F5C\u6210\u3067\u304D\u307E\u305B\u3093\u3002\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u9078\u629E\u3057\u3066\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044\u3002",
+  "draft.workspaceRequired": "\u5148\u306B\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+  "draft.initializationFailed": "\u4E0B\u66F8\u304D\u3092\u57CB\u3081\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3057\u3070\u3089\u304F\u3057\u3066\u304B\u3089\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+  "group.ungrouped": "\u30B0\u30EB\u30FC\u30D7\u306A\u3057",
+  "session.new": "\u65B0\u3057\u3044\u30BB\u30C3\u30B7\u30E7\u30F3",
+  "session.untitled": "\u7121\u984C",
+  "shortcut.noSession": "\u5148\u306B\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044",
+  "shortcut.closeDialog": "\u5148\u306B\u958B\u3044\u3066\u3044\u308B\u30C0\u30A4\u30A2\u30ED\u30B0\u3092\u9589\u3058\u3066\u304F\u3060\u3055\u3044",
+  "shortcut.closePanel": "\u958B\u3044\u3066\u3044\u308B\u30D1\u30CD\u30EB\u3092\u9589\u3058\u3066\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u623B\u3063\u3066\u304F\u3060\u3055\u3044",
+  "shortcut.archivedReading": "\u30A2\u30FC\u30AB\u30A4\u30D6\u6E08\u307F\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u306F\u672A\u8AAD\u306E\u901A\u77E5\u304C\u3042\u308A\u307E\u305B\u3093",
+  "shortcut.toggleRead": "\u65E2\u8AAD\u30FB\u672A\u8AAD\u3092\u5207\u308A\u66FF\u3048",
+  "shortcut.readingUnavailable": "\u73FE\u5728\u3001\u65E2\u8AAD\u72B6\u614B\u3092\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002\u30DA\u30FC\u30B8\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u63A5\u7D9A\u3057\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+  "shortcut.noPicker": "\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u30D4\u30C3\u30AB\u30FC\u3092\u5229\u7528\u3067\u304D\u307E\u305B\u3093",
+  "shortcut.directoryBusy": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u9078\u629E\u307E\u305F\u306F\u8FFD\u52A0\u3057\u3066\u3044\u307E\u3059",
+  "shortcut.noCompletedTurn": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u306F\u5B8C\u4E86\u3057\u305F\u30BF\u30FC\u30F3\u304C\u3042\u308A\u307E\u305B\u3093",
+  "shortcut.forkFailed": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30D5\u30A9\u30FC\u30AF\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+  "section.workspaces": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9",
+  "section.sessions": "\u30BB\u30C3\u30B7\u30E7\u30F3",
+  "section.issues": "Issues",
+  "issues.openCount": "open {n} \u4EF6",
+  "issues.empty": "open \u306E issue \u306F\u3042\u308A\u307E\u305B\u3093",
+  "issues.noRepo": "\u3053\u306E\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u306B GitHub \u30EA\u30DD\u30B8\u30C8\u30EA\u304C\u3042\u308A\u307E\u305B\u3093",
+  "issues.unavailable": "gh \u3092\u5229\u7528\u3067\u304D\u306A\u3044\u305F\u3081 issue \u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093",
+  "issues.failed": "issue \u306E\u53D6\u5F97\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+  "issues.noBody": "\u3053\u306E issue \u306B\u306F\u8AAC\u660E\u304C\u3042\u308A\u307E\u305B\u3093",
+  "issues.refresh": "issue \u3092\u66F4\u65B0",
+  "issues.labelsMenu": "\u30E9\u30D9\u30EB",
+  "issues.labelsExcluded": "{n} \u4EF6\u3092\u9664\u5916",
+  "issues.labelsSelectAll": "\u3059\u3079\u3066\u9078\u629E",
+  "issues.boundToCurrent": "\u73FE\u5728\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u30D0\u30A4\u30F3\u30C9\u6E08\u307F",
+  "issues.prompt": "issue #{n} \u306B\u5BFE\u5FDC\u3057\u3066\u304F\u3060\u3055\u3044",
+  "issues.refreshing": "\u66F4\u65B0\u4E2D\u2026",
+  "issues.allLabels": "\u3059\u3079\u3066",
+  "issues.filterLabel": "\u30E9\u30D9\u30EB\u3067\u7D5E\u308A\u8FBC\u3080",
+  "issues.emptyLabel": "\u3053\u306E\u30E9\u30D9\u30EB\u306E issue \u306F\u3042\u308A\u307E\u305B\u3093",
+  "issues.viewAll": "\u3059\u3079\u3066\u8868\u793A\uFF08{n} \u4EF6\uFF09",
+  "issues.bind": "\u73FE\u5728\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u7D10\u4ED8\u3051",
+  "issues.unbind": "\u7D10\u4ED8\u3051\u3092\u89E3\u9664",
+  "issues.newSession": "\u65B0\u3057\u3044\u30BB\u30C3\u30B7\u30E7\u30F3",
+  "issues.openInGitHub": "GitHub \u3067\u958B\u304F",
+  "issues.panel.none": "issue \u3092\u9078\u3093\u3067\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u4F5C\u6210\u307E\u305F\u306F\u7D10\u4ED8\u3051",
+  "issues.panel.current": "\u73FE\u5728\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306F #{n} \u306B\u7D10\u4ED8\u3051\u6E08\u307F",
+  "issues.panel.selected": "#{n} \u3092\u9078\u629E\u4E2D\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u59CB\u3059\u308B\u304B\u30D0\u30A4\u30F3\u30C9\u3067\u304D\u307E\u3059",
+  "issues.guide.description": "\u3053\u306E\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u306E GitHub open issue \u3092\u8868\u793A\u3057\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u4F5C\u6210\u307E\u305F\u306F\u7D10\u4ED8\u3051\u307E\u3059",
+  "switcher.all": "\u3059\u3079\u3066",
+  "switcher.more": "\u4ED6 {n} \u4EF6",
+  "section.today": "\u4ECA\u65E5",
+  "section.needsYou": "\u5BFE\u5FDC\u5F85\u3061",
+  "viewOptions.label": "\u8868\u793A\u30AA\u30D7\u30B7\u30E7\u30F3",
+  "groupBy.label": "\u30B0\u30EB\u30FC\u30D7\u5316",
+  "groupBy.workspace": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9",
+  "groupBy.workspaceTree": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u30C4\u30EA\u30FC",
+  "groupBy.flat": "1\u3064\u306E\u30EA\u30B9\u30C8",
+  "groupBy.switcher": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u5207\u66FF",
+  "orderBy.label": "\u4E26\u3073\u9806",
+  "orderBy.manual": "\u624B\u52D5",
+  "orderBy.updated": "\u6700\u7D42\u66F4\u65B0",
+  "filterBy.label": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u7D5E\u308A\u8FBC\u3080",
+  "viewOptions.hideArchived": "\u30A2\u30FC\u30AB\u30A4\u30D6\u3092\u975E\u8868\u793A",
+  "viewOptions.showArchived": "\u3059\u3079\u3066\u306E\u4F1A\u8A71\uFF08\u30A2\u30FC\u30AB\u30A4\u30D6\u3092\u8868\u793A\uFF09",
+  "viewOptions.onlyArchived": "\u30A2\u30FC\u30AB\u30A4\u30D6\u306E\u307F",
+  "sessions.expand": "\u3055\u3089\u306B{n}\u4EF6\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u8868\u793A",
+  "sessions.collapse": "\u6298\u308A\u305F\u305F\u3080",
+  "empty.none": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u307E\u3060\u3042\u308A\u307E\u305B\u3093",
+  "empty.noneArchived": "\u30A2\u30FC\u30AB\u30A4\u30D6\u3055\u308C\u305F\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u307E\u3060\u3042\u308A\u307E\u305B\u3093",
+  "empty.viewOthers": "\u4ED6\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u8868\u793A",
+  "empty.noMatches": "\u4E00\u81F4\u306A\u3057",
+  "workspace.add": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u8FFD\u52A0",
+  "search.sessions.aria": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u691C\u7D22",
+  "search.placeholder": "\u30BB\u30C3\u30B7\u30E7\u30F3\u540D\u3092\u691C\u7D22",
+  "search.clear": "\u691C\u7D22\u3092\u30AF\u30EA\u30A2",
+  "search.results.aria": "\u691C\u7D22\u7D50\u679C",
+  "search.pending": "\u30BB\u30C3\u30B7\u30E7\u30F3\u5C65\u6B74\u3092\u691C\u7D22\u4E2D\u2026",
+  "search.noMatches": "\u4E00\u81F4\u3059\u308B\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u3042\u308A\u307E\u305B\u3093",
+  "search.hasMore": "\u6700\u521D\u306E{n}\u4EF6\u306E\u7D50\u679C\u3092\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002\u691C\u7D22\u3092\u7D5E\u308A\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044\u3002",
+  "menu.addWorkspace": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u8FFD\u52A0\u2026",
+  "picker.loading": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026",
+  "picker.search": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u691C\u7D22",
+  "picker.noResults": "\u4E00\u81F4\u3059\u308B\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u304C\u3042\u308A\u307E\u305B\u3093",
+  "conflict.named": "\u300C{name}\u300D\u3068\u3044\u3046\u540D\u524D\u306E\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u306F\u65E2\u306B\u5B58\u5728\u3057\u307E\u3059\u3002",
+  "folderError.title": "\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F",
+  "folderError.retry": "\u9078\u3073\u76F4\u3059",
+  "rename": "\u540D\u524D\u3092\u5909\u66F4",
+  "workspace.changeIcon": "\u30A2\u30A4\u30B3\u30F3\u3092\u5909\u66F4",
+  "menu.appearance": "\u30A2\u30A4\u30B3\u30F3\u3068\u8272",
+  "appearance.color": "\u8272",
+  "appearance.icon": "\u30A2\u30A4\u30B3\u30F3",
+  "appearance.customColor": "\u30B7\u30B9\u30C6\u30E0\u30AB\u30E9\u30FC\u30D4\u30C3\u30AB\u30FC",
+  "appearance.search": "\u30A2\u30A4\u30B3\u30F3\u3092\u691C\u7D22\uFF08\u65E5\u672C\u8A9E\u30FB\u82F1\u8A9E\uFF09",
+  "appearance.customIcon": "\u30AB\u30B9\u30BF\u30E0\u30A2\u30A4\u30B3\u30F3\u307E\u305F\u306F\u6587\u5B57",
+  "appearance.noMatch": "\u4E00\u81F4\u3059\u308B\u30A2\u30A4\u30B3\u30F3\u304C\u3042\u308A\u307E\u305B\u3093",
+  "appearance.saveFailed": "\u4FDD\u5B58\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u518D\u8A66\u884C\u3057\u3066\u304F\u3060\u3055\u3044",
+  "menu.colorGroup": "\u8272",
+  "menu.iconGroup": "\u30A2\u30A4\u30B3\u30F3",
+  "menu.clearAppearance": "\u5916\u89B3\u3092\u30AF\u30EA\u30A2",
+  "rename.workspace.title": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u540D\u3092\u5909\u66F4",
+  "rename.session.title": "\u30BB\u30C3\u30B7\u30E7\u30F3\u540D\u3092\u5909\u66F4",
+  "field.workspaceName": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u540D",
+  "field.sessionName": "\u30BB\u30C3\u30B7\u30E7\u30F3\u540D",
+  "delete.workspace": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u524A\u9664",
+  "delete.desc": "\u300C{name}\u300D\u3092\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u4E00\u89A7\u304B\u3089\u524A\u9664\u3057\u307E\u3059\u3002\u30D5\u30A9\u30EB\u30C0\u3068\u30BB\u30C3\u30B7\u30E7\u30F3\u30ED\u30B0\u306F\u4FDD\u6301\u3055\u308C\u307E\u3059\u3002\u3053\u306E\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u300C\u672A\u5206\u985E\u300D\u306B\u8868\u793A\u3055\u308C\u307E\u3059\u3002",
+  "delete.pending": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u524A\u9664\u4E2D\u2026",
+  "menu.fork": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30D5\u30A9\u30FC\u30AF",
+  "menu.archiveSession": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30A2\u30FC\u30AB\u30A4\u30D6",
+  "menu.unarchiveSession": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30A2\u30FC\u30AB\u30A4\u30D6\u3092\u89E3\u9664",
+  "menu.archiveAllSessions": "\u3059\u3079\u3066\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30A2\u30FC\u30AB\u30A4\u30D6",
+  "toast.workspaceSessionsArchived.one": "{n} \u4EF6\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u3057\u307E\u3057\u305F",
+  "toast.workspaceSessionsArchived.other": "{n} \u4EF6\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u3057\u307E\u3057\u305F",
+  "toast.workspaceSessionsArchivedFilter": "\u3002",
+  "toast.workspaceSessionsActive.one": "{n} \u4EF6\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u304C\u5B9F\u884C\u4E2D\u3067\u3059\u3002\u505C\u6B62\u3057\u3066\u304B\u3089\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+  "toast.workspaceSessionsActive.other": "{n} \u4EF6\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u304C\u5B9F\u884C\u4E2D\u3067\u3059\u3002\u505C\u6B62\u3057\u3066\u304B\u3089\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+  "toast.workspaceSessionsArchiveFailed": "\u30A2\u30FC\u30AB\u30A4\u30D6\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u5F8C\u3067\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+  "menu.pinSession": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30D4\u30F3\u7559\u3081",
+  "menu.unpinSession": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u30D4\u30F3\u7559\u3081\u3092\u89E3\u9664",
+  "menu.sessionId": "\u30BB\u30C3\u30B7\u30E7\u30F3ID\u3092\u30B3\u30D4\u30FC",
+  "toast.sessionIdCopied": "\u30BB\u30C3\u30B7\u30E7\u30F3ID\u3092\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F",
+  "toast.sessionIdCopyFailed": "\u30B3\u30D4\u30FC\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+  "row.archived": "\u30A2\u30FC\u30AB\u30A4\u30D6\u6E08\u307F",
+  "row.pinned": "\u30D4\u30F3\u7559\u3081\u6E08\u307F",
+  "toast.archivedNotOpenable": "\u30A2\u30FC\u30AB\u30A4\u30D6\u6E08\u307F\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u958B\u3051\u307E\u305B\u3093\u3002\u30A2\u30FC\u30AB\u30A4\u30D6\u3092\u89E3\u9664\u3057\u3066\u8868\u793A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+  "toast.archived": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30A2\u30FC\u30AB\u30A4\u30D6\u3057\u307E\u3057\u305F\u3002",
+  "toast.stoppedAndArchived": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u505C\u6B62\u3057\u3066\u30A2\u30FC\u30AB\u30A4\u30D6\u3057\u307E\u3057\u305F\u3002",
+  "archive.confirm.title": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u505C\u6B62\u3057\u3066\u30A2\u30FC\u30AB\u30A4\u30D6\u3057\u307E\u3059\u304B\uFF1F",
+  "archive.confirm.desc": "\u300C{title}\u300D\u306B\u306F\u9032\u884C\u4E2D\u306E\u4F5C\u696D\u304C\u3042\u308A\u307E\u3059\u3002\u30A2\u30FC\u30AB\u30A4\u30D6\u3059\u308B\u3068\u307E\u305A\u505C\u6B62\u3055\u308C\u307E\u3059\u3002\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u5F8C\u304B\u3089\u30B5\u30A4\u30C9\u30D0\u30FC\u306E\u300C\u3059\u3079\u3066\u306E\u4F1A\u8A71\uFF08\u30A2\u30FC\u30AB\u30A4\u30D6\u3092\u8868\u793A\uFF09\u300D\u30D5\u30A3\u30EB\u30BF\u30FC\u3067\u5FA9\u5143\u3067\u304D\u307E\u3059\u304C\u3001\u505C\u6B62\u3055\u308C\u305F\u4F5C\u696D\u306F\u81EA\u52D5\u7684\u306B\u518D\u958B\u3055\u308C\u307E\u305B\u3093\u3002",
+  "archive.confirm.activity": "\u505C\u6B62\u3055\u308C\u308B\u4F5C\u696D",
+  "archive.confirm.turn": "\u9032\u884C\u4E2D\u306E\u30BF\u30FC\u30F3",
+  "archive.confirm.subagents.one": "\u5B9F\u884C\u4E2D\u306E\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8 {n} \u4EF6: {names}",
+  "archive.confirm.subagents.other": "\u5B9F\u884C\u4E2D\u306E\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8 {n} \u4EF6: {names}",
+  "archive.confirm.jobs.one": "\u30D0\u30C3\u30AF\u30B0\u30E9\u30A6\u30F3\u30C9\u30B8\u30E7\u30D6 {n} \u4EF6: {names}",
+  "archive.confirm.jobs.other": "\u30D0\u30C3\u30AF\u30B0\u30E9\u30A6\u30F3\u30C9\u30B8\u30E7\u30D6 {n} \u4EF6: {names}",
+  "archive.confirm.schedules.one": "\u30B9\u30B1\u30B8\u30E5\u30FC\u30EB\u3055\u308C\u305F\u30EA\u30DE\u30A4\u30F3\u30C0\u30FC {n} \u4EF6: {names}",
+  "archive.confirm.schedules.other": "\u30B9\u30B1\u30B8\u30E5\u30FC\u30EB\u3055\u308C\u305F\u30EA\u30DE\u30A4\u30F3\u30C0\u30FC {n} \u4EF6: {names}",
+  "archive.confirm.other.one": "\u305D\u306E\u4ED6\u306E\u4F5C\u696D {n} \u4EF6\uFF08{kind}\uFF09",
+  "archive.confirm.other.other": "\u305D\u306E\u4ED6\u306E\u4F5C\u696D {n} \u4EF6\uFF08{kind}\uFF09",
+  "archive.confirm.listSeparator": "\u3001",
+  "archive.confirm.action": "\u505C\u6B62\u3057\u3066\u30A2\u30FC\u30AB\u30A4\u30D6",
+  "archive.confirm.pending": "\u505C\u6B62\u3057\u3066\u30A2\u30FC\u30AB\u30A4\u30D6\u4E2D\u2026",
+  "toast.archivedUndo": "\u5143\u306B\u623B\u3059",
+  "toast.archivedOr": " \u307E\u305F\u306F ",
+  "toast.archivedFilter": "\u30A2\u30FC\u30AB\u30A4\u30D6\u6E08\u307F\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u7D5E\u308A\u8FBC\u3080",
+  "toast.pinFailed": "\u30D4\u30F3\u7559\u3081\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u5F8C\u3067\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+  "toast.unpinFailed": "\u30D4\u30F3\u7559\u3081\u306E\u89E3\u9664\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002\u5F8C\u3067\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+  "toast.createFailed": "\u65B0\u3057\u3044\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u4F5C\u6210\u306B\u5931\u6557\u3057\u307E\u3057\u305F: {message}",
+  "toast.forkRequiresOpen": "\u30D6\u30E9\u30F3\u30C1\u3092\u4F5C\u6210\u3059\u308B\u524D\u306B\u3001\u79FB\u884C\u3092\u5B8C\u4E86\u3059\u308B\u305F\u3081\u5143\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002",
+  "toast.openForkSource": "\u5143\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u304F",
+  "sessions.count.one": "\u30BB\u30C3\u30B7\u30E7\u30F3 {n} \u4EF6",
+  "sessions.count.other": "\u30BB\u30C3\u30B7\u30E7\u30F3 {n} \u4EF6",
+  "actions.workspace.aria": "{name} \u306E\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u64CD\u4F5C",
+  "actions.session.aria": "{name} \u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u64CD\u4F5C",
+  "actions.archive": "\u30A2\u30FC\u30AB\u30A4\u30D6",
+  "actions.unarchive": "\u30A2\u30FC\u30AB\u30A4\u30D6\u3092\u89E3\u9664",
+  "actions.pin": "\u30D4\u30F3\u7559\u3081",
+  "actions.unpin": "\u30D4\u30F3\u7559\u3081\u3092\u89E3\u9664",
+  "actions.newSession": "\u65B0\u3057\u3044\u30BB\u30C3\u30B7\u30E7\u30F3",
+  "actions.newSession.aria": "{name} \u3067\u65B0\u3057\u3044\u30BB\u30C3\u30B7\u30E7\u30F3",
+  "status.running": "\u5B9F\u884C\u4E2D",
+  "status.subagentsRunning.one": "\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8 {n} \u4EF6\u304C\u5B9F\u884C\u4E2D",
+  "status.subagentsRunning.other": "\u30B5\u30D6\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8 {n} \u4EF6\u304C\u5B9F\u884C\u4E2D",
+  "status.idle": "\u5F85\u6A5F\u4E2D",
+  "status.waitingApproval": "\u627F\u8A8D\u5F85\u3061",
+  "status.planReview": "\u8A08\u753B\u306E\u30EC\u30D3\u30E5\u30FC\u5F85\u3061",
+  "status.waitingAnswer": "\u56DE\u7B54\u5F85\u3061",
+  "status.compact.approval": "\u627F\u8A8D",
+  "status.compact.planReview": "\u8A08\u753B\u30EC\u30D3\u30E5\u30FC",
+  "status.compact.answer": "\u56DE\u7B54",
+  "status.unread": "\u672A\u8AAD",
+  "status.failed": "\u5B9F\u884C\u30A8\u30E9\u30FC",
+  "menu.markRead": "\u65E2\u8AAD\u306B\u3059\u308B",
+  "menu.markUnread": "\u672A\u8AAD\u306B\u3059\u308B",
+  "toast.readingFailed": "\u65E2\u8AAD\u72B6\u614B\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u518D\u8A66\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+  "hover.created": "\u4F5C\u6210\u65E5\u6642 {time}",
+  "hover.copied": "\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F",
+  "date.ymd": "{y}-{m}-{d}",
+  "time.now": "\u4ECA",
+  "time.minutes": "{n}\u5206",
+  "time.hours": "{n}\u6642\u9593",
+  "time.days": "{n}\u65E5",
+  "time.months": "{n}\u304B\u6708",
+  "time.years": "{n}\u5E74",
+  "time.ago": "{t}\u524D"
+};
+var es = {
+  "defaultWorkspace.failed": "No se puede crear el espacio de trabajo predeterminado. Utilice Elegir espacio de trabajo para seleccionar una carpeta.",
+  "draft.workspaceRequired": "Elija un espacio de trabajo primero.",
+  "draft.initializationFailed": "No se pudo completar el borrador. Int\xE9ntelo de nuevo en breve.",
+  "group.ungrouped": "Desagrupados",
+  "session.new": "Nueva sesi\xF3n",
+  "session.untitled": "Sin t\xEDtulo",
+  "shortcut.noSession": "Seleccione una sesi\xF3n primero",
+  "shortcut.closeDialog": "Cierre primero el cuadro de di\xE1logo abierto",
+  "shortcut.closePanel": "Cierre el panel abierto para volver a la sesi\xF3n",
+  "shortcut.archivedReading": "Las sesiones archivadas no tienen avisos de no le\xEDdo",
+  "shortcut.toggleRead": "Alternar le\xEDdo/no le\xEDdo",
+  "shortcut.readingUnavailable": "El estado de lectura no est\xE1 disponible. Recarga la p\xE1gina para volver a conectarte.",
+  "shortcut.noPicker": "Selector de directorio no disponible",
+  "shortcut.directoryBusy": "Seleccionar o agregar un espacio de trabajo",
+  "shortcut.noCompletedTurn": "Esta sesi\xF3n no tiene turno completo",
+  "shortcut.forkFailed": "No se pudo bifurcar la sesi\xF3n. Intentar otra vez.",
+  "section.workspaces": "Espacios de trabajo",
+  "section.sessions": "Sesiones",
+  "section.issues": "Issues",
+  "issues.openCount": "{n} abiertos",
+  "issues.empty": "No hay issues abiertos",
+  "issues.noRepo": "Este espacio de trabajo no tiene repositorio de GitHub",
+  "issues.unavailable": "gh no est\xE1 disponible; no se pueden leer los issues",
+  "issues.failed": "No se pudieron leer los issues",
+  "issues.noBody": "Este issue no tiene descripci\xF3n",
+  "issues.refresh": "Actualizar issues",
+  "issues.labelsMenu": "Etiquetas",
+  "issues.labelsExcluded": "{n} excluidas",
+  "issues.labelsSelectAll": "Seleccionar todo",
+  "issues.boundToCurrent": "Vinculado a la sesi\xF3n actual",
+  "issues.prompt": "Gestiona el issue #{n}",
+  "issues.refreshing": "Actualizando\u2026",
+  "issues.allLabels": "Todos",
+  "issues.filterLabel": "Filtrar por etiqueta",
+  "issues.emptyLabel": "No hay issues con esta etiqueta",
+  "issues.viewAll": "Ver todos ({n})",
+  "issues.bind": "Vincular a la sesi\xF3n actual",
+  "issues.unbind": "Desvincular",
+  "issues.newSession": "Nueva sesi\xF3n",
+  "issues.openInGitHub": "Abrir en GitHub",
+  "issues.panel.none": "Selecciona un issue para crear o vincular una sesi\xF3n",
+  "issues.panel.current": "La sesi\xF3n actual est\xE1 vinculada a #{n}",
+  "issues.panel.selected": "Seleccionado #{n}; inicia una sesi\xF3n o vinc\xFAlalo",
+  "issues.guide.description": "Consulta los issues abiertos de GitHub de este espacio y crea o vincula una sesi\xF3n",
+  "switcher.all": "Todo",
+  "switcher.more": "{n} m\xE1s",
+  "section.today": "Hoy",
+  "section.needsYou": "Te necesita",
+  "viewOptions.label": "Ver opciones",
+  "groupBy.label": "Agrupar por",
+  "groupBy.workspace": "Espacio de trabajo",
+  "groupBy.workspaceTree": "\xC1rbol del espacio de trabajo",
+  "groupBy.flat": "en una lista",
+  "groupBy.switcher": "Selector de espacios",
+  "orderBy.label": "Ordenar por",
+  "orderBy.manual": "manuales",
+  "orderBy.updated": "\xDAltima actualizaci\xF3n",
+  "filterBy.label": "Filtrar sesiones",
+  "viewOptions.hideArchived": "Ocultar archivado",
+  "viewOptions.showArchived": "Todas las conversaciones (mostrar archivadas)",
+  "viewOptions.onlyArchived": "S\xF3lo archivado",
+  "sessions.expand": "Mostrar {n} m\xE1s sesiones",
+  "sessions.collapse": "Mostrar menos",
+  "empty.none": "A\xFAn no hay sesiones",
+  "empty.noneArchived": "A\xFAn no hay sesiones archivadas",
+  "empty.viewOthers": "Ver otras sesiones",
+  "empty.noMatches": "No hay coincidencias",
+  "workspace.add": "Agregar espacio de trabajo",
+  "search.sessions.aria": "Buscar sesiones",
+  "search.placeholder": "Buscar nombres de sesiones",
+  "search.clear": "Borrar b\xFAsqueda",
+  "search.results.aria": "Resultados de la b\xFAsqueda",
+  "search.pending": "Buscando el historial de sesiones\u2026",
+  "search.noMatches": "No hay sesiones coincidentes",
+  "search.hasMore": "Mostrando los primeros resultados de {n}. Limita tu b\xFAsqueda.",
+  "menu.addWorkspace": "Agregar espacio de trabajo\u2026",
+  "picker.loading": "Cargando espacios de trabajo\u2026",
+  "picker.search": "Buscar espacios de trabajo",
+  "picker.noResults": "No se encontraron espacios de trabajo",
+  "conflict.named": 'Ya existe un espacio de trabajo denominado "{name}".',
+  "folderError.title": "No se pudo abrir la carpeta",
+  "folderError.retry": "Elige de nuevo",
+  "rename": "Cambiar nombre",
+  "workspace.changeIcon": "Cambiar icono",
+  "menu.appearance": "Icono y color",
+  "appearance.color": "Color",
+  "appearance.icon": "Icono",
+  "appearance.customColor": "Selector de color del sistema",
+  "appearance.search": "Buscar iconos (ingl\xE9s o chino)",
+  "appearance.customIcon": "Icono o texto personalizado",
+  "appearance.noMatch": "No hay iconos coincidentes",
+  "appearance.saveFailed": "Error al guardar; int\xE9ntalo de nuevo",
+  "menu.colorGroup": "Color",
+  "menu.iconGroup": "Icono",
+  "menu.clearAppearance": "Quitar apariencia",
+  "rename.workspace.title": "Cambiar nombre del espacio de trabajo",
+  "rename.session.title": "Cambiar nombre de sesi\xF3n",
+  "field.workspaceName": "Nombre del espacio de trabajo",
+  "field.sessionName": "Nombre de la sesi\xF3n",
+  "delete.workspace": "Eliminar espacio de trabajo",
+  "delete.desc": 'Esto elimina "{name}" de la lista de espacios de trabajo. Se conservar\xE1n los registros de carpetas y sesiones. Sus sesiones aparecer\xE1n en Desagrupadas.',
+  "delete.pending": "Eliminando espacio de trabajo\u2026",
+  "menu.fork": "Crear una bifurcaci\xF3n de la sesi\xF3n",
+  "menu.archiveSession": "Sesi\xF3n de archivo",
+  "menu.unarchiveSession": "Desarchivar sesi\xF3n",
+  "menu.archiveAllSessions": "Archivar todas las sesiones",
+  "toast.workspaceSessionsArchived.one": "Se archiv\xF3 {n} sesi\xF3n",
+  "toast.workspaceSessionsArchived.other": "Se archivaron {n} sesiones",
+  "toast.workspaceSessionsArchivedFilter": ". Puedes ",
+  "toast.workspaceSessionsActive.one": "{n} sesi\xF3n sigue en ejecuci\xF3n. Detenla e int\xE9ntalo de nuevo.",
+  "toast.workspaceSessionsActive.other": "{n} sesiones siguen en ejecuci\xF3n. Detenlas e int\xE9ntalo de nuevo.",
+  "toast.workspaceSessionsArchiveFailed": "No se pudo archivar. Int\xE9ntalo de nuevo m\xE1s tarde.",
+  "menu.pinSession": "Fijar sesi\xF3n",
+  "menu.unpinSession": "Desfijar sesi\xF3n",
+  "menu.sessionId": "Copiar ID de sesi\xF3n",
+  "toast.sessionIdCopied": "ID de sesi\xF3n copiada",
+  "toast.sessionIdCopyFailed": "La copia fall\xF3. Intentar otra vez.",
+  "row.archived": "Archivado",
+  "row.pinned": "Fijado",
+  "toast.archivedNotOpenable": "Las sesiones archivadas no se pueden abrir. Desarchivarlo para verlo.",
+  "toast.archived": "Sesi\xF3n archivada. tu puedes ",
+  "toast.stoppedAndArchived": "Sesi\xF3n detenida y archivada. tu puedes ",
+  "archive.confirm.title": "\xBFDetener y archivar esta sesi\xF3n?",
+  "archive.confirm.desc": "\u201C{title}\u201D todav\xEDa tiene trabajo en progreso. Archivarlo lo detiene primero; puedes restaurar la sesi\xF3n m\xE1s tarde desde el filtro \u201CTodas las conversaciones (mostrar archivadas)\u201D en la barra lateral, y el trabajo detenido no se reanudar\xE1 por s\xED solo.",
+  "archive.confirm.activity": "Trabajo que ser\xE1 detenido",
+  "archive.confirm.turn": "El turno en curso",
+  "archive.confirm.subagents.one": "{n} ejecutando subagente: {names}",
+  "archive.confirm.subagents.other": "{n} ejecutando subagentes: {names}",
+  "archive.confirm.jobs.one": "Trabajo en segundo plano {n}: {names}",
+  "archive.confirm.jobs.other": "Trabajos en segundo plano {n}: {names}",
+  "archive.confirm.schedules.one": "Recordatorio programado {n}: {names}",
+  "archive.confirm.schedules.other": "{n} recordatorios programados: {names}",
+  "archive.confirm.other.one": "{n} otro elemento de trabajo ({kind})",
+  "archive.confirm.other.other": "{n} otros elementos de trabajo ({kind})",
+  "archive.confirm.listSeparator": ", ",
+  "archive.confirm.action": "Detener y archivar",
+  "archive.confirm.pending": "Deteniendo y archivando\u2026",
+  "toast.archivedUndo": "deshacer",
+  "toast.archivedOr": " o ",
+  "toast.archivedFilter": "filtrar sesiones archivadas",
+  "toast.pinFailed": "No se pudo fijar. Int\xE9ntalo de nuevo m\xE1s tarde.",
+  "toast.unpinFailed": "No se pudo desfijar. Int\xE9ntalo de nuevo m\xE1s tarde.",
+  "toast.createFailed": "Nueva sesi\xF3n fall\xF3: {message}",
+  "toast.forkRequiresOpen": "Abra la sesi\xF3n original para completar la migraci\xF3n antes de crear una rama.",
+  "toast.openForkSource": "Abrir sesi\xF3n original",
+  "sessions.count.one": "Sesi\xF3n {n}",
+  "sessions.count.other": "Sesiones {n}",
+  "actions.workspace.aria": "Acciones del espacio de trabajo para {name}",
+  "actions.session.aria": "Acciones de sesi\xF3n para {name}",
+  "actions.archive": "Archivo",
+  "actions.unarchive": "Desarchivar",
+  "actions.pin": "Fijar",
+  "actions.unpin": "Desfijar",
+  "actions.newSession": "Nueva sesi\xF3n",
+  "actions.newSession.aria": "Nueva sesi\xF3n en {name}",
+  "status.running": "corriendo",
+  "status.subagentsRunning.one": "Subagente {n} ejecut\xE1ndose",
+  "status.subagentsRunning.other": "Subagentes {n} ejecut\xE1ndose",
+  "status.idle": "inactivo",
+  "status.waitingApproval": "Esperando aprobaci\xF3n",
+  "status.planReview": "Plan pendiente de revisi\xF3n",
+  "status.waitingAnswer": "esperando respuesta",
+  "status.compact.approval": "Aprobaci\xF3n",
+  "status.compact.planReview": "Revisi\xF3n del plan",
+  "status.compact.answer": "respuesta",
+  "status.unread": "No le\xEDdo",
+  "status.failed": "La ejecuci\xF3n ha fallado",
+  "menu.markRead": "Marcar como le\xEDdo",
+  "menu.markUnread": "Marcar como no le\xEDdo",
+  "toast.readingFailed": "No se pudo confirmar el estado de lectura. Int\xE9ntalo de nuevo.",
+  "hover.created": "Creado {time}",
+  "hover.copied": "Copiado",
+  "date.ymd": "{y}-{m}-{d}",
+  "time.now": "ahora",
+  "time.minutes": "{n}min",
+  "time.hours": "{n}h",
+  "time.days": "{n}d",
+  "time.months": "{n}mo",
+  "time.years": "{n}y",
+  "time.ago": "Hace {t}"
+};
+var fr = {
+  "defaultWorkspace.failed": "Impossible de cr\xE9er un espace de travail par d\xE9faut. Utilisez Choisir un espace de travail pour s\xE9lectionner un dossier.",
+  "draft.workspaceRequired": "Choisissez d'abord un espace de travail.",
+  "draft.initializationFailed": "Impossible de remplir le projet. Veuillez r\xE9essayer sous peu.",
+  "group.ungrouped": "Non group\xE9",
+  "session.new": "Nouvelle s\xE9ance",
+  "session.untitled": "Sans titre",
+  "shortcut.noSession": "S\xE9lectionnez d'abord une session",
+  "shortcut.closeDialog": "Fermez d'abord la bo\xEEte de dialogue ouverte",
+  "shortcut.closePanel": "Fermez le panneau ouvert pour revenir \xE0 la session",
+  "shortcut.archivedReading": "Les sessions archiv\xE9es n'ont pas de rappel non lu",
+  "shortcut.toggleRead": "Basculer lu/non lu",
+  "shortcut.readingUnavailable": "Le statut de lecture est indisponible. Rechargez la page pour vous reconnecter.",
+  "shortcut.noPicker": "S\xE9lecteur de r\xE9pertoire indisponible",
+  "shortcut.directoryBusy": "S\xE9lection ou ajout d'un espace de travail",
+  "shortcut.noCompletedTurn": "Cette session n'a pas de tour termin\xE9",
+  "shortcut.forkFailed": "Impossible de bifurquer la session. Essayer \xE0 nouveau.",
+  "section.workspaces": "Espaces de travail",
+  "section.sessions": "S\xE9ances",
+  "section.issues": "Issues",
+  "issues.openCount": "{n} ouverts",
+  "issues.empty": "Aucun issue ouvert",
+  "issues.noRepo": "Cet espace de travail n'a pas de d\xE9p\xF4t GitHub",
+  "issues.unavailable": "gh est indisponible ; impossible de lire les issues",
+  "issues.failed": "\xC9chec de la lecture des issues",
+  "issues.noBody": "Cet issue n'a pas de description",
+  "issues.refresh": "Actualiser les issues",
+  "issues.labelsMenu": "Labels",
+  "issues.labelsExcluded": "{n} exclus",
+  "issues.labelsSelectAll": "Tout s\xE9lectionner",
+  "issues.boundToCurrent": "Li\xE9 \xE0 la session actuelle",
+  "issues.prompt": "Veuillez traiter l'issue #{n}",
+  "issues.refreshing": "Actualisation\u2026",
+  "issues.allLabels": "Tous",
+  "issues.filterLabel": "Filtrer par label",
+  "issues.emptyLabel": "Aucun issue avec ce label",
+  "issues.viewAll": "Tout afficher ({n})",
+  "issues.bind": "Lier \xE0 la session actuelle",
+  "issues.unbind": "D\xE9lier",
+  "issues.newSession": "Nouvelle session",
+  "issues.openInGitHub": "Ouvrir sur GitHub",
+  "issues.panel.none": "S\xE9lectionnez un issue pour cr\xE9er ou lier une session",
+  "issues.panel.current": "La session actuelle est li\xE9e \xE0 #{n}",
+  "issues.panel.selected": "#{n} s\xE9lectionn\xE9 ; d\xE9marrez une session ou liez-la",
+  "issues.guide.description": "Affichez les issues GitHub ouvertes de cet espace et cr\xE9ez ou liez une session",
+  "switcher.all": "Tout",
+  "switcher.more": "{n} de plus",
+  "section.today": "Aujourd'hui",
+  "section.needsYou": "\xC0 traiter",
+  "viewOptions.label": "Afficher les options",
+  "groupBy.label": "Regrouper par",
+  "groupBy.workspace": "Espace de travail",
+  "groupBy.workspaceTree": "Arborescence de l'espace de travail",
+  "groupBy.flat": "Dans une liste",
+  "groupBy.switcher": "S\xE9lecteur d'espaces",
+  "orderBy.label": "Commander par",
+  "orderBy.manual": "Manuel",
+  "orderBy.updated": "Derni\xE8re mise \xE0 jour",
+  "filterBy.label": "Filtrer les sessions",
+  "viewOptions.hideArchived": "Masquer les archives",
+  "viewOptions.showArchived": "Toutes les conversations (afficher les archives)",
+  "viewOptions.onlyArchived": "Archiv\xE9 uniquement",
+  "sessions.expand": "Afficher {n} plus de sessions",
+  "sessions.collapse": "Afficher moins",
+  "empty.none": "Aucune s\xE9ance pour l'instant",
+  "empty.noneArchived": "Aucune session archiv\xE9e pour l'instant",
+  "empty.viewOthers": "Voir les autres s\xE9ances",
+  "empty.noMatches": "Aucune correspondance",
+  "workspace.add": "Ajouter un espace de travail",
+  "search.sessions.aria": "Rechercher des sessions",
+  "search.placeholder": "Rechercher des noms de sessions",
+  "search.clear": "Effacer la recherche",
+  "search.results.aria": "R\xE9sultats de la recherche",
+  "search.pending": "Recherche dans l'historique des sessions\u2026",
+  "search.noMatches": "Aucune session correspondante",
+  "search.hasMore": "Affichage des premiers r\xE9sultats {n}. Affinez votre recherche.",
+  "menu.addWorkspace": "Ajouter un espace de travail\u2026",
+  "picker.loading": "Chargement des espaces de travail\u2026",
+  "picker.search": "Rechercher des espaces de travail",
+  "picker.noResults": "Aucun espace de travail correspondant",
+  "conflict.named": "Un espace de travail nomm\xE9 \xAB\xA0{name}\xA0\xBB existe d\xE9j\xE0.",
+  "folderError.title": "Impossible d'ouvrir le dossier",
+  "folderError.retry": "Choisir \xE0 nouveau",
+  "rename": "Renommer",
+  "workspace.changeIcon": "Changer l'ic\xF4ne",
+  "menu.appearance": "Ic\xF4ne et couleur",
+  "appearance.color": "Couleur",
+  "appearance.icon": "Ic\xF4ne",
+  "appearance.customColor": "S\xE9lecteur de couleur syst\xE8me",
+  "appearance.search": "Rechercher des ic\xF4nes (fran\xE7ais ou anglais)",
+  "appearance.customIcon": "Ic\xF4ne ou texte personnalis\xE9",
+  "appearance.noMatch": "Aucune ic\xF4ne correspondante",
+  "appearance.saveFailed": "\xC9chec de l'enregistrement ; r\xE9essayez",
+  "menu.colorGroup": "Couleur",
+  "menu.iconGroup": "Ic\xF4ne",
+  "menu.clearAppearance": "Effacer l'apparence",
+  "rename.workspace.title": "Renommer l'espace de travail",
+  "rename.session.title": "Renommer la session",
+  "field.workspaceName": "Nom de l'espace de travail",
+  "field.sessionName": "Nom de la s\xE9ance",
+  "delete.workspace": "Supprimer l'espace de travail",
+  "delete.desc": "Cela supprime \xAB\xA0{name}\xA0\xBB de la liste des espaces de travail. Les journaux de dossiers et de sessions seront conserv\xE9s. Ses sessions appara\xEEtront sous Non group\xE9es.",
+  "delete.pending": "Suppression de l'espace de travail\u2026",
+  "menu.fork": "Cr\xE9er une branche de la session",
+  "menu.archiveSession": "S\xE9ance d'archivage",
+  "menu.unarchiveSession": "Session de d\xE9sarchivage",
+  "menu.archiveAllSessions": "Archiver toutes les sessions",
+  "toast.workspaceSessionsArchived.one": "{n} session archiv\xE9e",
+  "toast.workspaceSessionsArchived.other": "{n} sessions archiv\xE9es",
+  "toast.workspaceSessionsArchivedFilter": ". Vous pouvez ",
+  "toast.workspaceSessionsActive.one": "{n} session est encore en cours. Arr\xEAtez-la puis r\xE9essayez.",
+  "toast.workspaceSessionsActive.other": "{n} sessions sont encore en cours. Arr\xEAtez-les puis r\xE9essayez.",
+  "toast.workspaceSessionsArchiveFailed": "L\u2019archivage a \xE9chou\xE9. R\xE9essayez plus tard.",
+  "menu.pinSession": "\xC9pingler la session",
+  "menu.unpinSession": "D\xE9s\xE9pingler la session",
+  "menu.sessionId": "Copier l'ID de session",
+  "toast.sessionIdCopied": "ID de session copi\xE9",
+  "toast.sessionIdCopyFailed": "La copie a \xE9chou\xE9. Essayer \xE0 nouveau.",
+  "row.archived": "Archiv\xE9",
+  "row.pinned": "\xC9pingl\xE9",
+  "toast.archivedNotOpenable": "Les sessions archiv\xE9es ne peuvent pas \xEAtre ouvertes. D\xE9sarchivez-le pour le visualiser.",
+  "toast.archived": "S\xE9ance archiv\xE9e. Vous pouvez ",
+  "toast.stoppedAndArchived": "Session arr\xEAt\xE9e et archiv\xE9e. Vous pouvez ",
+  "archive.confirm.title": "Arr\xEAter et archiver cette session\xA0?",
+  "archive.confirm.desc": "\xAB\xA0{title}\xA0\xBB a encore des travaux en cours. L'archivage l'arr\xEAte en premier\xA0; vous pouvez restaurer la session plus tard \xE0 partir du filtre \xAB Toutes les conversations (afficher les archives) \xBB dans la barre lat\xE9rale, et le travail arr\xEAt\xE9 ne reprendra pas de lui-m\xEAme.",
+  "archive.confirm.activity": "Travaux qui seront arr\xEAt\xE9s",
+  "archive.confirm.turn": "Le tour en cours",
+  "archive.confirm.subagents.one": "Sous-agent en cours d'ex\xE9cution {n}\xA0: {names}",
+  "archive.confirm.subagents.other": "{n} ex\xE9cutant des sous-agents\xA0: {names}",
+  "archive.confirm.jobs.one": "Travail en arri\xE8re-plan {n}\xA0: {names}",
+  "archive.confirm.jobs.other": "Travaux en arri\xE8re-plan {n}\xA0: {names}",
+  "archive.confirm.schedules.one": "Rappel programm\xE9 {n}\xA0: {names}",
+  "archive.confirm.schedules.other": "Rappels programm\xE9s {n}\xA0: {names}",
+  "archive.confirm.other.one": "{n} autre \xE9l\xE9ment de travail ({kind})",
+  "archive.confirm.other.other": "{n} autres \xE9l\xE9ments de travail ({kind})",
+  "archive.confirm.listSeparator": ", ",
+  "archive.confirm.action": "Arr\xEAter et archiver",
+  "archive.confirm.pending": "Arr\xEAt et archivage\u2026",
+  "toast.archivedUndo": "annuler",
+  "toast.archivedOr": " ou ",
+  "toast.archivedFilter": "filtrer les sessions archiv\xE9es",
+  "toast.pinFailed": "L\u2019\xE9pinglage a \xE9chou\xE9. R\xE9essayez plus tard.",
+  "toast.unpinFailed": "Impossible de d\xE9s\xE9pingler. R\xE9essayez plus tard.",
+  "toast.createFailed": "\xC9chec de la nouvelle session\xA0: {message}",
+  "toast.forkRequiresOpen": "Ouvrez la session d'origine pour terminer la migration avant de cr\xE9er une branche.",
+  "toast.openForkSource": "Ouvrir la session originale",
+  "sessions.count.one": "S\xE9ance {n}",
+  "sessions.count.other": "S\xE9ances {n}",
+  "actions.workspace.aria": "Actions de l'espace de travail pour {name}",
+  "actions.session.aria": "Actions de session pour {name}",
+  "actions.archive": "Archiver",
+  "actions.unarchive": "D\xE9sarchiver",
+  "actions.pin": "\xC9pingler",
+  "actions.unpin": "D\xE9s\xE9pingler",
+  "actions.newSession": "Nouvelle s\xE9ance",
+  "actions.newSession.aria": "Nouvelle s\xE9ance dans {name}",
+  "status.running": "Courir",
+  "status.subagentsRunning.one": "Sous-agent {n} en cours d'ex\xE9cution",
+  "status.subagentsRunning.other": "Sous-agents {n} en cours d'ex\xE9cution",
+  "status.idle": "Inactif",
+  "status.waitingApproval": "En attente d'approbation",
+  "status.planReview": "Plan en attente d'examen",
+  "status.waitingAnswer": "En attente de r\xE9ponse",
+  "status.compact.approval": "Approbation",
+  "status.compact.planReview": "R\xE9vision des plans",
+  "status.compact.answer": "R\xE9ponse",
+  "status.unread": "Non lu",
+  "status.failed": "\xC9chec de l\u2019ex\xE9cution",
+  "menu.markRead": "Marquer comme lu",
+  "menu.markUnread": "Marquer comme non lu",
+  "toast.readingFailed": "Impossible de confirmer le statut de lecture. R\xE9essayez.",
+  "hover.created": "Cr\xE9\xE9 {time}",
+  "hover.copied": "Copi\xE9",
+  "date.ymd": "{y}-{m}-{d}",
+  "time.now": "maintenant",
+  "time.minutes": "{n}min",
+  "time.hours": "{n}h",
+  "time.days": "{n}d",
+  "time.months": "{n}mo",
+  "time.years": "{n}y",
+  "time.ago": "Il y a {t}"
+};
+var de = {
+  "defaultWorkspace.failed": "Der Standardarbeitsbereich kann nicht erstellt werden. Verwenden Sie \u201EArbeitsbereich ausw\xE4hlen\u201C, um einen Ordner auszuw\xE4hlen.",
+  "draft.workspaceRequired": "W\xE4hlen Sie zun\xE4chst einen Arbeitsbereich.",
+  "draft.initializationFailed": "Der Entwurf konnte nicht ausgef\xFCllt werden. Bitte versuchen Sie es in K\xFCrze noch einmal.",
+  "group.ungrouped": "Nicht gruppiert",
+  "session.new": "Neue Sitzung",
+  "session.untitled": "Ohne Titel",
+  "shortcut.noSession": "W\xE4hlen Sie zun\xE4chst eine Sitzung aus",
+  "shortcut.closeDialog": "Schlie\xDFen Sie zuerst den ge\xF6ffneten Dialog",
+  "shortcut.closePanel": "Schlie\xDFen Sie das ge\xF6ffnete Panel, um zur Sitzung zur\xFCckzukehren",
+  "shortcut.archivedReading": "Archivierte Sitzungen haben keine Ungelesen-Hinweise",
+  "shortcut.toggleRead": "Gelesen/ungelesen umschalten",
+  "shortcut.readingUnavailable": "Der Lesestatus ist nicht verf\xFCgbar. Lade die Seite neu, um die Verbindung wiederherzustellen.",
+  "shortcut.noPicker": "Verzeichnisauswahl nicht verf\xFCgbar",
+  "shortcut.directoryBusy": "Ausw\xE4hlen oder Hinzuf\xFCgen eines Arbeitsbereichs",
+  "shortcut.noCompletedTurn": "Diese Sitzung hat keine abgeschlossene Runde",
+  "shortcut.forkFailed": "Die Sitzung konnte nicht aufgeteilt werden. Versuchen Sie es erneut.",
+  "section.workspaces": "Arbeitsbereiche",
+  "section.sessions": "Sitzungen",
+  "section.issues": "Issues",
+  "issues.openCount": "{n} offen",
+  "issues.empty": "Keine offenen Issues",
+  "issues.noRepo": "Dieser Arbeitsbereich hat kein GitHub-Repository",
+  "issues.unavailable": "gh ist nicht verf\xFCgbar; Issues k\xF6nnen nicht gelesen werden",
+  "issues.failed": "Issues konnten nicht gelesen werden",
+  "issues.noBody": "Dieses Issue hat keine Beschreibung",
+  "issues.refresh": "Issues aktualisieren",
+  "issues.labelsMenu": "Labels",
+  "issues.labelsExcluded": "{n} ausgeschlossen",
+  "issues.labelsSelectAll": "Alle ausw\xE4hlen",
+  "issues.boundToCurrent": "An aktuelle Session gebunden",
+  "issues.prompt": "Bitte Issue #{n} bearbeiten",
+  "issues.refreshing": "Wird aktualisiert\u2026",
+  "issues.allLabels": "Alle",
+  "issues.filterLabel": "Nach Label filtern",
+  "issues.emptyLabel": "Keine Issues mit diesem Label",
+  "issues.viewAll": "Alle {n} anzeigen",
+  "issues.bind": "Mit aktueller Sitzung verkn\xFCpfen",
+  "issues.unbind": "Verkn\xFCpfung l\xF6sen",
+  "issues.newSession": "Neue Sitzung",
+  "issues.openInGitHub": "Auf GitHub \xF6ffnen",
+  "issues.panel.none": "W\xE4hlen Sie ein Issue, um eine Sitzung zu starten oder zu verkn\xFCpfen",
+  "issues.panel.current": "Aktuelle Sitzung ist mit #{n} verkn\xFCpft",
+  "issues.panel.selected": "#{n} ausgew\xE4hlt; Session starten oder binden",
+  "issues.guide.description": "Offene GitHub-Issues dieses Arbeitsbereichs anzeigen und eine Sitzung starten oder verkn\xFCpfen",
+  "switcher.all": "Alle",
+  "switcher.more": "{n} weitere",
+  "section.today": "Heute",
+  "section.needsYou": "Braucht dich",
+  "viewOptions.label": "Optionen anzeigen",
+  "groupBy.label": "Gruppieren nach",
+  "groupBy.workspace": "WorkSpace",
+  "groupBy.workspaceTree": "Arbeitsbereichsbaum",
+  "groupBy.flat": "In einer Liste",
+  "groupBy.switcher": "Arbeitsbereichsauswahl",
+  "orderBy.label": "Bestellen nach",
+  "orderBy.manual": "Handbuch",
+  "orderBy.updated": "Zuletzt aktualisiert",
+  "filterBy.label": "Sitzungen filtern",
+  "viewOptions.hideArchived": "Archiviert ausblenden",
+  "viewOptions.showArchived": "Alle Gespr\xE4che (archiviert anzeigen)",
+  "viewOptions.onlyArchived": "Nur archiviert",
+  "sessions.expand": "Weitere Sitzungen anzeigen {n}",
+  "sessions.collapse": "Weniger anzeigen",
+  "empty.none": "Noch keine Sitzungen",
+  "empty.noneArchived": "Noch keine archivierten Sitzungen",
+  "empty.viewOthers": "Andere Sitzungen anzeigen",
+  "empty.noMatches": "Keine \xDCbereinstimmungen",
+  "workspace.add": "Arbeitsbereich hinzuf\xFCgen",
+  "search.sessions.aria": "Sitzungen suchen",
+  "search.placeholder": "Suchen Sie nach Sitzungsnamen",
+  "search.clear": "Suche l\xF6schen",
+  "search.results.aria": "Suchergebnisse",
+  "search.pending": "Sitzungsverlauf wird durchsucht\u2026",
+  "search.noMatches": "Keine passenden Sitzungen",
+  "search.hasMore": "Zeigt die ersten {n}-Ergebnisse. Grenzen Sie Ihre Suche ein.",
+  "menu.addWorkspace": "Arbeitsbereich hinzuf\xFCgen\u2026",
+  "picker.loading": "Arbeitsbereiche werden geladen\u2026",
+  "picker.search": "Arbeitsbereiche suchen",
+  "picker.noResults": "Keine passenden Arbeitsbereiche",
+  "conflict.named": "Ein Arbeitsbereich mit dem Namen \u201E{name}\u201C ist bereits vorhanden.",
+  "folderError.title": "Der Ordner konnte nicht ge\xF6ffnet werden",
+  "folderError.retry": "W\xE4hlen Sie erneut",
+  "rename": "Umbenennen",
+  "workspace.changeIcon": "Symbol \xE4ndern",
+  "menu.appearance": "Symbol und Farbe",
+  "appearance.color": "Farbe",
+  "appearance.icon": "Symbol",
+  "appearance.customColor": "System-Farbw\xE4hler",
+  "appearance.search": "Symbole suchen (Deutsch oder Englisch)",
+  "appearance.customIcon": "Eigenes Symbol oder Text",
+  "appearance.noMatch": "Keine passenden Symbole",
+  "appearance.saveFailed": "Speichern fehlgeschlagen; erneut versuchen",
+  "menu.colorGroup": "Farbe",
+  "menu.iconGroup": "Symbol",
+  "menu.clearAppearance": "Darstellung entfernen",
+  "rename.workspace.title": "Arbeitsbereich umbenennen",
+  "rename.session.title": "Sitzung umbenennen",
+  "field.workspaceName": "Name des Arbeitsbereichs",
+  "field.sessionName": "Sitzungsname",
+  "delete.workspace": "Arbeitsbereich l\xF6schen",
+  "delete.desc": "Dadurch wird \u201E{name}\u201C aus der Arbeitsbereichsliste entfernt. Die Ordner- und Sitzungsprotokolle werden aufbewahrt. Seine Sitzungen werden unter \u201ENicht gruppiert\u201C angezeigt.",
+  "delete.pending": "Arbeitsbereich wird gel\xF6scht\u2026",
+  "menu.fork": "Sitzung abzweigen",
+  "menu.archiveSession": "Archivsitzung",
+  "menu.unarchiveSession": "Sitzung dearchivieren",
+  "menu.archiveAllSessions": "Alle Sitzungen archivieren",
+  "toast.workspaceSessionsArchived.one": "{n} Sitzung archiviert",
+  "toast.workspaceSessionsArchived.other": "{n} Sitzungen archiviert",
+  "toast.workspaceSessionsArchivedFilter": ". Du kannst ",
+  "toast.workspaceSessionsActive.one": "{n} Sitzung l\xE4uft noch. Beende sie und versuche es erneut.",
+  "toast.workspaceSessionsActive.other": "{n} Sitzungen laufen noch. Beende sie und versuche es erneut.",
+  "toast.workspaceSessionsArchiveFailed": "Archivieren fehlgeschlagen. Versuchen Sie es sp\xE4ter erneut.",
+  "menu.pinSession": "Sitzung anheften",
+  "menu.unpinSession": "Sitzung l\xF6sen",
+  "menu.sessionId": "Sitzungs-ID kopieren",
+  "toast.sessionIdCopied": "Sitzungs-ID kopiert",
+  "toast.sessionIdCopyFailed": "Der Kopiervorgang ist fehlgeschlagen. Versuchen Sie es erneut.",
+  "row.archived": "Archiviert",
+  "row.pinned": "Angepinnt",
+  "toast.archivedNotOpenable": "Archivierte Sitzungen k\xF6nnen nicht ge\xF6ffnet werden. Entpacken Sie es zur Ansicht.",
+  "toast.archived": "Sitzung archiviert. Du kannst ",
+  "toast.stoppedAndArchived": "Sitzung gestoppt und archiviert. Du kannst ",
+  "archive.confirm.title": "Diese Sitzung stoppen und archivieren?",
+  "archive.confirm.desc": "\u201E{title}\u201C ist noch in Arbeit. Die Archivierung stoppt es zun\xE4chst; Sie k\xF6nnen die Sitzung sp\xE4ter \xFCber den Filter \u201EAlle Konversationen (archivierte anzeigen)\u201C in der Seitenleiste wiederherstellen, und die angehaltene Arbeit wird nicht von alleine fortgesetzt.",
+  "archive.confirm.activity": "Arbeiten, die gestoppt werden",
+  "archive.confirm.turn": "Die laufende Runde",
+  "archive.confirm.subagents.one": "{n}, laufender Subagent: {names}",
+  "archive.confirm.subagents.other": "{n}, auf dem Subagenten ausgef\xFChrt werden: {names}",
+  "archive.confirm.jobs.one": "{n} Hintergrundjob: {names}",
+  "archive.confirm.jobs.other": "{n} Hintergrundjobs: {names}",
+  "archive.confirm.schedules.one": "{n} geplante Erinnerung: {names}",
+  "archive.confirm.schedules.other": "{n} geplante Erinnerungen: {names}",
+  "archive.confirm.other.one": "{n} sonstiger Arbeitsgegenstand ({kind})",
+  "archive.confirm.other.other": "{n} sonstige Arbeiten ({kind})",
+  "archive.confirm.listSeparator": ", ",
+  "archive.confirm.action": "Stoppen und archivieren",
+  "archive.confirm.pending": "Stoppen und archivieren\u2026",
+  "toast.archivedUndo": "r\xFCckg\xE4ngig machen",
+  "toast.archivedOr": " oder ",
+  "toast.archivedFilter": "Archivierte Sitzungen filtern",
+  "toast.pinFailed": "Anheften fehlgeschlagen. Versuchen Sie es sp\xE4ter erneut.",
+  "toast.unpinFailed": "L\xF6sen fehlgeschlagen. Versuchen Sie es sp\xE4ter erneut.",
+  "toast.createFailed": "Neue Sitzung fehlgeschlagen: {message}",
+  "toast.forkRequiresOpen": "\xD6ffnen Sie die urspr\xFCngliche Sitzung, um die Migration abzuschlie\xDFen, bevor Sie einen Zweig erstellen.",
+  "toast.openForkSource": "\xD6ffnen Sie die urspr\xFCngliche Sitzung",
+  "sessions.count.one": "{n}-Sitzung",
+  "sessions.count.other": "{n}-Sitzungen",
+  "actions.workspace.aria": "Arbeitsbereichsaktionen f\xFCr {name}",
+  "actions.session.aria": "Sitzungsaktionen f\xFCr {name}",
+  "actions.archive": "Archiv",
+  "actions.unarchive": "Dearchivieren",
+  "actions.pin": "Anheften",
+  "actions.unpin": "L\xF6sen",
+  "actions.newSession": "Neue Sitzung",
+  "actions.newSession.aria": "Neue Sitzung in {name}",
+  "status.running": "Laufen",
+  "status.subagentsRunning.one": "{n}-Subagent l\xE4uft",
+  "status.subagentsRunning.other": "{n} Subagenten laufen",
+  "status.idle": "Leerlauf",
+  "status.waitingApproval": "Warten auf Genehmigung",
+  "status.planReview": "Plan wartet auf \xDCberpr\xFCfung",
+  "status.waitingAnswer": "Warte auf Antwort",
+  "status.compact.approval": "Zustimmung",
+  "status.compact.planReview": "Plan\xFCberpr\xFCfung",
+  "status.compact.answer": "Antwort",
+  "status.unread": "Ungelesen",
+  "status.failed": "Ausf\xFChrung fehlgeschlagen",
+  "menu.markRead": "Als gelesen markieren",
+  "menu.markUnread": "Als ungelesen markieren",
+  "toast.readingFailed": "Der Lesestatus konnte nicht best\xE4tigt werden. Versuche es erneut.",
+  "hover.created": "Erstellt {time}",
+  "hover.copied": "Kopiert",
+  "date.ymd": "{y}-{m}-{d}",
+  "time.now": "jetzt",
+  "time.minutes": "{n}min",
+  "time.hours": "{n}h",
+  "time.days": "{n}d",
+  "time.months": "{n}mo",
+  "time.years": "{n}y",
+  "time.ago": "Vor {t}"
+};
+var ru = {
+  "defaultWorkspace.failed": "\u041D\u0435\u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E \u0441\u043E\u0437\u0434\u0430\u0442\u044C \u0440\u0430\u0431\u043E\u0447\u0443\u044E \u043E\u0431\u043B\u0430\u0441\u0442\u044C \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \xAB\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0440\u0430\u0431\u043E\u0447\u0435\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u043E\xBB, \u0447\u0442\u043E\u0431\u044B \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u043F\u0430\u043F\u043A\u0443.",
+  "draft.workspaceRequired": "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0440\u0430\u0431\u043E\u0447\u0435\u0435 \u043C\u0435\u0441\u0442\u043E.",
+  "draft.initializationFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A. \u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430, \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443 \u0432 \u0431\u043B\u0438\u0436\u0430\u0439\u0448\u0435\u0435 \u0432\u0440\u0435\u043C\u044F.",
+  "group.ungrouped": "\u0420\u0430\u0437\u0433\u0440\u0443\u043F\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
+  "session.new": "\u041D\u043E\u0432\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F",
+  "session.untitled": "\u0411\u0435\u0437 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044F",
+  "shortcut.noSession": "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u0435\u0430\u043D\u0441",
+  "shortcut.closeDialog": "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u043A\u0440\u043E\u0439\u0442\u0435 \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0435 \u0434\u0438\u0430\u043B\u043E\u0433\u043E\u0432\u043E\u0435 \u043E\u043A\u043D\u043E",
+  "shortcut.closePanel": "\u0417\u0430\u043A\u0440\u043E\u0439\u0442\u0435 \u043E\u0442\u043A\u0440\u044B\u0442\u0443\u044E \u043F\u0430\u043D\u0435\u043B\u044C, \u0447\u0442\u043E\u0431\u044B \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0441\u0435\u0430\u043D\u0441\u0443",
+  "shortcut.archivedReading": "\u0423 \u0430\u0440\u0445\u0438\u0432\u043D\u044B\u0445 \u0441\u0435\u0430\u043D\u0441\u043E\u0432 \u043D\u0435\u0442 \u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0439 \u043E \u043D\u0435\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u043E\u043C",
+  "shortcut.toggleRead": "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E/\u043D\u0435 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E",
+  "shortcut.readingUnavailable": "\u0421\u0442\u0430\u0442\u0443\u0441 \u043F\u0440\u043E\u0447\u0442\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0434\u043B\u044F \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u0433\u043E \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F.",
+  "shortcut.noPicker": "\u0412\u044B\u0431\u043E\u0440 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D.",
+  "shortcut.directoryBusy": "\u0412\u044B\u0431\u043E\u0440 \u0438\u043B\u0438 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u0440\u0430\u0431\u043E\u0447\u0435\u0433\u043E \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430",
+  "shortcut.noCompletedTurn": "\u0412 \u044D\u0442\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438 \u043D\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043D\u044B\u0445 \u0445\u043E\u0434\u043E\u0432",
+  "shortcut.forkFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0440\u0430\u0437\u0432\u0435\u0442\u0432\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0435 \u0440\u0430\u0437.",
+  "section.workspaces": "\u0420\u0430\u0431\u043E\u0447\u0438\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430",
+  "section.sessions": "\u0421\u0435\u0441\u0441\u0438\u0438",
+  "section.issues": "Issues",
+  "issues.openCount": "{n} \u043E\u0442\u043A\u0440\u044B\u0442\u043E",
+  "issues.empty": "\u041D\u0435\u0442 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0445 issues",
+  "issues.noRepo": "\u0423 \u044D\u0442\u043E\u0433\u043E \u0440\u0430\u0431\u043E\u0447\u0435\u0433\u043E \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430 \u043D\u0435\u0442 \u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u044F GitHub",
+  "issues.unavailable": "gh \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D; \u043D\u0435\u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u0442\u044C issues",
+  "issues.failed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u0442\u044C issues",
+  "issues.noBody": "\u0423 \u044D\u0442\u043E\u0433\u043E issue \u043D\u0435\u0442 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u044F",
+  "issues.refresh": "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C issues",
+  "issues.labelsMenu": "\u041C\u0435\u0442\u043A\u0438",
+  "issues.labelsExcluded": "\u0418\u0441\u043A\u043B\u044E\u0447\u0435\u043D\u043E: {n}",
+  "issues.labelsSelectAll": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435",
+  "issues.boundToCurrent": "\u041F\u0440\u0438\u0432\u044F\u0437\u0430\u043D\u043E \u043A \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0441\u0435\u0441\u0441\u0438\u0438",
+  "issues.prompt": "\u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430, \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u0430\u0439\u0442\u0435 issue #{n}",
+  "issues.refreshing": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435\u2026",
+  "issues.allLabels": "\u0412\u0441\u0435",
+  "issues.filterLabel": "\u0424\u0438\u043B\u044C\u0442\u0440 \u043F\u043E \u043C\u0435\u0442\u043A\u0435",
+  "issues.emptyLabel": "\u041D\u0435\u0442 issues \u0441 \u044D\u0442\u043E\u0439 \u043C\u0435\u0442\u043A\u043E\u0439",
+  "issues.viewAll": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0432\u0441\u0435 ({n})",
+  "issues.bind": "\u041F\u0440\u0438\u0432\u044F\u0437\u0430\u0442\u044C \u043A \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0441\u0435\u0441\u0441\u0438\u0438",
+  "issues.unbind": "\u041E\u0442\u0432\u044F\u0437\u0430\u0442\u044C",
+  "issues.newSession": "\u041D\u043E\u0432\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F",
+  "issues.openInGitHub": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u0430 GitHub",
+  "issues.panel.none": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 issue, \u0447\u0442\u043E\u0431\u044B \u0441\u043E\u0437\u0434\u0430\u0442\u044C \u0438\u043B\u0438 \u043F\u0440\u0438\u0432\u044F\u0437\u0430\u0442\u044C \u0441\u0435\u0441\u0441\u0438\u044E",
+  "issues.panel.current": "\u0422\u0435\u043A\u0443\u0449\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F \u043F\u0440\u0438\u0432\u044F\u0437\u0430\u043D\u0430 \u043A #{n}",
+  "issues.panel.selected": "\u0412\u044B\u0431\u0440\u0430\u043D #{n}; \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 \u0441\u0435\u0441\u0441\u0438\u044E \u0438\u043B\u0438 \u043F\u0440\u0438\u0432\u044F\u0436\u0438\u0442\u0435",
+  "issues.guide.description": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0435 issues GitHub \u044D\u0442\u043E\u0433\u043E \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430 \u0438 \u0441\u043E\u0437\u0434\u0430\u0442\u044C \u0438\u043B\u0438 \u043F\u0440\u0438\u0432\u044F\u0437\u0430\u0442\u044C \u0441\u0435\u0441\u0441\u0438\u044E",
+  "switcher.all": "\u0412\u0441\u0435",
+  "switcher.more": "\u0435\u0449\u0451 {n}",
+  "section.today": "\u0421\u0435\u0433\u043E\u0434\u043D\u044F",
+  "section.needsYou": "\u041D\u0443\u0436\u0435\u043D \u043E\u0442\u0432\u0435\u0442",
+  "viewOptions.label": "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0430\u0440\u0438\u0430\u043D\u0442\u044B",
+  "groupBy.label": "\u0413\u0440\u0443\u043F\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u043E",
+  "groupBy.workspace": "\u0420\u0430\u0431\u043E\u0447\u0435\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u043E",
+  "groupBy.workspaceTree": "\u0414\u0435\u0440\u0435\u0432\u043E \u0440\u0430\u0431\u043E\u0447\u0435\u0439 \u043E\u0431\u043B\u0430\u0441\u0442\u0438",
+  "groupBy.flat": "\u0412 \u043E\u0434\u043D\u043E\u043C \u0441\u043F\u0438\u0441\u043A\u0435",
+  "groupBy.switcher": "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432",
+  "orderBy.label": "\u0417\u0430\u043A\u0430\u0437\u0430\u0442\u044C \u043F\u043E",
+  "orderBy.manual": "\u0420\u0443\u043A\u043E\u0432\u043E\u0434\u0441\u0442\u0432\u043E",
+  "orderBy.updated": "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435",
+  "filterBy.label": "\u0424\u0438\u043B\u044C\u0442\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0435\u0430\u043D\u0441\u044B",
+  "viewOptions.hideArchived": "\u0421\u043A\u0440\u044B\u0442\u044C \u0432 \u0430\u0440\u0445\u0438\u0432\u0435",
+  "viewOptions.showArchived": "\u0412\u0441\u0435 \u0440\u0430\u0437\u0433\u043E\u0432\u043E\u0440\u044B (\u043F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0432 \u0430\u0440\u0445\u0438\u0432\u0435)",
+  "viewOptions.onlyArchived": "\u0422\u043E\u043B\u044C\u043A\u043E \u0432 \u0430\u0440\u0445\u0438\u0432\u0435",
+  "sessions.expand": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0431\u043E\u043B\u044C\u0448\u0435 \u0441\u0435\u0430\u043D\u0441\u043E\u0432 {n}",
+  "sessions.collapse": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043C\u0435\u043D\u044C\u0448\u0435",
+  "empty.none": "\u0421\u0435\u0430\u043D\u0441\u043E\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442",
+  "empty.noneArchived": "\u0410\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u0441\u0435\u0441\u0441\u0438\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442",
+  "empty.viewOthers": "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0434\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0438",
+  "empty.noMatches": "\u041D\u0435\u0442 \u0441\u043E\u0432\u043F\u0430\u0434\u0435\u043D\u0438\u0439",
+  "workspace.add": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0440\u0430\u0431\u043E\u0447\u0443\u044E \u043E\u0431\u043B\u0430\u0441\u0442\u044C",
+  "search.sessions.aria": "\u041F\u043E\u0438\u0441\u043A \u0441\u0435\u0430\u043D\u0441\u043E\u0432",
+  "search.placeholder": "\u041F\u043E\u0438\u0441\u043A \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0439 \u0441\u0435\u0430\u043D\u0441\u043E\u0432",
+  "search.clear": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u043F\u043E\u0438\u0441\u043A",
+  "search.results.aria": "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u043F\u043E\u0438\u0441\u043A\u0430",
+  "search.pending": "\u041F\u043E\u0438\u0441\u043A \u0438\u0441\u0442\u043E\u0440\u0438\u0438 \u0441\u0435\u0430\u043D\u0441\u043E\u0432\u2026",
+  "search.noMatches": "\u041D\u0435\u0442 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0445 \u0441\u0435\u0430\u043D\u0441\u043E\u0432",
+  "search.hasMore": "\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u043F\u0435\u0440\u0432\u044B\u0435 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B {n}. \u0421\u0443\u0437\u044C\u0442\u0435 \u043E\u0431\u043B\u0430\u0441\u0442\u044C \u043F\u043E\u0438\u0441\u043A\u0430.",
+  "menu.addWorkspace": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0440\u0430\u0431\u043E\u0447\u0435\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u043E\u2026",
+  "picker.loading": "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0440\u0430\u0431\u043E\u0447\u0438\u0445 \u043E\u0431\u043B\u0430\u0441\u0442\u0435\u0439\u2026",
+  "picker.search": "\u041F\u043E\u0438\u0441\u043A \u0440\u0430\u0431\u043E\u0447\u0438\u0445 \u043E\u0431\u043B\u0430\u0441\u0442\u0435\u0439",
+  "picker.noResults": "\u041F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u0440\u0430\u0431\u043E\u0447\u0438\u0435 \u043E\u0431\u043B\u0430\u0441\u0442\u0438 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B",
+  "conflict.named": "\u0420\u0430\u0431\u043E\u0447\u0430\u044F \u043E\u0431\u043B\u0430\u0441\u0442\u044C \u0441 \u0438\u043C\u0435\u043D\u0435\u043C \xAB{name}\xBB \u0443\u0436\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u0435\u0442.",
+  "folderError.title": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u043F\u043A\u0443",
+  "folderError.retry": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0435\u0449\u0435 \u0440\u0430\u0437",
+  "rename": "\u041F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u0442\u044C",
+  "workspace.changeIcon": "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A",
+  "menu.appearance": "\u0417\u043D\u0430\u0447\u043E\u043A \u0438 \u0446\u0432\u0435\u0442",
+  "appearance.color": "\u0426\u0432\u0435\u0442",
+  "appearance.icon": "\u0417\u043D\u0430\u0447\u043E\u043A",
+  "appearance.customColor": "\u0421\u0438\u0441\u0442\u0435\u043C\u043D\u044B\u0439 \u0432\u044B\u0431\u043E\u0440 \u0446\u0432\u0435\u0442\u0430",
+  "appearance.search": "\u041F\u043E\u0438\u0441\u043A \u0437\u043D\u0430\u0447\u043A\u043E\u0432 (\u0440\u0443\u0441\u0441\u043A\u0438\u0439 \u0438\u043B\u0438 \u0430\u043D\u0433\u043B\u0438\u0439\u0441\u043A\u0438\u0439)",
+  "appearance.customIcon": "\u0421\u0432\u043E\u0439 \u0437\u043D\u0430\u0447\u043E\u043A \u0438\u043B\u0438 \u0442\u0435\u043A\u0441\u0442",
+  "appearance.noMatch": "\u041D\u0435\u0442 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0445 \u0437\u043D\u0430\u0447\u043A\u043E\u0432",
+  "appearance.saveFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C; \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435",
+  "menu.colorGroup": "\u0426\u0432\u0435\u0442",
+  "menu.iconGroup": "\u0417\u043D\u0430\u0447\u043E\u043A",
+  "menu.clearAppearance": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435",
+  "rename.workspace.title": "\u041F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u0442\u044C \u0440\u0430\u0431\u043E\u0447\u0443\u044E \u043E\u0431\u043B\u0430\u0441\u0442\u044C",
+  "rename.session.title": "\u041F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u0442\u044C \u0441\u0435\u0430\u043D\u0441",
+  "field.workspaceName": "\u0418\u043C\u044F \u0440\u0430\u0431\u043E\u0447\u0435\u0439 \u043E\u0431\u043B\u0430\u0441\u0442\u0438",
+  "field.sessionName": "\u0418\u043C\u044F \u0441\u0435\u0430\u043D\u0441\u0430",
+  "delete.workspace": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0440\u0430\u0431\u043E\u0447\u0443\u044E \u043E\u0431\u043B\u0430\u0441\u0442\u044C",
+  "delete.desc": "\u042D\u0442\u043E \u0443\u0434\u0430\u043B\u0438\u0442 \xAB{name}\xBB \u0438\u0437 \u0441\u043F\u0438\u0441\u043A\u0430 \u0440\u0430\u0431\u043E\u0447\u0435\u0439 \u043E\u0431\u043B\u0430\u0441\u0442\u0438. \u0416\u0443\u0440\u043D\u0430\u043B\u044B \u043F\u0430\u043F\u043E\u043A \u0438 \u0441\u0435\u0430\u043D\u0441\u043E\u0432 \u0431\u0443\u0434\u0443\u0442 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B. \u0415\u0433\u043E \u0441\u0435\u0430\u043D\u0441\u044B \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u0420\u0430\u0437\u0433\u0440\u0443\u043F\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E\xBB.",
+  "delete.pending": "\u0423\u0434\u0430\u043B\u0435\u043D\u0438\u0435 \u0440\u0430\u0431\u043E\u0447\u0435\u0439 \u043E\u0431\u043B\u0430\u0441\u0442\u0438\u2026",
+  "menu.fork": "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043E\u0442\u0432\u0435\u0442\u0432\u043B\u0435\u043D\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u0430",
+  "menu.archiveSession": "\u0410\u0440\u0445\u0438\u0432 \u0441\u0435\u0430\u043D\u0441\u0430",
+  "menu.unarchiveSession": "\u0420\u0430\u0437\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0435\u0430\u043D\u0441",
+  "menu.archiveAllSessions": "\u0410\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0432\u0441\u0435 \u0441\u0435\u0430\u043D\u0441\u044B",
+  "toast.workspaceSessionsArchived.one": "\u0417\u0430\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u043E \u0441\u0435\u0430\u043D\u0441\u043E\u0432: {n}",
+  "toast.workspaceSessionsArchived.other": "\u0417\u0430\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u043E \u0441\u0435\u0430\u043D\u0441\u043E\u0432: {n}",
+  "toast.workspaceSessionsArchivedFilter": ". \u0412\u044B \u043C\u043E\u0436\u0435\u0442\u0435 ",
+  "toast.workspaceSessionsActive.one": "\u0412\u044B\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F \u0441\u0435\u0430\u043D\u0441\u043E\u0432: {n}. \u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0438\u0445 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443.",
+  "toast.workspaceSessionsActive.other": "\u0412\u044B\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F \u0441\u0435\u0430\u043D\u0441\u043E\u0432: {n}. \u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0438\u0445 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443.",
+  "toast.workspaceSessionsArchiveFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443 \u043F\u043E\u0437\u0436\u0435.",
+  "menu.pinSession": "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441",
+  "menu.unpinSession": "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441",
+  "menu.sessionId": "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u0434\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440 \u0441\u0435\u0430\u043D\u0441\u0430",
+  "toast.sessionIdCopied": "\u0418\u0434\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440 \u0441\u0435\u0430\u043D\u0441\u0430 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D.",
+  "toast.sessionIdCopyFailed": "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0435 \u0440\u0430\u0437.",
+  "row.archived": "\u0412 \u0430\u0440\u0445\u0438\u0432\u0435",
+  "row.pinned": "\u0417\u0430\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u043E",
+  "toast.archivedNotOpenable": "\u0410\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u043D\u0435\u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E \u043E\u0442\u043A\u0440\u044B\u0442\u044C. \u0420\u0430\u0437\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u0443\u0439\u0442\u0435 \u0435\u0433\u043E \u0434\u043B\u044F \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430.",
+  "toast.archived": "\u0421\u0435\u0441\u0441\u0438\u044F \u0437\u0430\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u0430. \u0412\u044B \u043C\u043E\u0436\u0435\u0442\u0435 ",
+  "toast.stoppedAndArchived": "\u0421\u0435\u0430\u043D\u0441 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D \u0438 \u0437\u0430\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u043D. \u0412\u044B \u043C\u043E\u0436\u0435\u0442\u0435 ",
+  "archive.confirm.title": "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0438 \u0437\u0430\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u044D\u0442\u043E\u0442 \u0441\u0435\u0430\u043D\u0441?",
+  "archive.confirm.desc": "\u041D\u0430\u0434 \xAB{title}\xBB \u0432\u0441\u0435 \u0435\u0449\u0435 \u0432\u0435\u0434\u0435\u0442\u0441\u044F \u0440\u0430\u0431\u043E\u0442\u0430. \u0410\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u043E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442 \u0435\u0433\u043E \u043F\u0435\u0440\u0432\u044B\u043C; \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0441\u0435\u0441\u0441\u0438\u044E \u043C\u043E\u0436\u043D\u043E \u043F\u043E\u0437\u0436\u0435 \u0438\u0437 \u0444\u0438\u043B\u044C\u0442\u0440\u0430 \xAB\u0412\u0441\u0435 \u0440\u0430\u0437\u0433\u043E\u0432\u043E\u0440\u044B (\u043F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0432 \u0430\u0440\u0445\u0438\u0432\u0435)\xBB \u0432 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438, \u043F\u0440\u0438 \u044D\u0442\u043E\u043C \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u0430\u044F \u0440\u0430\u0431\u043E\u0442\u0430 \u043D\u0435 \u0432\u043E\u0437\u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0441\u044F \u0441\u0430\u043C\u0430 \u043F\u043E \u0441\u0435\u0431\u0435.",
+  "archive.confirm.activity": "\u0420\u0430\u0431\u043E\u0442\u0430, \u043A\u043E\u0442\u043E\u0440\u0430\u044F \u0431\u0443\u0434\u0435\u0442 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0430",
+  "archive.confirm.turn": "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0445\u043E\u0434",
+  "archive.confirm.subagents.one": "{n} \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0449\u0438\u0439 \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442: {names}",
+  "archive.confirm.subagents.other": "{n} \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0449\u0438\u0435 \u0441\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u044B: {names}",
+  "archive.confirm.jobs.one": "{n} \u0444\u043E\u043D\u043E\u0432\u043E\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u0435: {names}",
+  "archive.confirm.jobs.other": "{n} \u0444\u043E\u043D\u043E\u0432\u044B\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u044F: {names}",
+  "archive.confirm.schedules.one": "\u0417\u0430\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u043E\u0435 \u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0435 {n}: {names}",
+  "archive.confirm.schedules.other": "\u0417\u0430\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0435 \u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u044F {n}: {names}",
+  "archive.confirm.other.one": "{n} \u0434\u0440\u0443\u0433\u043E\u0439 \u044D\u043B\u0435\u043C\u0435\u043D\u0442 \u0440\u0430\u0431\u043E\u0442\u044B ({kind})",
+  "archive.confirm.other.other": "{n} \u043F\u0440\u043E\u0447\u0438\u0435 \u0440\u0430\u0431\u043E\u0442\u044B ({kind})",
+  "archive.confirm.listSeparator": ", ",
+  "archive.confirm.action": "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0438 \u0437\u0430\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "archive.confirm.pending": "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430 \u0438 \u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435\u2026",
+  "toast.archivedUndo": "\u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C",
+  "toast.archivedOr": " \u0438\u043B\u0438 ",
+  "toast.archivedFilter": "\u0444\u0438\u043B\u044C\u0442\u0440\u043E\u0432\u0430\u0442\u044C \u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0435 \u0441\u0435\u0430\u043D\u0441\u044B",
+  "toast.pinFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443 \u043F\u043E\u0437\u0436\u0435.",
+  "toast.unpinFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443 \u043F\u043E\u0437\u0436\u0435.",
+  "toast.createFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0437\u0434\u0430\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u0441\u0435\u0430\u043D\u0441: {message}.",
+  "toast.forkRequiresOpen": "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u0441\u0435\u0430\u043D\u0441, \u0447\u0442\u043E\u0431\u044B \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u043C\u0438\u0433\u0440\u0430\u0446\u0438\u044E, \u043F\u0440\u0435\u0436\u0434\u0435 \u0447\u0435\u043C \u0441\u043E\u0437\u0434\u0430\u0432\u0430\u0442\u044C \u0432\u0435\u0442\u043A\u0443.",
+  "toast.openForkSource": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u0441\u0435\u0430\u043D\u0441",
+  "sessions.count.one": "\u0421\u0435\u0430\u043D\u0441 {n}",
+  "sessions.count.other": "\u0421\u0435\u0441\u0441\u0438\u0438 {n}",
+  "actions.workspace.aria": "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0440\u0430\u0431\u043E\u0447\u0435\u0439 \u043E\u0431\u043B\u0430\u0441\u0442\u0438 \u0434\u043B\u044F {name}",
+  "actions.session.aria": "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0441\u0435\u0430\u043D\u0441\u0430 \u0434\u043B\u044F {name}",
+  "actions.archive": "\u0410\u0440\u0445\u0438\u0432",
+  "actions.unarchive": "\u0420\u0430\u0437\u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "actions.pin": "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C",
+  "actions.unpin": "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C",
+  "actions.newSession": "\u041D\u043E\u0432\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F",
+  "actions.newSession.aria": "\u041D\u043E\u0432\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F \u0432 {name}",
+  "status.running": "\u0411\u0435\u0433",
+  "status.subagentsRunning.one": "\u0421\u0443\u0431\u0430\u0433\u0435\u043D\u0442 {n} \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442",
+  "status.subagentsRunning.other": "\u0421\u0443\u0431\u0430\u0433\u0435\u043D\u0442\u044B {n} \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442",
+  "status.idle": "\u041F\u0440\u043E\u0441\u0442\u043E\u0439",
+  "status.waitingApproval": "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u043E\u0434\u043E\u0431\u0440\u0435\u043D\u0438\u044F",
+  "status.planReview": "\u041F\u043B\u0430\u043D \u043E\u0436\u0438\u0434\u0430\u0435\u0442 \u0440\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u0438\u044F",
+  "status.waitingAnswer": "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u043E\u0442\u0432\u0435\u0442\u0430",
+  "status.compact.approval": "\u041E\u0434\u043E\u0431\u0440\u0435\u043D\u0438\u0435",
+  "status.compact.planReview": "\u041E\u0431\u0437\u043E\u0440 \u043F\u043B\u0430\u043D\u0430",
+  "status.compact.answer": "\u041E\u0442\u0432\u0435\u0442",
+  "status.unread": "\u041D\u0435 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E",
+  "status.failed": "\u041E\u0448\u0438\u0431\u043A\u0430 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F",
+  "menu.markRead": "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u043A\u0430\u043A \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u043E\u0435",
+  "menu.markUnread": "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u043A\u0430\u043A \u043D\u0435\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u043E\u0435",
+  "toast.readingFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044C \u0441\u0442\u0430\u0442\u0443\u0441 \u043F\u0440\u043E\u0447\u0442\u0435\u043D\u0438\u044F. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443.",
+  "hover.created": "\u0421\u043E\u0437\u0434\u0430\u043D\u043E {time}",
+  "hover.copied": "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
+  "date.ymd": "{y}-{m}-{d}",
+  "time.now": "\u0441\u0435\u0439\u0447\u0430\u0441",
+  "time.minutes": "{n}\u043C\u0438\u043D",
+  "time.hours": "{n}h",
+  "time.days": "{n}d",
+  "time.months": "{n}mo",
+  "time.years": "{n}y",
+  "time.ago": "{t} \u043D\u0430\u0437\u0430\u0434"
+};
+var pt = {
+  "defaultWorkspace.failed": "N\xE3o foi poss\xEDvel criar o espa\xE7o de trabalho padr\xE3o. Use Escolher espa\xE7o de trabalho para selecionar uma pasta.",
+  "draft.workspaceRequired": "Escolha um espa\xE7o de trabalho primeiro.",
+  "draft.initializationFailed": "N\xE3o foi poss\xEDvel preencher o rascunho. Por favor, tente novamente em breve.",
+  "group.ungrouped": "Desagrupado",
+  "session.new": "Nova sess\xE3o",
+  "session.untitled": "Sem t\xEDtulo",
+  "shortcut.noSession": "Selecione uma sess\xE3o primeiro",
+  "shortcut.closeDialog": "Feche primeiro a caixa de di\xE1logo aberta",
+  "shortcut.closePanel": "Feche o painel aberto para voltar \xE0 sess\xE3o",
+  "shortcut.archivedReading": "Sess\xF5es arquivadas n\xE3o t\xEAm avisos de n\xE3o lido",
+  "shortcut.toggleRead": "Alternar lido/n\xE3o lido",
+  "shortcut.readingUnavailable": "O estado de leitura est\xE1 indispon\xEDvel. Recarregue a p\xE1gina para voltar a conectar.",
+  "shortcut.noPicker": "Seletor de diret\xF3rio indispon\xEDvel",
+  "shortcut.directoryBusy": "Selecionando ou adicionando um espa\xE7o de trabalho",
+  "shortcut.noCompletedTurn": "Esta sess\xE3o n\xE3o tem turno conclu\xEDdo",
+  "shortcut.forkFailed": "N\xE3o foi poss\xEDvel bifurcar a sess\xE3o. Tente novamente.",
+  "section.workspaces": "Espa\xE7os de trabalho",
+  "section.sessions": "Sess\xF5es",
+  "section.issues": "Issues",
+  "issues.openCount": "{n} abertos",
+  "issues.empty": "Nenhum issue aberto",
+  "issues.noRepo": "Este espa\xE7o de trabalho n\xE3o tem reposit\xF3rio do GitHub",
+  "issues.unavailable": "gh indispon\xEDvel; n\xE3o \xE9 poss\xEDvel ler os issues",
+  "issues.failed": "Falha ao ler os issues",
+  "issues.noBody": "Este issue n\xE3o tem descri\xE7\xE3o",
+  "issues.refresh": "Atualizar issues",
+  "issues.labelsMenu": "R\xF3tulos",
+  "issues.labelsExcluded": "{n} exclu\xEDdos",
+  "issues.labelsSelectAll": "Selecionar tudo",
+  "issues.boundToCurrent": "Vinculado \xE0 sess\xE3o atual",
+  "issues.prompt": "Por favor, trate o issue #{n}",
+  "issues.refreshing": "Atualizando\u2026",
+  "issues.allLabels": "Todos",
+  "issues.filterLabel": "Filtrar por r\xF3tulo",
+  "issues.emptyLabel": "Nenhum issue com este r\xF3tulo",
+  "issues.viewAll": "Ver todos ({n})",
+  "issues.bind": "Vincular \xE0 sess\xE3o atual",
+  "issues.unbind": "Desvincular",
+  "issues.newSession": "Nova sess\xE3o",
+  "issues.openInGitHub": "Abrir no GitHub",
+  "issues.panel.none": "Selecione um issue para criar ou vincular uma sess\xE3o",
+  "issues.panel.current": "A sess\xE3o atual est\xE1 vinculada a #{n}",
+  "issues.panel.selected": "Selecionado #{n}; inicie uma sess\xE3o ou vincule",
+  "issues.guide.description": "Veja os issues abertos do GitHub deste espa\xE7o e crie ou vincule uma sess\xE3o",
+  "switcher.all": "Tudo",
+  "switcher.more": "mais {n}",
+  "section.today": "Hoje",
+  "section.needsYou": "Precisa de voc\xEA",
+  "viewOptions.label": "Ver op\xE7\xF5es",
+  "groupBy.label": "Agrupar por",
+  "groupBy.workspace": "Espa\xE7o de trabalho",
+  "groupBy.workspaceTree": "\xC1rvore do espa\xE7o de trabalho",
+  "groupBy.flat": "Em uma lista",
+  "groupBy.switcher": "Seletor de espa\xE7os",
+  "orderBy.label": "Encomendar por",
+  "orderBy.manual": "Manuais",
+  "orderBy.updated": "\xDAltima atualiza\xE7\xE3o",
+  "filterBy.label": "Filtrar sess\xF5es",
+  "viewOptions.hideArchived": "Ocultar arquivado",
+  "viewOptions.showArchived": "Todas as conversas (mostrar arquivadas)",
+  "viewOptions.onlyArchived": "Somente arquivado",
+  "sessions.expand": "Mostrar mais {n} sess\xF5es",
+  "sessions.collapse": "Mostrar menos",
+  "empty.none": "Ainda n\xE3o h\xE1 sess\xF5es",
+  "empty.noneArchived": "Ainda n\xE3o h\xE1 sess\xF5es arquivadas",
+  "empty.viewOthers": "Ver outras sess\xF5es",
+  "empty.noMatches": "Nenhuma correspond\xEAncia",
+  "workspace.add": "Adicionar espa\xE7o de trabalho",
+  "search.sessions.aria": "Buscar sess\xF5es",
+  "search.placeholder": "Pesquisar nomes de sess\xF5es",
+  "search.clear": "Limpar pesquisa",
+  "search.results.aria": "Resultados da pesquisa",
+  "search.pending": "Pesquisando hist\xF3rico da sess\xE3o\u2026",
+  "search.noMatches": "Nenhuma sess\xE3o correspondente",
+  "search.hasMore": "Mostrando os primeiros {n} resultados. Restrinja sua pesquisa.",
+  "menu.addWorkspace": "Adicionar espa\xE7o de trabalho\u2026",
+  "picker.loading": "Carregando \xE1reas de trabalho\u2026",
+  "picker.search": "Buscar espa\xE7os de trabalho",
+  "picker.noResults": "Nenhum espa\xE7o de trabalho correspondente",
+  "conflict.named": "J\xE1 existe um espa\xE7o de trabalho chamado \u201C{name}\u201D.",
+  "folderError.title": "N\xE3o foi poss\xEDvel abrir a pasta",
+  "folderError.retry": "Escolha novamente",
+  "rename": "Renomear",
+  "workspace.changeIcon": "Alterar \xEDcone",
+  "menu.appearance": "\xCDcone e cor",
+  "appearance.color": "Cor",
+  "appearance.icon": "\xCDcone",
+  "appearance.customColor": "Seletor de cor do sistema",
+  "appearance.search": "Pesquisar \xEDcones (portugu\xEAs ou ingl\xEAs)",
+  "appearance.customIcon": "\xCDcone ou texto personalizado",
+  "appearance.noMatch": "Nenhum \xEDcone correspondente",
+  "appearance.saveFailed": "Falha ao salvar; tente novamente",
+  "menu.colorGroup": "Cor",
+  "menu.iconGroup": "\xCDcone",
+  "menu.clearAppearance": "Limpar apar\xEAncia",
+  "rename.workspace.title": "Renomear espa\xE7o de trabalho",
+  "rename.session.title": "Renomear sess\xE3o",
+  "field.workspaceName": "Nome do espa\xE7o de trabalho",
+  "field.sessionName": "Nome da sess\xE3o",
+  "delete.workspace": "Excluir espa\xE7o de trabalho",
+  "delete.desc": "Isso remove \u201C{name}\u201D da lista de espa\xE7os de trabalho. A pasta e os logs de sess\xE3o ser\xE3o mantidos. Suas sess\xF5es aparecer\xE3o em Desagrupado.",
+  "delete.pending": "Excluindo espa\xE7o de trabalho\u2026",
+  "menu.fork": "Bifurcar sess\xE3o",
+  "menu.archiveSession": "Sess\xE3o de arquivamento",
+  "menu.unarchiveSession": "Desarquivar sess\xE3o",
+  "menu.archiveAllSessions": "Arquivar todas as sess\xF5es",
+  "toast.workspaceSessionsArchived.one": "{n} sess\xE3o arquivada",
+  "toast.workspaceSessionsArchived.other": "{n} sess\xF5es arquivadas",
+  "toast.workspaceSessionsArchivedFilter": ". Voc\xEA pode ",
+  "toast.workspaceSessionsActive.one": "{n} sess\xE3o ainda est\xE1 em execu\xE7\xE3o. Pare-a e tente novamente.",
+  "toast.workspaceSessionsActive.other": "{n} sess\xF5es ainda est\xE3o em execu\xE7\xE3o. Pare-as e tente novamente.",
+  "toast.workspaceSessionsArchiveFailed": "N\xE3o foi poss\xEDvel arquivar. Tente novamente mais tarde.",
+  "menu.pinSession": "Fixar sess\xE3o",
+  "menu.unpinSession": "Desafixar sess\xE3o",
+  "menu.sessionId": "Copiar ID da sess\xE3o",
+  "toast.sessionIdCopied": "ID da sess\xE3o copiado",
+  "toast.sessionIdCopyFailed": "Falha na c\xF3pia. Tente novamente.",
+  "row.archived": "Arquivado",
+  "row.pinned": "Fixado",
+  "toast.archivedNotOpenable": "As sess\xF5es arquivadas n\xE3o podem ser abertas. Desarquive-o para visualizar.",
+  "toast.archived": "Sess\xE3o arquivada. Voc\xEA pode ",
+  "toast.stoppedAndArchived": "Sess\xE3o interrompida e arquivada. Voc\xEA pode ",
+  "archive.confirm.title": "Parar e arquivar esta sess\xE3o?",
+  "archive.confirm.desc": "\u201C{title}\u201D ainda tem trabalho em andamento. O arquivamento interrompe primeiro; voc\xEA pode restaurar a sess\xE3o posteriormente a partir do filtro \u201CTodas as conversas (mostrar arquivadas)\u201D na barra lateral, e o trabalho interrompido n\xE3o ser\xE1 retomado por conta pr\xF3pria.",
+  "archive.confirm.activity": "Obra que ser\xE1 interrompida",
+  "archive.confirm.turn": "O turno em andamento",
+  "archive.confirm.subagents.one": "{n} subagente em execu\xE7\xE3o: {names}",
+  "archive.confirm.subagents.other": "{n} executando subagentes: {names}",
+  "archive.confirm.jobs.one": "{n} trabalho em segundo plano: {names}",
+  "archive.confirm.jobs.other": "{n} trabalhos em segundo plano: {names}",
+  "archive.confirm.schedules.one": "{n} lembrete programado: {names}",
+  "archive.confirm.schedules.other": "{n} lembretes programados: {names}",
+  "archive.confirm.other.one": "{n} outro item de trabalho ({kind})",
+  "archive.confirm.other.other": "{n} outros itens de trabalho ({kind})",
+  "archive.confirm.listSeparator": ", ",
+  "archive.confirm.action": "Pare e arquive",
+  "archive.confirm.pending": "Parando e arquivando\u2026",
+  "toast.archivedUndo": "desfazer",
+  "toast.archivedOr": " ou ",
+  "toast.archivedFilter": "filtrar sess\xF5es arquivadas",
+  "toast.pinFailed": "N\xE3o foi poss\xEDvel fixar. Tente novamente mais tarde.",
+  "toast.unpinFailed": "N\xE3o foi poss\xEDvel desafixar. Tente novamente mais tarde.",
+  "toast.createFailed": "Falha na nova sess\xE3o: {message}",
+  "toast.forkRequiresOpen": "Abra a sess\xE3o original para concluir a migra\xE7\xE3o antes de criar uma ramifica\xE7\xE3o.",
+  "toast.openForkSource": "Abrir sess\xE3o original",
+  "sessions.count.one": "{n} sess\xE3o",
+  "sessions.count.other": "{n} sess\xF5es",
+  "actions.workspace.aria": "A\xE7\xF5es do espa\xE7o de trabalho para {name}",
+  "actions.session.aria": "A\xE7\xF5es de sess\xE3o para {name}",
+  "actions.archive": "Arquivo",
+  "actions.unarchive": "Desarquivar",
+  "actions.pin": "Fixar",
+  "actions.unpin": "Desafixar",
+  "actions.newSession": "Nova sess\xE3o",
+  "actions.newSession.aria": "Nova sess\xE3o em {name}",
+  "status.running": "Correndo",
+  "status.subagentsRunning.one": "{n} subagente em execu\xE7\xE3o",
+  "status.subagentsRunning.other": "{n} subagentes em execu\xE7\xE3o",
+  "status.idle": "Inativo",
+  "status.waitingApproval": "Aguardando aprova\xE7\xE3o",
+  "status.planReview": "Plano aguardando revis\xE3o",
+  "status.waitingAnswer": "Esperando por resposta",
+  "status.compact.approval": "Aprova\xE7\xE3o",
+  "status.compact.planReview": "Revis\xE3o do plano",
+  "status.compact.answer": "Resposta",
+  "status.unread": "N\xE3o lido",
+  "status.failed": "Falha na execu\xE7\xE3o",
+  "menu.markRead": "Marcar como lido",
+  "menu.markUnread": "Marcar como n\xE3o lido",
+  "toast.readingFailed": "N\xE3o foi poss\xEDvel confirmar o estado de leitura. Tente novamente.",
+  "hover.created": "Criado {time}",
+  "hover.copied": "Copiado",
+  "date.ymd": "{y}-{m}-{d}",
+  "time.now": "agora",
+  "time.minutes": "{n}min",
+  "time.hours": "{n}h",
+  "time.days": "{n}d",
+  "time.months": "{n} m\xEAs",
+  "time.years": "{n}s",
+  "time.ago": "{t} atr\xE1s"
+};
+
 // src/client/index.tsx
-var import_jsx_runtime8 = require("react/jsx-runtime");
-var name = "dsh-workspace-switcher";
+var NS = "workspace";
 var inject = [
-  "slots",
-  "locale",
-  "workspaces",
-  "sessions",
-  "uiWorkspace",
   "contextMenus",
+  "slots",
+  "sessions",
+  "workspaces",
+  "locale",
   "remote",
+  "remote.directoryPicker",
+  "layout",
+  "shortcuts",
   "remoteAccess",
   "uiSession",
-  "uiSession.sessionStatus",
-  "sidebarRight",
-  "shortcuts"
+  "uiSession.sessionStatus"
 ];
-function constantObservable(value) {
-  return {
-    getSnapshot: () => value,
-    subscribe: () => () => {
-    }
-  };
-}
-var noopRenderSlot = () => null;
-var noopRenderFactorySlot = () => null;
-var ISSUES_PIN_KEY = "dsh-workspace-switcher:issues-pinned";
-var LAST_SESSION_KEY = "dsh-workspace-switcher:last-session";
-function readLastSessionMap() {
-  try {
-    const raw = globalThis.localStorage?.getItem(LAST_SESSION_KEY);
-    const parsed = raw === null || raw === void 0 ? {} : JSON.parse(raw);
-    return typeof parsed === "object" && parsed !== null ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-function SwitcherSection(props) {
-  const list = props.useSessions((state2) => state2);
-  const storedWorkspaces = props.useWorkspaces((state2) => state2.items);
-  const sessionIssues = props.useWorkspaces((state2) => state2.sessionIssues ?? {});
-  const sessionAppearance = props.useWorkspaces((state2) => state2.sessionAppearance ?? {});
-  const pinnedSessionIds = props.useWorkspaces((state2) => state2.pinnedSessionIds);
-  const archivedSessionIds = props.useWorkspaces((state2) => state2.archivedSessionIds);
-  const activeWorkspaceKey = props.useStore((state2) => state2.activeWorkspaceKey ?? ALL_WORKSPACES_KEY);
-  const archivedFilter = props.useStore((state2) => state2.archivedFilter ?? "default");
-  const home = props.useHostInfo((info) => info.home);
-  const defaultWorkspaceName = props.t("workspace.defaultName");
-  const workspaces = (0, import_react7.useMemo)(
-    () => storedWorkspaces.map((workspace) => ({
-      ...workspace,
-      title: workspaceDisplayTitle(workspace.title, defaultWorkspaceName)
-    })),
-    [storedWorkspaces, defaultWorkspaceName]
-  );
-  const rowState = (0, import_react7.useMemo)(
-    () => ({ pinnedSessionIds, archivedSessionIds, archivedFilter }),
-    [pinnedSessionIds, archivedSessionIds, archivedFilter]
-  );
-  const currentRowId = currentRowSessionId(list);
-  const issuesPinned = props.useIssuesPinned((value) => value);
-  const sectionSettings = (0, import_react7.useSyncExternalStore)(subscribeSectionSettings, getSectionSettings, getSectionSettings);
-  const appearanceRequest = props.useSessionAppearanceRequest((value) => value);
-  const wsAppearance = (0, import_react7.useSyncExternalStore)(subscribeWorkspaceAppearanceRequest, getWorkspaceAppearanceRequest, getWorkspaceAppearanceRequest);
-  const lastSessionByWorkspace = (0, import_react7.useRef)(readLastSessionMap());
-  (0, import_react7.useEffect)(() => {
-    if (currentRowId === void 0) return;
-    const workspace = workspaces.find((candidate) => candidate.sessionIds.includes(currentRowId));
-    if (workspace === void 0) return;
-    const map = lastSessionByWorkspace.current;
-    if (map[workspace.workspaceId] === currentRowId) return;
-    map[workspace.workspaceId] = currentRowId;
-    try {
-      globalThis.localStorage?.setItem(LAST_SESSION_KEY, JSON.stringify(map));
-    } catch {
-    }
-  }, [currentRowId, workspaces]);
-  const handleSelectWorkspace = (key) => {
-    if (key === activeWorkspaceKey) return;
-    props.actions.setActiveWorkspaceKey(key);
-    if (key === ALL_WORKSPACES_KEY) return;
-    const remembered = lastSessionByWorkspace.current[key];
-    if (remembered === void 0 || remembered === currentRowId) return;
-    const workspace = workspaces.find((candidate) => candidate.workspaceId === key);
-    if (workspace === void 0 || !workspace.sessionIds.includes(remembered)) return;
-    if (list.byId[remembered] === void 0) return;
-    props.open(remembered);
-  };
-  const selectedWorkspaceId = activeWorkspaceKey !== ALL_WORKSPACES_KEY && workspaces.some((workspace) => workspace.workspaceId === activeWorkspaceKey) ? activeWorkspaceKey : void 0;
-  (0, import_react7.useEffect)(() => {
-    if (!issuesPinned || selectedWorkspaceId === void 0) return;
-    props.openIssuesPanel(selectedWorkspaceId);
-  }, [issuesPinned, selectedWorkspaceId, currentRowId]);
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-      WorkSwitcher2,
-      {
-        list,
-        workspaces,
-        rowState,
-        sessionIssues,
-        sessionAppearance,
-        currentId: currentRowId,
-        now: Date.now(),
-        home,
-        settings: sectionSettings,
-        activeWorkspaceKey,
-        allSessionsLabel: props.allSessionsLabel ?? "",
-        onNewSession: (workspaceId) => {
-          props.startSession(workspaceId);
-        },
-        onSelectWorkspace: handleSelectWorkspace,
-        onOpen: props.open,
-        listIssues: props.listIssues,
-        openIssuesPanel: props.openIssuesPanel,
-        setWorkspaceIcon: props.setWorkspaceIcon,
-        insertWorkspaceBefore: props.insertWorkspaceBefore,
-        onRenameRequest: props.requestSessionRename,
-        onTogglePin: props.togglePin ?? (() => {
-        }),
-        useSessionStatus: props.useSessionStatus,
-        useSessionAccess: props.useSessionAccess,
-        useContextMenu: props.useContextMenu,
-        useContextMenuOpener: props.useContextMenuOpener,
-        renderSlot: props.renderSlot ?? noopRenderSlot,
-        renderFactorySlot: props.renderFactorySlot ?? noopRenderFactorySlot,
-        t: props.t
-      }
-    ),
-    appearanceRequest !== null && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-      SessionAppearanceEditor2,
-      {
-        request: appearanceRequest,
-        settle: props.settleSessionAppearance,
-        save: props.setSessionAppearance,
-        t: props.t
-      },
-      appearanceRequest.sessionId
-    ),
-    wsAppearance !== null && (() => {
-      const target = workspaces.find((workspace) => workspace.workspaceId === wsAppearance.workspaceId);
-      return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-        WorkspaceAppearanceEditor,
-        {
-          request: wsAppearance,
-          title: target?.title ?? "",
-          color: target?.color,
-          icon: target?.icon,
-          settle: () => {
-            setWorkspaceAppearanceRequest(null);
-          },
-          save: async (patch) => {
-            const id = wsAppearance.workspaceId;
-            const work = [];
-            if (patch.color !== void 0) work.push(props.setWorkspaceColor?.(id, patch.color) ?? Promise.resolve());
-            if (patch.icon !== void 0) work.push(props.setWorkspaceIcon?.(id, patch.icon) ?? Promise.resolve());
-            await Promise.all(work);
-          },
-          t: props.t
-        }
-      );
-    })()
-  ] });
-}
-function apply(ctx) {
+function apply(ctx, config) {
   injectStyles();
-  const workspaces = ctx.get("workspaces");
+  const constObs = (value) => ({ getSnapshot: () => value, subscribe: (_l) => () => {
+  } });
   const sessions = ctx.get("sessions");
-  const uiWorkspace = ctx.get("uiWorkspace");
-  const sidebarRight = ctx.get("sidebarRight");
+  const workspaces = ctx.get("workspaces");
   const viewHandle = createWorkspaceViewStore();
   const viewInstance = viewHandle.create();
   const viewStore = { ...viewHandle, create: () => viewInstance };
-  const selectedWorkspaceId = () => {
-    const key = viewInstance.getSnapshot().activeWorkspaceKey;
-    if (key === void 0 || key === ALL_WORKSPACES_KEY) return void 0;
-    const items = workspaces.list.getSnapshot().items;
-    return items.some((workspace) => workspace.workspaceId === key) ? key : void 0;
+  const rowToast = (0, import_dsh_client_store4.createSnapshotStore)(null);
+  let toastSeq = 0;
+  const notify = (toast) => {
+    rowToast.set({ ...toast, seq: ++toastSeq });
   };
-  const originalStartSession = uiWorkspace.startSession.bind(uiWorkspace);
-  const patchedStartSession = (workspaceId, options) => {
-    const target = workspaceId ?? (options === void 0 ? selectedWorkspaceId() : void 0);
-    originalStartSession(target, options);
-  };
-  try {
-    uiWorkspace.startSession = patchedStartSession;
-  } catch (reason) {
-    console.warn("could not route New Session to the selected Workspace:", reason);
-  }
-  ctx.effect(() => () => {
-    try {
-      if (uiWorkspace.startSession === patchedStartSession) delete uiWorkspace.startSession;
-    } catch {
+  const uiWorkspace = new UiWorkspaceService(
+    ctx,
+    ctx.remote.directoryPicker,
+    workspaces,
+    sessions,
+    viewInstance.actions,
+    notify,
+    config?.recentViewLimit ?? 5
+  );
+  ctx.slots.provideRoot({
+    hooks: { workspaces: workspaces.list },
+    keyedHooks: {
+      workspaceAccess: (workspaceId, action) => action === void 0 ? void 0 : ctx.remoteAccess.source("workspace", workspaceId, action)
     }
-  }, "dsh-workspace-switcher: new-session workspace");
+  });
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), "ui-workspace: dictionaries");
+  const shortcutControls = createWorkspaceShortcutControls();
+  const searchSessions = async (query, signal) => {
+    const result = await sessions.search(query, signal);
+    if (!result.ok) throw new Error(result.error.message);
+    return result.value;
+  };
+  const flowSource = (hole) => ({
+    getSnapshot: () => ctx.slots.entries(hole).length > 0,
+    subscribe: (listener) => ctx.slots.subscribe(hole, listener)
+  });
+  const browserFlowSource = flowSource("sidebar.workspaces.directoryFlow");
   const hostInfo = {
     getSnapshot: () => ctx.remote.$host,
     subscribe: (listener) => ctx.on("connection/reset", listener)
   };
-  ctx.effect(() => ctx.contextMenus.register({
-    id: "workspace.dsw-appearance",
-    target: "workspace",
-    order: 155,
-    resolve: ({ workspaceId }) => [{
-      id: "dsw-appearance",
-      label: ctx.locale.bind("workspace")("menu.appearance"),
-      icon: { key: "workspace.appearance" },
-      run: () => {
-        setWorkspaceAppearanceRequest({ workspaceId: String(workspaceId) });
-      }
-    }]
-  }), "dsh-workspace-switcher: workspace appearance menu");
-  ctx.effect(() => {
-    const workspaceLocale = ctx.locale.bind("workspace");
-    const hidden = /* @__PURE__ */ new Set([workspaceLocale("workspace.changeIcon"), workspaceLocale("menu.colorGroup")]);
-    const hideRows = () => {
-      for (const menu of document.querySelectorAll("[data-context-menu]")) {
-        for (const button of menu.querySelectorAll('button[role="menuitem"]')) {
-          const text = button.textContent?.trim();
-          if (text !== void 0 && hidden.has(text)) button.style.display = "none";
-        }
-      }
-    };
-    const observer = new MutationObserver(() => {
-      hideRows();
+  const pickerFlowSource = flowSource("conversation.hero.workspace.directoryFlow");
+  const factoryFlowSource = flowSource("workspace.picker.directoryFlow");
+  const openSession = (sessionId) => {
+    uiWorkspace.openSession(sessionId);
+  };
+  const pinnedSet = derive(workspaces.list, (snapshot2) => new Set(snapshot2.pinnedSessionIds));
+  const archivedSet = derive(workspaces.list, (snapshot2) => new Set(snapshot2.archivedSessionIds));
+  const markSession = (sessionId, unread) => {
+    ctx.uiSession.sessionStatus.mark(sessionId, unread).catch(() => {
+      notify({ kind: "readingFailed" });
     });
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => {
-      observer.disconnect();
-    };
-  }, "dsh-workspace-switcher: hide built-in workspace icon/color menu rows");
-  let sessionAppearanceRequest = constantObservable(null);
-  let settleSessionAppearance = () => {
   };
-  try {
-    const entries = ctx.slots.entriesOfSlot("sidebar.workspaces");
-    const builtin = entries.find((entry) => entry.children !== void 0 && typeof entry.inject === "function");
-    const injectedBuiltin = builtin?.inject?.();
-    const request2 = injectedBuiltin?.hooks?.sessionAppearanceRequest;
-    if (request2 !== void 0) {
-      sessionAppearanceRequest = request2;
-      if (typeof injectedBuiltin?.settleSessionAppearance === "function") settleSessionAppearance = injectedBuiltin.settleSessionAppearance;
-    }
-  } catch (reason) {
-    console.warn("could not reach the built-in appearance wiring:", reason);
-  }
-  const openIssuesPanel = (workspaceId, issueNumber) => {
-    try {
-      sidebarRight?.openTab(ISSUES_KIND, {
-        params: issueNumber === void 0 ? { workspaceId } : { workspaceId, issueNumber }
-      });
-    } catch (reason) {
-      console.warn("open issues panel skipped:", reason);
-    }
+  const renameRequest = derive(shortcutControls.state, (state2) => state2.renameTarget);
+  const archiveRequest = (0, import_dsh_client_store4.createSnapshotStore)(null);
+  const requestSessionRename = shortcutControls.rename;
+  const unarchiveSession = (sessionId) => {
+    uiWorkspace.unarchiveSession(sessionId).catch((reason) => {
+      console.warn("session unarchive rejected:", reason);
+    });
   };
-  const sidebarRightTabs = ctx.get("sidebarRightTabs");
-  const SWITCHER_NS = "workspace-switcher";
-  const SWITCHER_TEXTS = {
-    zh: { noLabel: "\u65E0\u6807\u7B7E", pinIssuesOn: "\u53D6\u6D88\u56FA\u5B9A\u53F3\u4FA7 Issues", pinIssuesOff: "\u56FA\u5B9A\u53F3\u4FA7 Issues", allSessions: "\u5168\u90E8\u4F1A\u8BDD" },
-    en: { noLabel: "No label", pinIssuesOn: "Unpin the Issues panel", pinIssuesOff: "Pin the Issues panel", allSessions: "All sessions" },
-    ja: { noLabel: "\u30E9\u30D9\u30EB\u306A\u3057", pinIssuesOn: "Issues \u30D1\u30CD\u30EB\u306E\u56FA\u5B9A\u3092\u89E3\u9664", pinIssuesOff: "Issues \u30D1\u30CD\u30EB\u3092\u56FA\u5B9A", allSessions: "\u3059\u3079\u3066\u306E\u30BB\u30C3\u30B7\u30E7\u30F3" },
-    es: { noLabel: "Sin etiqueta", pinIssuesOn: "Desfijar el panel Issues", pinIssuesOff: "Fijar el panel Issues", allSessions: "Todas las sesiones" },
-    fr: { noLabel: "Sans \xE9tiquette", pinIssuesOn: "D\xE9tacher le panneau Issues", pinIssuesOff: "\xC9pingler le panneau Issues", allSessions: "Toutes les sessions" },
-    de: { noLabel: "Ohne Label", pinIssuesOn: "Issues-Fenster l\xF6sen", pinIssuesOff: "Issues-Fenster anheften", allSessions: "Alle Sitzungen" },
-    ru: { noLabel: "\u0411\u0435\u0437 \u043C\u0435\u0442\u043A\u0438", pinIssuesOn: "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C Issues", pinIssuesOff: "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C Issues", allSessions: "\u0412\u0441\u0435 \u0441\u0435\u0430\u043D\u0441\u044B" },
-    pt: { noLabel: "Sem r\xF3tulo", pinIssuesOn: "Desafixar o painel Issues", pinIssuesOff: "Fixar o painel Issues", allSessions: "Todas as sess\xF5es" }
-  };
-  for (const [locale, dict] of Object.entries(SWITCHER_TEXTS)) {
-    ctx.effect(
-      () => {
-        try {
-          return ctx.locale.register(SWITCHER_NS, locale, dict);
-        } catch (reason) {
-          console.warn(`locale ${SWITCHER_NS}/${locale} already registered:`, reason);
-          return () => {
-          };
-        }
-      },
-      `dsh-workspace-switcher: locale ${locale}`
+  const renameSession = async (sessionId, title) => {
+    const result = await sessions.using(
+      sessionId,
+      { source: "workspaceOperation" },
+      (reference) => reference.binding.session.rename(title)
     );
-  }
-  const tSwitcher = ctx.locale.bind(SWITCHER_NS);
-  const selectedWorkspaceKey = {
-    getSnapshot: () => viewInstance.getSnapshot().activeWorkspaceKey,
-    subscribe: (listener) => viewInstance.subscribe(listener)
+    if (!result.ok) throw new Error(result.error.message);
   };
-  let issuesPinnedValue = (() => {
+  const pinInjected = () => ({
+    hooks: { pinned: pinnedSet, archived: archivedSet },
+    // Pin failures surface as a notice: nothing else on the surface moves, so
+    // a silent failure would read as a dead action.
+    pinSession: (sessionId) => {
+      uiWorkspace.pinSession(sessionId).catch(() => {
+        notify({ kind: "pinFailed" });
+      });
+    },
+    unpinSession: (sessionId) => {
+      uiWorkspace.unpinSession(sessionId).catch(() => {
+        notify({ kind: "unpinFailed" });
+      });
+    }
+  });
+  ctx.on("workspace/archive-followup-failed", (sessionId, text) => {
+    if (archivedSet.getSnapshot().has(sessionId)) notify({ kind: "archived", sessionId, message: text, tone: "warning" });
+  });
+  ctx.on("workspace/archive-followup-settled", (sessionId) => {
+    if (archivedSet.getSnapshot().has(sessionId)) notify({ kind: "archived", sessionId });
+  });
+  const archiveNotice = async (sessionId, kind) => {
+    let message;
     try {
-      return globalThis.localStorage?.getItem(ISSUES_PIN_KEY) === "1";
-    } catch {
-      return false;
+      message = await ctx.waterfall("workspace/archive-notice", sessionId, () => Promise.resolve(void 0));
+    } catch (error) {
+      console.warn("session archive notice unavailable:", error);
     }
-  })();
-  const issuesPinnedListeners = /* @__PURE__ */ new Set();
-  const issuesPinned = {
-    getSnapshot: () => issuesPinnedValue,
-    subscribe: (listener) => {
-      issuesPinnedListeners.add(listener);
-      return () => {
-        issuesPinnedListeners.delete(listener);
-      };
+    notify({ kind, sessionId, ...message === void 0 ? {} : { message: message.text, tone: message.tone } });
+  };
+  const archiveInjected = () => ({
+    hooks: { archived: archivedSet },
+    // Archive preserves the log and the account position, so a quiet Session
+    // needs no confirmation; the notice offers undo and the archived filter.
+    // The Host's refusal for running work is the one case that asks first:
+    // the confirmation names that work and offers to stop it.
+    archiveSession: (sessionId) => {
+      uiWorkspace.archiveSession(sessionId).then(() => archiveNotice(sessionId, "archived")).catch((reason) => {
+        const activity = activeSessionRefusal(reason);
+        if (activity === void 0) {
+          console.warn("session archive rejected:", reason);
+          return;
+        }
+        const displayTitle2 = sessions.list.getSnapshot().byId[sessionId]?.displayTitle ?? sessionId;
+        archiveRequest.set({ sessionId, displayTitle: displayTitle2, activity });
+      });
+    },
+    unarchiveSession
+  });
+  installWorkspaceShortcuts(
+    ctx,
+    uiWorkspace,
+    shortcutControls,
+    archiveInjected().archiveSession,
+    (reason) => {
+      notify({ kind: "shortcutForkFailed", reason });
+    },
+    markSession
+  );
+  const archiveConfirmInjected = () => ({
+    hooks: { archiveRequest },
+    settleSessionArchive: () => {
+      archiveRequest.set(null);
+    },
+    stopAndArchiveSession: async (sessionId) => {
+      await uiWorkspace.archiveSession(sessionId, { stopActivity: true });
+      await archiveNotice(sessionId, "stoppedAndArchived");
+    }
+  });
+  const forkInjected = () => ({
+    forkSession: (sessionId) => {
+      uiWorkspace.forkSession(sessionId, (childId) => {
+        ctx.get("productAnalytics")?.track("branch_session_click", { session_id: childId, parent_session_id: sessionId, click_position: "sidebar" });
+      }, { allowMigration: false }).catch((error) => {
+        if (error instanceof Error && error.name === "SessionForkError" && error.rpcError.code === "session/migration-required") {
+          notify({ kind: "forkRequiresOpen", sessionId });
+        }
+      });
+    }
+  });
+  const sessionIdInjected = () => ({
+    copySessionId: async (sessionId) => {
+      const copied = await (0, import_client15.writeClipboard)(sessionId);
+      notify({ kind: copied ? "sessionIdCopied" : "sessionIdCopyFailed" });
+    }
+  });
+  const renameInjected = () => ({ requestSessionRename });
+  const renameDialogInjected = () => ({
+    hooks: { renameRequest },
+    settleSessionRename: shortcutControls.closeRename,
+    renameSession
+  });
+  const toastActions = {
+    undoArchive: unarchiveSession,
+    showArchived: () => {
+      viewInstance.actions.setArchivedFilter("show");
+    },
+    openForkSource: (sessionId) => {
+      if (workspaces.list.getSnapshot().archivedSessionIds.includes(sessionId)) {
+        notify({ kind: "archivedNotOpenable" });
+        return;
+      }
+      openSession(sessionId);
     }
   };
-  const toggleIssuesPin = () => {
-    issuesPinnedValue = !issuesPinnedValue;
-    try {
-      globalThis.localStorage?.setItem(ISSUES_PIN_KEY, issuesPinnedValue ? "1" : "0");
-    } catch {
+  registerToasts(ctx, viewStore, toastActions);
+  const rowToastInjected = () => ({
+    hooks: { toast: rowToast },
+    dismissToast: () => {
+      rowToast.set(null);
     }
-    for (const listener of issuesPinnedListeners) listener();
+  });
+  const workspaceActionRequest = (0, import_dsh_client_store4.createSnapshotStore)(null);
+  const sessionAppearanceRequest = (0, import_dsh_client_store4.createSnapshotStore)(null);
+  const requestWorkspaceAction = (workspaceId, displayTitle2, action) => {
+    const workspace = workspaces.list.getSnapshot().items.find((row) => row.workspaceId === workspaceId);
+    if (workspace === void 0 || !ctx.remoteAccess.source("workspace", workspaceId, `workspace/${action}`).getSnapshot()) return;
+    workspaceActionRequest.set({ action, workspaceId, displayTitle: displayTitle2, storedTitle: workspace.title });
   };
-  ctx.effect(() => ctx.slots.inject("settings.section", () => ctx.slots.register({
-    name: "settings.section",
-    id: "dsh-workspace-switcher",
-    order: 50,
-    label: () => "\u5DE5\u4F5C\u533A\u5207\u6362\u5668"
-  }, SwitcherSettingsSection)), "dsh-workspace-switcher: settings section");
+  ctx.slots.inject("contextMenu.icon", function* () {
+    for (const [key, Icon] of Object.entries({
+      "workspace.rename": import_client14.IconEditOutlineRegular,
+      "workspace.delete": import_client14.IconTrashOutlineRegular,
+      "workspace.pin": import_client14.IconPinOutlineRegular,
+      "workspace.unpin": import_client14.IconPinFillRegular,
+      "workspace.archive": import_client14.IconArchiveOutlineRegular,
+      "workspace.unarchive": import_client14.IconUnarchiveOutlineRegular,
+      "workspace.fork": import_client14.IconBranchOutlineRegular,
+      "workspace.copy": import_client14.IconCopyOutlineRegular,
+      "workspace.markRead": import_client14.IconMailReadOutlineRegular,
+      "workspace.markUnread": import_client14.IconMailUnreadOutlineRegular,
+      "workspace.appearance": import_client14.IconSparkleRegular
+    })) yield ctx.slots.register({ name: "contextMenu.icon", key }, Icon);
+  });
+  ctx.effect(() => ctx.contextMenus.register({
+    id: "workspace.rename",
+    target: "workspace",
+    order: 100,
+    resolve: ({ workspaceId, displayTitle: displayTitle2 }) => ctx.remoteAccess.source("workspace", workspaceId, "workspace/rename").getSnapshot() ? [{ id: "rename", label: ctx.locale.bind(NS)("rename"), icon: { key: "workspace.rename" }, run: () => {
+      requestWorkspaceAction(workspaceId, displayTitle2, "rename");
+    } }] : []
+  }), "workspace: rename menu action");
+  const colorSwatch = (color) => "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><circle cx="6" cy="6" r="5" fill="${color}"/></svg>`
+  );
+  ctx.effect(() => ctx.contextMenus.register({
+    id: "workspace.icon",
+    target: "workspace",
+    order: 150,
+    observe: () => [ctx.workspaces.list],
+    resolve: ({ workspaceId }) => ctx.remoteAccess.source("workspace", workspaceId, "workspace/setWorkspaceIcon").getSnapshot() ? [{
+      id: "icon",
+      label: ctx.locale.bind(NS)("workspace.changeIcon"),
+      icon: { key: "workspace.appearance" },
+      run: () => uploadWorkspaceIcon(workspaceId, (id, icon) => ctx.workspaces.setWorkspaceIcon(id, icon))
+    }] : []
+  }), "workspace: icon menu action");
+  ctx.effect(() => ctx.contextMenus.register({
+    id: "workspace.color",
+    target: "workspace",
+    order: 160,
+    observe: () => [ctx.workspaces.list],
+    resolve: ({ workspaceId }) => ctx.remoteAccess.source("workspace", workspaceId, "workspace/setWorkspaceColor").getSnapshot() ? [{
+      id: "color",
+      label: ctx.locale.bind(NS)("menu.colorGroup"),
+      icon: { key: "workspace.appearance" },
+      children: WORKSPACE_COLORS.map((color) => ({
+        id: `color:${color}`,
+        label: color,
+        icon: { key: "workspace.appearance", src: colorSwatch(color) },
+        run: () => {
+          void ctx.workspaces.setWorkspaceColor(workspaceId, color);
+        }
+      })).concat([{
+        id: "color:clear",
+        label: ctx.locale.bind(NS)("menu.clearAppearance"),
+        separatorBefore: true,
+        run: () => {
+          void ctx.workspaces.setWorkspaceColor(workspaceId, null);
+        }
+      }])
+    }] : []
+  }), "workspace: colour menu action");
+  ctx.effect(() => ctx.contextMenus.register({
+    id: "workspace.delete",
+    target: "workspace",
+    order: 300,
+    resolve: ({ workspaceId, displayTitle: displayTitle2 }) => ctx.remoteAccess.source("workspace", workspaceId, "workspace/delete").getSnapshot() ? [{
+      id: "delete",
+      label: ctx.locale.bind(NS)("delete.workspace"),
+      icon: { key: "workspace.delete" },
+      danger: true,
+      separatorBefore: true,
+      run: () => {
+        requestWorkspaceAction(workspaceId, displayTitle2, "delete");
+      }
+    }] : []
+  }), "workspace: delete menu action");
+  const archiveAllSessions = (workspaceId) => {
+    uiWorkspace.archiveAllSessions(workspaceId).then((archived) => {
+      notify({ kind: "workspaceSessionsArchived", count: archived.length });
+      if (archived.length > 0) ctx.emit("workspace/sessions-archived", archived);
+    }).catch((reason) => {
+      const failure = reason instanceof Error && reason.name === "WorkspaceArchiveError" ? reason.rpcError : void 0;
+      if (failure?.code === "workspace/sessions-active") {
+        notify({ kind: "workspaceSessionsActive", count: failure.details.sessions.length });
+        return;
+      }
+      console.warn("workspace sessions archive rejected:", reason);
+      notify({ kind: "workspaceSessionsArchiveFailed" });
+    });
+  };
+  ctx.effect(() => ctx.contextMenus.register({
+    id: "workspace.archiveAllSessions",
+    target: "workspace",
+    order: 250,
+    resolve: ({ workspaceId }) => {
+      if (!ctx.remoteAccess.source("workspace", workspaceId, "workspace/archiveAllSessions").getSnapshot()) return [];
+      const snapshot2 = workspaces.list.getSnapshot();
+      const archived = new Set(snapshot2.archivedSessionIds);
+      const members = snapshot2.items.find((row) => row.workspaceId === workspaceId)?.sessionIds ?? [];
+      return [{
+        id: "archiveAllSessions",
+        label: ctx.locale.bind(NS)("menu.archiveAllSessions"),
+        icon: { key: "workspace.archive" },
+        disabled: members.every((id) => archived.has(id)),
+        run: () => {
+          archiveAllSessions(workspaceId);
+        }
+      }];
+    }
+  }), "workspace: archive sessions menu action");
+  const sidebarRight = ctx.get("sidebarRight");
+  const sidebarRightTabs = ctx.get("sidebarRightTabs");
   if (sidebarRight !== void 0 && sidebarRightTabs !== void 0) {
-    const t = ctx.locale.bind("workspace");
     const issuePanelInjected = () => ({
-      hooks: { selectedWorkspaceKey, issuesPinned },
-      toggleIssuesPin,
-      issuesPinOnLabel: tSwitcher("pinIssuesOn"),
-      issuesPinOffLabel: tSwitcher("pinIssuesOff"),
+      hooks: { selectedWorkspaceKey: constObs(void 0), issuesPinned: constObs(false) },
+      toggleIssuesPin: () => {
+      },
+      noLabelText: "\u65E0\u6807\u7B7E",
+      issuesPinOnLabel: "",
+      issuesPinOffLabel: "",
       listIssues: (workspaceId) => workspaces.listIssues(workspaceId),
       getIssue: (workspaceId, number) => workspaces.getIssue(workspaceId, number),
       bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue(sessionId, issue),
       newSessionForIssue: (workspaceId, issue) => {
         void uiWorkspace.openWorkspace(workspaceId, (sessionId) => {
           void workspaces.setSessionIssue(sessionId, issue);
-        }, { prompt: t("issues.prompt", { n: issue }) });
+        }, {
+          prompt: ctx.locale.bind("workspace")("issues.prompt", { n: issue })
+        });
       },
       openExternal: (url) => {
         window.open(url, "_blank", "noopener");
-      },
-      noLabelText: tSwitcher("noLabel")
+      }
     });
-    ctx.effect(() => sidebarRightTabs.register(issuesDefinition(t)), "dsh-workspace-switcher: issues type");
+    ctx.effect(
+      () => sidebarRightTabs.register(issuesDefinition(ctx.locale.bind("workspace"))),
+      "ui-workspace: issues type"
+    );
     ctx.effect(() => ctx.slots.inject("sidebar.right.pane.tab", () => ctx.slots.register({
       name: "sidebar.right.pane.tab",
       key: ISSUES_ID,
       locale: "workspace",
       inject: issuePanelInjected
-    }, IssuesPanel2)), "dsh-workspace-switcher: issues body");
+    }, IssuesPanel2)), "ui-workspace: issues body");
   }
-  const injected = () => ({
-    settleWorkspaceAction: () => {
-    },
-    settleSessionAppearance,
-    setSessionAppearance: (sessionId, appearance) => workspaces.setSessionAppearance(sessionId, appearance),
-    startSession: (workspaceId, options) => uiWorkspace.startSession(workspaceId, options),
-    open: (sessionId) => uiWorkspace.openSession(sessionId),
-    listIssues: (workspaceId) => workspaces.listIssues(workspaceId),
-    bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue(sessionId, issue),
-    openIssuesPanel,
-    setWorkspaceIcon: (workspaceId, icon) => workspaces.setWorkspaceIcon(workspaceId, icon),
-    setWorkspaceColor: (workspaceId, color) => workspaces.setWorkspaceColor(workspaceId, color),
-    searchSessions: async (query, signal) => {
-      const result = await sessions.search(query, signal);
-      if (!result.ok) throw new Error(result.error.message);
-      return result.value;
-    },
-    searchResultLimit: sessions.searchResultLimit,
-    requestSessionRename: () => {
-    },
-    notifyArchivedNotOpenable: () => {
-    },
-    issuesPinOnLabel: tSwitcher("pinIssuesOn"),
-    issuesPinOffLabel: tSwitcher("pinIssuesOff"),
-    allSessionsLabel: tSwitcher("allSessions"),
-    renameWorkspace: (workspaceId, title) => workspaces.rename(workspaceId, title),
-    deleteWorkspace: (workspaceId) => workspaces.delete(workspaceId),
-    insertWorkspaceBefore: (workspaceId, beforeWorkspaceId) => workspaces.insertBefore(workspaceId, beforeWorkspaceId),
-    unarchiveSession: (sessionId) => uiWorkspace.unarchiveSession(sessionId),
-    // Registry-level pin toggle: writes the Host `pinnedSessionIds` set that
-    // drives both the Pinned section and each row's pin state, so the same
-    // control can pin and unpin symmetrically.
+  const browserInjected = () => ({
     togglePin: (sessionId, pinned) => {
-      const pending = pinned ? workspaces.pinSession(sessionId) : workspaces.unpinSession(sessionId);
-      pending.catch((reason) => {
-        console.warn("pin toggle rejected:", reason);
+      void (pinned ? uiWorkspace.pinSession(sessionId) : uiWorkspace.unpinSession(sessionId));
+    },
+    settleWorkspaceAction: () => {
+      workspaceActionRequest.set(null);
+    },
+    settleSessionAppearance: () => {
+      sessionAppearanceRequest.set(null);
+    },
+    setSessionAppearance: async (sessionId, appearance) => {
+      await workspaces.setSessionAppearance(sessionId, appearance);
+    },
+    // Explicit group actions keep their target; unscoped New Session inherits
+    // the current Session Workspace before the recent-Workspace fallback.
+    startSession: (workspaceId, options) => {
+      uiWorkspace.startSession(workspaceId, options);
+    },
+    open: openSession,
+    listIssues: (workspaceId, limit) => workspaces.listIssues(workspaceId, limit),
+    bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue(sessionId, issue),
+    openIssuesPanel: (workspaceId, issueNumber) => {
+      sidebarRight?.openTab(ISSUES_KIND, {
+        params: issueNumber === void 0 ? { workspaceId } : { workspaceId, issueNumber }
       });
     },
+    setWorkspaceIcon: async (workspaceId, icon) => {
+      await workspaces.setWorkspaceIcon(workspaceId, icon);
+    },
+    searchSessions,
+    searchResultLimit: sessions.searchResultLimit,
+    requestSessionRename,
+    notifyArchivedNotOpenable: () => {
+      notify({ kind: "archivedNotOpenable" });
+    },
+    renameWorkspace: async (workspaceId, title) => {
+      await workspaces.rename(workspaceId, title);
+    },
+    deleteWorkspace: async (workspaceId) => {
+      await workspaces.delete(workspaceId);
+    },
+    insertWorkspaceBefore: async (workspaceId, beforeWorkspaceId) => {
+      await workspaces.insertBefore(workspaceId, beforeWorkspaceId);
+    },
+    unarchiveSession: async (sessionId) => {
+      await uiWorkspace.unarchiveSession(sessionId);
+    },
     createWorkspace: (input) => workspaces.create(input),
-    requestSearch: () => {
-    },
-    requestAddWorkspace: () => {
-    },
-    closeAddWorkspace: () => {
-    },
-    setDirectoryBusy: () => {
-    },
+    requestSearch: shortcutControls.search,
+    requestAddWorkspace: shortcutControls.add,
+    closeAddWorkspace: shortcutControls.closeAdd,
+    setDirectoryBusy: shortcutControls.directoryBusy,
     hooks: {
-      workspaceActionRequest: constantObservable(null),
+      workspaceActionRequest,
       sessionAppearanceRequest,
       contextMenuOpener: ctx.contextMenus.opener,
-      directoryFlow: constantObservable(false),
+      directoryFlow: browserFlowSource,
       hostInfo,
-      workspaceShortcuts: constantObservable({}),
-      shortcuts: constantObservable([]),
-      issuesPinned
+      workspaceShortcuts: shortcutControls.state,
+      shortcuts: ctx.shortcuts.catalog
     }
+  });
+  const pickerInjected = (directoryFlow) => () => ({
+    createWorkspace: (input) => workspaces.create(input),
+    hooks: { directoryFlow }
   });
   ctx.slots.inject("sidebar.workspaces", () => ctx.slots.register(
     {
       name: "sidebar.workspaces",
-      priority: -1,
+      children: {
+        "sidebar.workspaces.directoryFlow": { kind: "single", scope: "root" },
+        "sidebar.workspaces.session.row.action": { kind: "list", scope: "root" },
+        "sidebar.session.row.leading": { kind: "list", scope: "root", inline: true },
+        "sidebar.session.row.trailing": { kind: "list", scope: "root", inline: true },
+        "sidebar.session.row.hover": { kind: "list", scope: "root" }
+      },
       store: viewStore,
-      inject: injected,
-      locale: "workspace"
+      inject: browserInjected,
+      locale: NS
     },
-    SwitcherSection
+    WorkspaceBrowser2
   ));
+  ctx.slots.inject("contextMenu.content", () => ctx.slots.register({
+    name: "contextMenu.content",
+    key: "session",
+    children: { "sidebar.workspaces.session.menu.item": {
+      kind: "list",
+      scope: "root",
+      inject: { hooks: { menuOpenState: menuOpenStateFactory, shortcuts: ctx.shortcuts.catalog } }
+    } }
+  }, SessionMenu));
+  registerSessionMenus(ctx, {
+    ...pinInjected(),
+    ...archiveInjected(),
+    ...renameInjected(),
+    ...forkInjected(),
+    ...sessionIdInjected(),
+    markSession
+  }, (request2) => {
+    sessionAppearanceRequest.set(request2);
+  });
+  ctx.slots.inject("sidebar.workspaces.session.row.action", function* () {
+    yield ctx.slots.register({ name: "sidebar.workspaces.session.row.action", id: "archive", order: 100, locale: NS, inject: archiveInjected }, ArchiveSessionRowButton);
+    yield ctx.slots.register({ name: "sidebar.workspaces.session.row.action", id: "pin", order: 200, locale: NS, inject: pinInjected }, PinSessionRowButton);
+  });
+  ctx.slots.inject("shell.overlay", function* () {
+    yield ctx.slots.register({
+      name: "shell.overlay",
+      id: "workspace.session-rename",
+      locale: NS,
+      inject: renameDialogInjected
+    }, SessionRenameDialog);
+    yield ctx.slots.register({
+      name: "shell.overlay",
+      id: "workspace.session-archive",
+      locale: NS,
+      inject: archiveConfirmInjected
+    }, SessionArchiveConfirmDialog);
+    yield ctx.slots.register({
+      name: "shell.overlay",
+      id: "workspace.row-toast",
+      inject: rowToastInjected,
+      children: { "workspace.toast": { kind: "keyed", scope: "root" } }
+    }, RowActionToast);
+  });
+  ctx.slots.inject("conversation.hero.workspace", () => ctx.slots.register(
+    {
+      name: "conversation.hero.workspace",
+      children: { "conversation.hero.workspace.directoryFlow": { kind: "single", scope: "root" } },
+      inject: pickerInjected(pickerFlowSource),
+      locale: NS
+    },
+    WorkspacePicker2
+  ));
+  ctx.slots.registerFactory({
+    name: "workspace.picker",
+    scope: "root",
+    children: { "workspace.picker.directoryFlow": { kind: "single", scope: "root" } },
+    inject: pickerInjected(factoryFlowSource),
+    locale: NS
+  }, WorkspacePickerFactory);
+}
+function activeSessionRefusal(reason) {
+  if (!(reason instanceof Error) || reason.name !== "WorkspaceArchiveError") return void 0;
+  const { rpcError } = reason;
+  return rpcError.code === "workspace/session-active" ? rpcError.details.activity : void 0;
 }
 
     return module.exports;

@@ -957,6 +957,7 @@ export function WorkspaceBrowser({
   useStore,
   actions,
   startSession,
+  togglePin,
   open,
   requestSessionRename,
   notifyArchivedNotOpenable,
@@ -1456,6 +1457,8 @@ export function WorkspaceBrowser({
                 setWorkspaceIcon={setWorkspaceIcon ?? NOOP_SET_ICON}
                 insertWorkspaceBefore={insertWorkspaceBefore}
                 onRenameRequest={requestSessionRename}
+                onNewSession={(id) => startSession(id)}
+                onTogglePin={togglePin ?? (() => {})}
                 useSessionStatus={useSessionStatus}
                 useSessionAccess={useSessionAccess}
                 useContextMenu={useContextMenu}

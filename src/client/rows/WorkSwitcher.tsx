@@ -19,7 +19,7 @@ import type { WorkspaceBrowserProps } from '../contract/slots.ts'
 import { ALL_WORKSPACES_KEY, FLAT_SESSION_ORDER_KEY } from '../stores.ts'
 import { getOrderState, setAccountOrder, subscribeOrder } from '../order.ts'
 import { setWorkspaceAppearanceRequest } from '../workspace-appearance-request.ts'
-import type { SwitcherSectionSettings } from '../settings.ts'
+import { getSectionSettings, subscribeSectionSettings } from '../settings.ts'
 import {
   deriveFlat, pinCurrentBlank, reconcileManualOrderFilled, visibleSessionIds,
   type SessionNode, type SessionRowState,
@@ -81,12 +81,10 @@ export interface WorkSwitcherProps {
   currentId: SessionId | undefined
   now: number
   home: string | undefined
-  /** Which status sections the user has enabled for this switcher. */
-  settings: SwitcherSectionSettings
   activeWorkspaceKey: string
   onSelectWorkspace: (key: string) => void
   /** Start a new Session in the given Workspace. */
-  onNewSession: (workspaceId: WorkspaceId) => void
+  onNewSession?: ((workspaceId: WorkspaceId) => void) | undefined
   onOpen: (id: SessionId) => void
   listIssues: (workspaceId: WorkspaceId) => Promise<WorkspaceIssuesValue>
   openIssuesPanel: (workspaceId: WorkspaceId, issueNumber?: number) => void
@@ -95,8 +93,6 @@ export interface WorkSwitcherProps {
   onRenameRequest: (id: SessionId, currentTitle: string) => void
   /** Toggle a Session's Pinned-registry membership; the argument is the desired state after the click. */
   onTogglePin: (id: SessionId, pinned: boolean) => void
-  /** Label for the catch-all session list (not date-bounded). */
-  allSessionsLabel: string
   useSessionStatus: WorkspaceBrowserProps['useSessionStatus']
   useSessionAccess: WorkspaceBrowserProps['useSessionAccess']
   useContextMenu: WorkspaceBrowserProps['useContextMenu']
@@ -120,7 +116,6 @@ export function WorkSwitcher({
   currentId,
   now,
   home,
-  settings,
   activeWorkspaceKey,
   onSelectWorkspace,
   onNewSession,
@@ -129,7 +124,6 @@ export function WorkSwitcher({
   insertWorkspaceBefore,
   onRenameRequest,
   onTogglePin,
-  allSessionsLabel,
   useSessionStatus,
   useSessionAccess,
   useContextMenu,
@@ -139,6 +133,7 @@ export function WorkSwitcher({
   t,
 }: WorkSwitcherProps): ReactNode {
   const statuses = useSessionStatus(state => state)
+  const settings = useSyncExternalStore(subscribeSectionSettings, getSectionSettings, getSectionSettings)
   const { getTriggerProps } = useContextMenu()
   const [tilesExpanded, setTilesExpanded] = useState(false)
   const iconTarget = useRef<WorkspaceId | null>(null)
@@ -380,7 +375,7 @@ export function WorkSwitcher({
               className={css.tileAdd}
               aria-label={t('actions.newSession')}
               title={t('actions.newSession')}
-              onClick={(event) => { event.stopPropagation(); onNewSession(tile.workspaceId) }}
+              onClick={(event) => { event.stopPropagation(); onNewSession?.(tile.workspaceId) }}
               onKeyDown={(event) => { event.stopPropagation() }}
             >
               <IconPlusOutlineRegular size={14} />
@@ -442,7 +437,7 @@ export function WorkSwitcher({
 
             {today.length > 0 && (
               <section className={css.section}>
-                <h3 className={css.sectionLabel}>{allSessionsLabel}</h3>
+                <h3 className={css.sectionLabel}>{t('section.sessions')}</h3>
                 <div className={css.rows}>{today.map(renderRow)}</div>
               </section>
             )}

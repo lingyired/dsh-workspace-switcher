@@ -337,6 +337,8 @@ export type WorkspaceBrowserInjected = {
   setWorkspaceIcon?: (workspaceId: WorkspaceId, icon: string | null) => Promise<void>
   /** Replace or clear one Workspace's tile tint. */
   setWorkspaceColor?: (workspaceId: WorkspaceId, color: string | null) => Promise<void>
+  /** Pin or unpin one Session in the registry-global set. */
+  togglePin?: (sessionId: SessionId, pinned: boolean) => void
   /**
    * Search current visible conversation messages. The Host fixes the result
    * bound; `hasMore` means the query needs narrowing.
