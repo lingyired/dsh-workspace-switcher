@@ -258,7 +258,7 @@ function SwitcherSettingsSection() {
 // src/client/stores.ts
 var import_dsh_client_store = require("@deepseek-ai/dsh-client-store");
 
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/api/session-controller/lib/types/client/sessions/directories.js
+// ../dsh-build-030/packages/api/session-controller/lib/types/client/sessions/directories.js
 function projectedString(values, key) {
   if (values === void 0)
     return void 0;
@@ -269,7 +269,7 @@ function selectSessionDirectory(state3, sessionId) {
   return projectedString(state3.projectionsBySession[sessionId]?.values, "workingDirectory") ?? projectedString(state3.byId[sessionId]?.projectionValues, "workingDirectory") ?? state3.byId[sessionId]?.cwd;
 }
 
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/node_modules/.pnpm/fuzzysort@4.0.2/node_modules/fuzzysort/fuzzysort.js
+// ../dsh-build-030/node_modules/.pnpm/fuzzysort@4.0.2/node_modules/fuzzysort/fuzzysort.js
 function highlight(result, open = "<b>", close = "</b>", threshold = 0.5) {
   let callback = typeof open === "function" ? open : null;
   let target = result.target;
@@ -428,11 +428,11 @@ var customAsciiRemappings = false;
 var heap = createHeap();
 var noTarget = prepTarget("");
 
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/util/text-search/lib/index.js
+// ../dsh-build-030/packages/util/text-search/lib/index.js
 var UPPER = new RegExp("\\p{Lu}", "u");
 var LOWER = new RegExp("\\p{Ll}", "u");
 
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/util/values/lib/index.js
+// ../dsh-build-030/packages/util/values/lib/index.js
 var SIMPLE_ESCAPES = {
   '"': '"',
   "\\": "\\",
@@ -1054,7 +1054,7 @@ function assertNever(value, context) {
   throw new Error(`unreachable variant${context ? ` in ${context}` : ""}: ${rendered}`);
 }
 
-// ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/packages/util/workspace-path/lib/index.js
+// ../dsh-build-030/packages/util/workspace-path/lib/index.js
 function isWindowsStylePath(value) {
   return /^[A-Za-z]:[/\\]/.test(value) || value.startsWith("\\\\");
 }
@@ -1305,7 +1305,7 @@ function createWorkspaceViewStore() {
 // src/client/rows/WorkSwitcher.tsx
 var import_react3 = require("react");
 
-// ../deepseek-harness/node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs
+// ../dsh-build-030/node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
