@@ -93,6 +93,7 @@ function cleanDecoration(input) {
   if (typeof input.color === 'string' && HEX_COLOR.test(input.color)) out.color = input.color
   const icon = cleanIcon(input.icon)
   if (icon !== undefined) out.icon = icon
+  if (typeof input.issue === 'number' && Number.isFinite(input.issue) && input.issue > 0) out.issue = Math.trunc(input.issue)
   return out
 }
 
@@ -103,7 +104,7 @@ function cleanMap(input) {
   for (const id of Object.keys(input)) {
     if (typeof id !== 'string' || id === '') continue
     const cleaned = cleanDecoration(input[id])
-    if (cleaned.color !== undefined || cleaned.icon !== undefined) out[id] = cleaned
+    if (cleaned.color !== undefined || cleaned.icon !== undefined || cleaned.issue !== undefined) out[id] = cleaned
   }
   return out
 }
