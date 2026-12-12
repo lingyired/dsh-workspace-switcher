@@ -344,7 +344,7 @@ export function WorkSwitcher({
               aria-label={t('workspace.changeIcon')}
               onClick={(event) => {
                 event.stopPropagation()
-                setWorkspaceAppearanceRequest({ workspaceId: String(tile.workspaceId) })
+                setWorkspaceAppearanceRequest({ workspaceId: String(tile.workspaceId), title: tile.title, color: tile.color, icon: tile.icon })
               }}
             >
               {tile.icon === undefined

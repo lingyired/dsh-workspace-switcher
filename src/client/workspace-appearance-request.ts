@@ -8,6 +8,9 @@
 /** A pending request to edit one Workspace's icon/colour. */
 export interface WorkspaceAppearanceRequest {
   workspaceId: string
+  title?: string
+  color?: string
+  icon?: string
 }
 
 let request: WorkspaceAppearanceRequest | null = null

@@ -1,4 +1,8 @@
 import { injectStyles } from '../style.js'
+import { SwitcherSettingsSection } from './SwitcherSettingsSection.tsx'
+import { WorkspaceAppearanceOverlay } from './WorkspaceAppearanceOverlay.tsx'
+import { setWorkspaceAppearanceRequest } from './workspace-appearance-request.ts'
+import { ALL_WORKSPACES_KEY } from './stores.ts'
 import { IconSparkleRegular, IconEditOutlineRegular, IconTrashOutlineRegular, IconPinFillRegular, IconPinOutlineRegular, IconUnarchiveOutlineRegular, IconArchiveOutlineRegular, IconBranchOutlineRegular, IconCopyOutlineRegular, IconMailReadOutlineRegular, IconMailUnreadOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { SessionMenu } from './session-actions/SessionMenu.tsx'
 import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
@@ -183,6 +187,50 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
   const uiWorkspace = new UiWorkspaceService(
     ctx, ctx.remote.directoryPicker, workspaces, sessions, viewInstance.actions, notify, (config as { recentViewLimit?: number } | undefined)?.recentViewLimit ?? 5,
   )
+  // ---- dsh-workspace-switcher customizations on top of the vendored assembly ----
+  ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section', id: 'dsh-workspace-switcher', order: 50, label: () => '工作区切换器',
+  }, SwitcherSettingsSection as any)), 'dsh-workspace-switcher: settings section')
+
+  ctx.effect(() => ctx.contextMenus.register({
+    id: 'workspace.dsw-appearance', target: 'workspace', order: 155,
+    resolve: ({ workspaceId }: { workspaceId: WorkspaceId }) => {
+      const item = workspaces.list.getSnapshot().items.find(row => row.workspaceId === workspaceId)
+      return [{
+        id: 'dsw-appearance', label: ctx.locale.bind('workspace')('menu.appearance'), icon: { key: 'workspace.appearance' },
+        run: () => { setWorkspaceAppearanceRequest({ workspaceId: String(workspaceId), title: item?.title, color: item?.color, icon: item?.icon }) },
+      }]
+    },
+  }), 'dsh-workspace-switcher: workspace appearance menu')
+
+  ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+    name: 'shell.overlay', id: 'dsh-workspace-appearance', locale: 'workspace',
+    inject: () => ({
+      settle: () => { setWorkspaceAppearanceRequest(null) },
+      save: async (workspaceId: string, patch: { color?: string | null; icon?: string | null }) => {
+        const work: Promise<void>[] = []
+        if (patch.color !== undefined) work.push(workspaces.setWorkspaceColor(workspaceId as WorkspaceId, patch.color))
+        if (patch.icon !== undefined) work.push(workspaces.setWorkspaceIcon(workspaceId as WorkspaceId, patch.icon))
+        await Promise.all(work)
+      },
+    }),
+  }, WorkspaceAppearanceOverlay as any))
+
+  const selectedWorkspaceId = (): WorkspaceId | undefined => {
+    const key = (viewInstance.getSnapshot() as { activeWorkspaceKey?: string }).activeWorkspaceKey
+    if (key === undefined || key === ALL_WORKSPACES_KEY) return undefined
+    const items = workspaces.list.getSnapshot().items as readonly { workspaceId: WorkspaceId }[]
+    return items.some(row => row.workspaceId === key) ? key as WorkspaceId : undefined
+  }
+  const originalStartSession = uiWorkspace.startSession.bind(uiWorkspace)
+  const patchedStartSession = (workspaceId?: WorkspaceId, options?: unknown): void => {
+    originalStartSession(workspaceId ?? (options === undefined ? selectedWorkspaceId() : undefined), options)
+  }
+  try { uiWorkspace.startSession = patchedStartSession } catch (reason: unknown) { console.warn('new-session routing skipped:', reason) }
+  ctx.effect(() => () => {
+    try { if (uiWorkspace.startSession === patchedStartSession) delete uiWorkspace.startSession } catch { /* best-effort */ }
+  }, 'dsh-workspace-switcher: new-session workspace')
+
   ctx.slots.provideRoot({
     hooks: { workspaces: workspaces.list },
     keyedHooks: {
@@ -362,30 +410,6 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
   const colorSwatch = (color: string): string => 'data:image/svg+xml,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><circle cx="6" cy="6" r="5" fill="${color}"/></svg>`,
   )
-  ctx.effect(() => ctx.contextMenus.register({
-    id: 'workspace.icon', target: 'workspace', order: 150,
-    observe: () => [ctx.workspaces.list],
-    resolve: ({ workspaceId }) => ctx.remoteAccess.source('workspace', workspaceId, 'workspace/setWorkspaceIcon').getSnapshot()
-      ? [{
-        id: 'icon', label: ctx.locale.bind(NS)('workspace.changeIcon'), icon: { key: 'workspace.appearance' },
-        run: () => uploadWorkspaceIcon(workspaceId, (id, icon) => ctx.workspaces.setWorkspaceIcon(id, icon)),
-      }] : [],
-  }), 'workspace: icon menu action')
-  ctx.effect(() => ctx.contextMenus.register({
-    id: 'workspace.color', target: 'workspace', order: 160,
-    observe: () => [ctx.workspaces.list],
-    resolve: ({ workspaceId }) => ctx.remoteAccess.source('workspace', workspaceId, 'workspace/setWorkspaceColor').getSnapshot()
-      ? [{
-        id: 'color', label: ctx.locale.bind(NS)('menu.colorGroup'), icon: { key: 'workspace.appearance' },
-        children: WORKSPACE_COLORS.map((color): MenuAction => ({
-          id: `color:${color}`, label: color, icon: { key: 'workspace.appearance', src: colorSwatch(color) },
-          run: () => { void ctx.workspaces.setWorkspaceColor(workspaceId, color) },
-        })).concat([{
-          id: 'color:clear', label: ctx.locale.bind(NS)('menu.clearAppearance'), separatorBefore: true,
-          run: () => { void ctx.workspaces.setWorkspaceColor(workspaceId, null) },
-        }]),
-      }] : [],
-  }), 'workspace: colour menu action')
   ctx.effect(() => ctx.contextMenus.register({
     id: 'workspace.delete', target: 'workspace', order: 300,
     resolve: ({ workspaceId, displayTitle }) => ctx.remoteAccess.source('workspace', workspaceId, 'workspace/delete').getSnapshot()
