@@ -18,6 +18,7 @@ import {
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
 import { ALL_WORKSPACES_KEY, FLAT_SESSION_ORDER_KEY } from '../stores.ts'
 import { getOrderState, setAccountOrder, subscribeOrder } from '../order.ts'
+import { setWorkspaceAppearanceRequest } from '../workspace-appearance-request.ts'
 import type { SwitcherSectionSettings } from '../settings.ts'
 import {
   deriveFlat, pinCurrentBlank, reconcileManualOrderFilled, visibleSessionIds,
@@ -348,10 +349,7 @@ export function WorkSwitcher({
               aria-label={t('workspace.changeIcon')}
               onClick={(event) => {
                 event.stopPropagation()
-                iconTarget.current = tile.workspaceId
-                /* v8 ignore next -- the input is mounted with this button. */
-                if (iconInput.current !== null) iconInput.current.dataset.workspaceId = tile.key
-                iconInput.current?.click()
+                setWorkspaceAppearanceRequest({ workspaceId: String(tile.workspaceId) })
               }}
             >
               {tile.icon === undefined

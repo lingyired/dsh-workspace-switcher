@@ -34,6 +34,10 @@ import { ALL_WORKSPACES_KEY, createWorkspaceViewStore } from './stores.ts'
 import { currentRowSessionId, type SessionRowState } from './tree.ts'
 import { WorkSwitcher } from './rows/WorkSwitcher.tsx'
 import { SessionAppearanceEditor } from './rows/SessionAppearanceEditor.tsx'
+import { WorkspaceAppearanceEditor } from './rows/WorkspaceAppearanceEditor.tsx'
+import {
+  getWorkspaceAppearanceRequest, setWorkspaceAppearanceRequest, subscribeWorkspaceAppearanceRequest,
+} from './workspace-appearance-request.ts'
 import type { SessionAppearanceRequest, WorkspaceBrowserProps } from './contract/slots.ts'
 import { ISSUES_ID, ISSUES_KIND, issuesDefinition } from './issues/definition.ts'
 import { IssuesPanel, type IssuesPanelInjected } from './issues/IssuesPanel.tsx'
@@ -110,6 +114,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
   const issuesPinned = props.useIssuesPinned((value) => value)
   const sectionSettings = useSyncExternalStore(subscribeSectionSettings, getSectionSettings, getSectionSettings)
   const appearanceRequest = props.useSessionAppearanceRequest((value) => value)
+  const wsAppearance = useSyncExternalStore(subscribeWorkspaceAppearanceRequest, getWorkspaceAppearanceRequest, getWorkspaceAppearanceRequest)
   // Remember the Session currently open in each Workspace so switching tiles
   // can return to it later.
   const lastSessionByWorkspace = useRef<Record<string, string>>(readLastSessionMap())
@@ -187,6 +192,26 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
           t={props.t}
         />
       )}
+      {wsAppearance !== null && (() => {
+        const target = workspaces.find(workspace => workspace.workspaceId === wsAppearance.workspaceId)
+        return (
+          <WorkspaceAppearanceEditor
+            request={wsAppearance}
+            title={target?.title ?? ''}
+            color={target?.color}
+            icon={target?.icon}
+            settle={() => { setWorkspaceAppearanceRequest(null) }}
+            save={async (patch) => {
+              const id = wsAppearance.workspaceId as WorkspaceId
+              const work: Promise<void>[] = []
+              if (patch.color !== undefined) work.push(props.setWorkspaceColor?.(id, patch.color) ?? Promise.resolve())
+              if (patch.icon !== undefined) work.push(props.setWorkspaceIcon?.(id, patch.icon) ?? Promise.resolve())
+              await Promise.all(work)
+            }}
+            t={props.t}
+          />
+        )
+      })()}
     </>
   )
 }
@@ -241,6 +266,19 @@ export function apply(ctx: any): void {
     getSnapshot: () => ctx.remote.$host,
     subscribe: (listener: () => void) => ctx.on('connection/reset', listener),
   }
+  // Workspace context-menu entry that opens the shared icon-and-colour dialog
+  // (the same one the tile icon button opens).
+  ctx.effect(() => ctx.contextMenus.register({
+    id: 'workspace.dsw-appearance',
+    target: 'workspace',
+    order: 155,
+    resolve: ({ workspaceId }: { workspaceId: WorkspaceId }) => [{
+      id: 'dsw-appearance',
+      label: ctx.locale.bind('workspace')('menu.appearance'),
+      icon: { key: 'workspace.appearance' },
+      run: () => { setWorkspaceAppearanceRequest({ workspaceId: String(workspaceId) }) },
+    }],
+  }), 'dsh-workspace-switcher: workspace appearance menu')
   // The row "图标与颜色" action lives on the built-in ui-workspace context menu
   // and feeds the built-in WorkspaceBrowser's appearance store. Our plugin
   // replaces that browser, so adopt the built-in occupant's injected hooks (the
@@ -384,6 +422,8 @@ export function apply(ctx: any): void {
     openIssuesPanel,
     setWorkspaceIcon: (workspaceId: WorkspaceId, icon: string | null) =>
       workspaces.setWorkspaceIcon(workspaceId, icon),
+    setWorkspaceColor: (workspaceId: WorkspaceId, color: string | null) =>
+      workspaces.setWorkspaceColor(workspaceId, color),
     searchSessions: async (query: string, signal: AbortSignal) => {
       const result = await sessions.search(query, signal)
       if (!result.ok) throw new Error(result.error.message)

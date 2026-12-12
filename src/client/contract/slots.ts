@@ -335,6 +335,8 @@ export type WorkspaceBrowserInjected = {
   openIssuesPanel?: (workspaceId: WorkspaceId, issueNumber?: number) => void
   /** Replace or clear one Workspace's uploaded tile icon. */
   setWorkspaceIcon?: (workspaceId: WorkspaceId, icon: string | null) => Promise<void>
+  /** Replace or clear one Workspace's tile tint. */
+  setWorkspaceColor?: (workspaceId: WorkspaceId, color: string | null) => Promise<void>
   /**
    * Search current visible conversation messages. The Host fixes the result
    * bound; `hasMore` means the query needs narrowing.
