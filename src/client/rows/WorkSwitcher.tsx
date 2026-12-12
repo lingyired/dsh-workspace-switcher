@@ -27,9 +27,6 @@ import { SessionNodeItem } from './Rows.tsx'
 import { encodeWorkspaceIcon } from '../workspace-icon.ts'
 import css from './WorkSwitcher.module.css'
 
-/** Workspace tiles shown before the "more" disclosure expands the grid; the All tile takes one cell of the two-row grid. */
-const TILE_LIMIT = 3
-
 /** One in-flight tile drag: source identity plus the current insertion marker. */
 interface TileDragState {
   workspaceId: WorkspaceId
@@ -239,7 +236,9 @@ export function WorkSwitcher({
       unreadFailed: members.some(id => statuses.get(id)?.completionFailed === true),
     }
   })
-  const shownTiles = tilesExpanded ? tiles : tiles.slice(0, TILE_LIMIT)
+  // All tile takes one cell of the two-column grid, so N rows fit 2N-1 named tiles.
+  const tileLimit = Math.max(1, (settings.tileRows ?? 2) * 2 - 1)
+  const shownTiles = tilesExpanded ? tiles : tiles.slice(0, tileLimit)
   const hiddenTiles = tiles.length - shownTiles.length
   const tileMarker = tileDrag?.over ?? null
 
@@ -414,7 +413,7 @@ export function WorkSwitcher({
         }}
       />
 
-      {(hiddenTiles > 0 || (tilesExpanded && tiles.length > TILE_LIMIT)) && (
+      {(hiddenTiles > 0 || (tilesExpanded && tiles.length > tileLimit)) && (
         <button
           type="button"
           className={css.more}

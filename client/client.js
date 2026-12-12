@@ -43,7 +43,8 @@ var SETTINGS_KEY = "dsh-workspace-switcher:settings:v2";
 var DEFAULT_SECTION_SETTINGS = {
   showNeedsYou: false,
   showWorking: false,
-  showToday: true
+  showToday: true,
+  tileRows: 2
 };
 function load() {
   try {
@@ -105,7 +106,7 @@ function SwitcherSettingsSection() {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: "2px 0" }, children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600, lineHeight: "28px", color: "var(--dsw-alias-label-primary)" }, children: "\u5DE5\u4F5C\u533A\u5207\u6362\u5668" }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { style: { margin: 0, fontSize: 12.5, lineHeight: "19px", color: "var(--dsw-alias-label-tertiary)" }, children: "\u9009\u62E9\u5DE6\u4FA7\u5DE5\u4F5C\u533A\u4E0B\u9762\u663E\u793A\u54EA\u4E9B\u5206\u533A\u3002\u5173\u6389\u7684\u5206\u533A\u91CC\u7684\u4F1A\u8BDD\u4E0D\u4F1A\u4E22\uFF0C\u4F1A\u6309\u300C\u5F85\u4F60\u5904\u7406 \u2192 \u8FDB\u884C\u4E2D \u2192 \u5168\u90E8\u4F1A\u8BDD\u300D\u7684\u987A\u5E8F\u843D\u5230\u4E0B\u4E00\u4E2A\u5F00\u7740\u7684\u5206\u533A\u3002" }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: {
       display: "flex",
       flexDirection: "column",
       marginTop: 8,
@@ -113,30 +114,53 @@ function SwitcherSettingsSection() {
       border: "0.5px solid var(--dsw-alias-border-l2)",
       borderRadius: "var(--dsw-radius-lg)",
       background: "var(--dsw-alias-bg-layer-1)"
-    }, children: rows.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
-      "label",
-      {
-        style: index === rows.length - 1 ? { ...rowStyle, borderBottom: "none" } : rowStyle,
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { style: { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 13, color: "var(--dsw-alias-label-primary)" }, children: row.label }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)" }, children: row.hint })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-            "input",
-            {
-              type: "checkbox",
-              style: checkboxStyle,
-              checked: settings[row.key],
-              onChange: (event) => {
-                updateSectionSettings({ [row.key]: event.target.checked });
-              }
+    }, children: [
+      rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { style: rowStyle, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { style: { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 13, color: "var(--dsw-alias-label-primary)" }, children: row.label }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)" }, children: row.hint })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          "input",
+          {
+            type: "checkbox",
+            style: checkboxStyle,
+            checked: settings[row.key],
+            onChange: (event) => {
+              updateSectionSettings({ [row.key]: event.target.checked });
             }
-          )
-        ]
-      },
-      row.key
-    )) })
+          }
+        )
+      ] }, row.key)),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { style: { ...rowStyle, borderBottom: "none", cursor: "default" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { style: { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 13, color: "var(--dsw-alias-label-primary)" }, children: "\u5DE5\u4F5C\u533A\u663E\u793A\u884C\u6570" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)" }, children: "\u8D85\u51FA\u540E\u6536\u8FDB\u300C\u8FD8\u6709 N \u4E2A\u300D\u3002" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          "select",
+          {
+            value: settings.tileRows,
+            onChange: (event) => {
+              updateSectionSettings({ tileRows: Number(event.target.value) });
+            },
+            style: {
+              height: 28,
+              padding: "0 8px",
+              fontSize: 12.5,
+              border: "1px solid var(--dsw-alias-border-l2)",
+              borderRadius: "var(--dsw-radius-sm)",
+              background: "var(--dsw-alias-bg-layer-2)",
+              color: "var(--dsw-alias-label-primary)"
+            },
+            children: [1, 2, 3, 4, 5, 6].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", { value: n, children: [
+              n,
+              " \u884C"
+            ] }, n))
+          }
+        )
+      ] })
+    ] })
   ] });
 }
 
@@ -2701,7 +2725,8 @@ function injectStyles() {
 .ws_bc7964 {
   position: absolute;
   right: 6px;
-  bottom: 6px;
+  top: 50%;
+  transform: translateY(-50%);
   display: inline-grid;
   place-items: center;
   width: 20px;
@@ -4376,7 +4401,6 @@ var WorkSwitcher_default = WorkSwitcher;
 
 // src/client/rows/WorkSwitcher.tsx
 var import_jsx_runtime4 = require("react/jsx-runtime");
-var TILE_LIMIT = 3;
 function tileHalf(e) {
   const rect = e.currentTarget.getBoundingClientRect();
   return e.clientX < rect.left + rect.width / 2 ? "before" : "after";
@@ -4506,7 +4530,8 @@ function WorkSwitcher2({
       unreadFailed: members.some((id) => statuses.get(id)?.completionFailed === true)
     };
   });
-  const shownTiles = tilesExpanded ? tiles : tiles.slice(0, TILE_LIMIT);
+  const tileLimit = Math.max(1, (settings.tileRows ?? 2) * 2 - 1);
+  const shownTiles = tilesExpanded ? tiles : tiles.slice(0, tileLimit);
   const hiddenTiles = tiles.length - shownTiles.length;
   const tileMarker = tileDrag?.over ?? null;
   const startTileDrag = (0, import_react3.useCallback)((workspaceId, event) => {
@@ -4715,7 +4740,7 @@ function WorkSwitcher2({
         }
       }
     ),
-    (hiddenTiles > 0 || tilesExpanded && tiles.length > TILE_LIMIT) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    (hiddenTiles > 0 || tilesExpanded && tiles.length > tileLimit) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       "button",
       {
         type: "button",

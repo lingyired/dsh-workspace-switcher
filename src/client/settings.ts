@@ -13,6 +13,8 @@ export interface SwitcherSectionSettings {
   showWorking: boolean
   /** The "Today" catch-all list. */
   showToday: boolean
+  /** How many rows of Workspace tiles to show before the "more" disclosure. */
+  tileRows: number
 }
 
 /** Browser-local storage key for the section settings (v2: defaults changed). */
@@ -24,6 +26,7 @@ export const DEFAULT_SECTION_SETTINGS: SwitcherSectionSettings = {
   showNeedsYou: false,
   showWorking: false,
   showToday: true,
+  tileRows: 2,
 }
 
 function load(): SwitcherSectionSettings {

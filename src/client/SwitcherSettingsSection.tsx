@@ -52,11 +52,8 @@ export function SwitcherSettingsSection(): ReactNode {
         padding: '0 14px', border: '0.5px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-lg)',
         background: 'var(--dsw-alias-bg-layer-1)',
       }}>
-        {rows.map((row, index) => (
-          <label
-            key={row.key}
-            style={index === rows.length - 1 ? { ...rowStyle, borderBottom: 'none' } : rowStyle}
-          >
+        {rows.map((row) => (
+          <label key={row.key} style={rowStyle}>
             <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
               <span style={{ fontSize: 13, color: 'var(--dsw-alias-label-primary)' }}>{row.label}</span>
               <span style={{ fontSize: 12, color: 'var(--dsw-alias-label-tertiary)' }}>{row.hint}</span>
@@ -69,6 +66,23 @@ export function SwitcherSettingsSection(): ReactNode {
             />
           </label>
         ))}
+        <label style={{ ...rowStyle, borderBottom: 'none', cursor: 'default' }}>
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <span style={{ fontSize: 13, color: 'var(--dsw-alias-label-primary)' }}>工作区显示行数</span>
+            <span style={{ fontSize: 12, color: 'var(--dsw-alias-label-tertiary)' }}>超出后收进「还有 N 个」。</span>
+          </span>
+          <select
+            value={settings.tileRows}
+            onChange={(event) => { updateSectionSettings({ tileRows: Number(event.target.value) }) }}
+            style={{
+              height: 28, padding: '0 8px', fontSize: 12.5,
+              border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-sm)',
+              background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)',
+            }}
+          >
+            {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} 行</option>)}
+          </select>
+        </label>
       </div>
     </div>
   )
