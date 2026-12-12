@@ -106,6 +106,12 @@ async function putWorkspaceDecoration(workspaceId, patch) {
 async function putSessionDecoration(sessionId, patch) {
   await postJson("/sessions", { sessionId, ...patch });
 }
+async function fetchIssues(workspaceId) {
+  return await getJson(`/issues?workspaceId=${encodeURIComponent(workspaceId)}`);
+}
+async function fetchIssue(workspaceId, number) {
+  return await getJson(`/issue?workspaceId=${encodeURIComponent(workspaceId)}&number=${number}`);
+}
 
 // src/client/plugin-decorations.ts
 var state = { workspaces: {}, sessions: {} };
@@ -5866,12 +5872,12 @@ function apply(ctx) {
       toggleIssuesPin,
       issuesPinOnLabel: tSwitcher("pinIssuesOn"),
       issuesPinOffLabel: tSwitcher("pinIssuesOff"),
-      listIssues: (workspaceId) => workspaces.listIssues(workspaceId),
-      getIssue: (workspaceId, number) => workspaces.getIssue(workspaceId, number),
-      bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue(sessionId, issue),
+      listIssues: (workspaceId) => fetchIssues(workspaceId),
+      getIssue: (workspaceId, number) => fetchIssue(workspaceId, number),
+      bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue?.(sessionId, issue) ?? Promise.resolve(),
       newSessionForIssue: (workspaceId, issue) => {
         void uiWorkspace.openWorkspace(workspaceId, (sessionId) => {
-          void workspaces.setSessionIssue(sessionId, issue);
+          void workspaces.setSessionIssue?.(sessionId, issue);
         }, { prompt: t("issues.prompt", { n: issue }) });
       },
       openExternal: (url) => {
@@ -5891,14 +5897,14 @@ function apply(ctx) {
     settleWorkspaceAction: () => {
     },
     settleSessionAppearance,
-    setSessionAppearance: (sessionId, appearance) => workspaces.setSessionAppearance(sessionId, appearance),
+    setSessionAppearance: (sessionId, appearance) => saveSessionDecoration(String(sessionId), appearance),
     startSession: (workspaceId, options) => uiWorkspace.startSession(workspaceId, options),
     open: (sessionId) => uiWorkspace.openSession(sessionId),
-    listIssues: (workspaceId) => workspaces.listIssues(workspaceId),
-    bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue(sessionId, issue),
+    listIssues: (workspaceId) => fetchIssues(workspaceId),
+    bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue?.(sessionId, issue) ?? Promise.resolve(),
     openIssuesPanel,
-    setWorkspaceIcon: (workspaceId, icon) => workspaces.setWorkspaceIcon(workspaceId, icon),
-    setWorkspaceColor: (workspaceId, color) => workspaces.setWorkspaceColor(workspaceId, color),
+    setWorkspaceIcon: (workspaceId, icon) => saveWorkspaceDecoration(String(workspaceId), { icon }),
+    setWorkspaceColor: (workspaceId, color) => saveWorkspaceDecoration(String(workspaceId), { color }),
     searchSessions: async (query, signal) => {
       const result = await sessions.search(query, signal);
       if (!result.ok) throw new Error(result.error.message);

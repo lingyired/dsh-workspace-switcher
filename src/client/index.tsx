@@ -25,6 +25,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from
 import { workspaceDisplayTitle } from './default-workspace.ts'
 import { getSectionSettings, subscribeSectionSettings } from './settings.ts'
 import { getDecorations, subscribeDecorations, loadDecorations, saveWorkspaceDecoration, saveSessionDecoration } from './plugin-decorations.ts'
+import { fetchIssues, fetchIssue } from './plugin-routes.ts'
 import { SwitcherSettingsSection } from './SwitcherSettingsSection.tsx'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -415,13 +416,13 @@ export function apply(ctx: any): void {
       toggleIssuesPin,
       issuesPinOnLabel: tSwitcher('pinIssuesOn'),
       issuesPinOffLabel: tSwitcher('pinIssuesOff'),
-      listIssues: (workspaceId: WorkspaceId) => workspaces.listIssues(workspaceId),
-      getIssue: (workspaceId: WorkspaceId, number: number) => workspaces.getIssue(workspaceId, number),
+      listIssues: (workspaceId: WorkspaceId) => fetchIssues(workspaceId),
+      getIssue: (workspaceId: WorkspaceId, number: number) => fetchIssue(workspaceId, number),
       bindSessionIssue: (sessionId: SessionId, issue: number | null) =>
-        workspaces.setSessionIssue(sessionId, issue),
+        workspaces.setSessionIssue?.(sessionId, issue) ?? Promise.resolve(),
       newSessionForIssue: (workspaceId: WorkspaceId, issue: number) => {
         void uiWorkspace.openWorkspace(workspaceId, (sessionId: SessionId) => {
-          void workspaces.setSessionIssue(sessionId, issue)
+          void workspaces.setSessionIssue?.(sessionId, issue)
         }, { prompt: t('issues.prompt', { n: issue }) })
       },
       openExternal: (url: string) => { window.open(url, '_blank', 'noopener') },
@@ -439,18 +440,18 @@ export function apply(ctx: any): void {
     settleWorkspaceAction: () => {},
     settleSessionAppearance,
     setSessionAppearance: (sessionId: SessionId, appearance: unknown) =>
-      workspaces.setSessionAppearance(sessionId, appearance),
+      saveSessionDecoration(String(sessionId), appearance as { color?: string | null; icon?: string | null }),
     startSession: (workspaceId?: WorkspaceId, options?: unknown) =>
       uiWorkspace.startSession(workspaceId, options),
     open: (sessionId: SessionId) => uiWorkspace.openSession(sessionId),
-    listIssues: (workspaceId: WorkspaceId) => workspaces.listIssues(workspaceId),
+    listIssues: (workspaceId: WorkspaceId) => fetchIssues(workspaceId),
     bindSessionIssue: (sessionId: SessionId, issue: number | null) =>
-      workspaces.setSessionIssue(sessionId, issue),
+      workspaces.setSessionIssue?.(sessionId, issue) ?? Promise.resolve(),
     openIssuesPanel,
     setWorkspaceIcon: (workspaceId: WorkspaceId, icon: string | null) =>
-      workspaces.setWorkspaceIcon(workspaceId, icon),
+      saveWorkspaceDecoration(String(workspaceId), { icon }),
     setWorkspaceColor: (workspaceId: WorkspaceId, color: string | null) =>
-      workspaces.setWorkspaceColor(workspaceId, color),
+      saveWorkspaceDecoration(String(workspaceId), { color }),
     searchSessions: async (query: string, signal: AbortSignal) => {
       const result = await sessions.search(query, signal)
       if (!result.ok) throw new Error(result.error.message)

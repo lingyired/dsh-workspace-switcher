@@ -66,3 +66,32 @@ export async function putWorkspaceDecoration(workspaceId: string, patch: Decorat
 export async function putSessionDecoration(sessionId: string, patch: Decoration): Promise<void> {
   await postJson('/sessions', { sessionId, ...patch })
 }
+
+/** One GitHub issue row as the switcher UI expects it. */
+export interface IssueView {
+  number: number
+  title: string
+  url: string
+  labels: string[]
+  labelColors: Record<string, string>
+  assignees: string[]
+  updatedAt: string
+}
+
+/**
+ * List a workspace's open GitHub issues through the plugin Host route.
+ * @param workspaceId - workspace id.
+ * @returns status plus issue rows.
+ */
+export async function fetchIssues(workspaceId: string): Promise<{ status: string; issues?: IssueView[]; message?: string }> {
+  return await getJson(`/issues?workspaceId=${encodeURIComponent(workspaceId)}`)
+}
+
+/**
+ * Read one issue's detail through the plugin Host route.
+ * @param workspaceId - workspace id.
+ * @param number - issue number.
+ */
+export async function fetchIssue(workspaceId: string, number: number): Promise<{ status: string; issue?: IssueView & { body?: string; author?: string; state?: string; createdAt?: string }; message?: string }> {
+  return await getJson(`/issue?workspaceId=${encodeURIComponent(workspaceId)}&number=${number}`)
+}
