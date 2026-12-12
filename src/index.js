@@ -16,6 +16,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import z from '@deepseek-ai/schemastery'
+import { registerIssueRoutes } from './issues-routes.js'
 
 /** Mount name, kept in sync with package.json and the profile patch. */
 export const name = 'dsh-workspace-switcher'
@@ -217,6 +218,7 @@ function cleanSettings(input) {
 export function apply(ctx, config = {}) {
   try {
     if (ctx === undefined || ctx === null || typeof ctx.inject !== 'function') return
+    registerIssueRoutes(ctx)
     const store = createStore(config === null || config === undefined ? undefined : config.dataDir)
     const settings = resolveSettings(config)
     ctx.inject(['webServer', 'connection'], (hostCtx) => {
