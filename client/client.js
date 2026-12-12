@@ -1289,6 +1289,14 @@ var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/style.js
 var classMap = {
+  "WorkspacePicker": {
+    "modalAction": "ws_cbb302",
+    "modalError": "ws_4b4f50",
+    "menuStatus": "ws_97dc21",
+    "pathSuffix": "ws_2f17ff",
+    "disambiguated": "ws_af7a96",
+    "title": "ws_c8a668"
+  },
   "IssuesPanel": {
     "root": "ws_8fb4a0",
     "header": "ws_4f5840",
@@ -1451,13 +1459,60 @@ var classMap = {
     "issueLabels": "ws_71e5f0",
     "issueLabel": "ws_54de22",
     "insertMark": "ws_400767"
+  },
+  "WorkspaceBrowser": {
+    "root": "ws_d28b59",
+    "iconButton": "ws_1639b9",
+    "searchButton": "ws_d04b48",
+    "clearButton": "ws_fac5e5",
+    "viewOptionsMenu": "ws_550015",
+    "sectionHeader": "ws_3eb83a",
+    "searchSpacingMotion": "ws_ebf2af",
+    "sectionLabel": "ws_2b7587",
+    "sectionLabelHidden": "ws_6b7341",
+    "searchSlot": "ws_a97b32",
+    "searchSlotExpanded": "ws_0f4c68",
+    "headerActions": "ws_462115",
+    "headerActionsHidden": "ws_16155e",
+    "search": "ws_559bfe",
+    "wide": "ws_a6373e",
+    "searchExpanded": "ws_2579ab",
+    "searchInput": "ws_434abf",
+    "rail": "ws_6a25bd",
+    "listArea": "ws_6909f2",
+    "treeBody": "ws_407537",
+    "list": "ws_b7c9fc",
+    "flatList": "ws_df54ff",
+    "searchTree": "ws_bf46f4",
+    "groupSection": "ws_fd513a",
+    "searchStatus": "ws_b0d482",
+    "skeletonRow": "ws_27af9c",
+    "skeletonDot": "ws_596d3a",
+    "skeletonBars": "ws_8025fc",
+    "skeletonBar": "ws_bf21c6",
+    "skeletonBarWide": "ws_d5d99a",
+    "listTopDropIndicator": "ws_c9830f",
+    "workspaceDropBefore": "ws_1a2025",
+    "workspaceDropAfter": "ws_41cc81",
+    "listTopDropActive": "ws_8aa04a",
+    "sessionOverflowButton": "ws_e4b0cc",
+    "empty": "ws_6762c7",
+    "emptyState": "ws_c030d8",
+    "emptyAction": "ws_bd807f",
+    "renameInput": "ws_5b6612",
+    "renameError": "ws_3acd95",
+    "deleteAction": "ws_c64346",
+    "deleteStatus": "ws_7e1973",
+    "archiveActivity": "ws_18ca20"
   }
 };
+var WorkspacePicker = classMap["WorkspacePicker"];
 var IssuesPanel = classMap["IssuesPanel"];
 var AppearanceGlyph = classMap["AppearanceGlyph"];
 var Rows = classMap["Rows"];
 var SessionAppearanceEditor = classMap["SessionAppearanceEditor"];
 var WorkSwitcher = classMap["WorkSwitcher"];
+var WorkspaceBrowser = classMap["WorkspaceBrowser"];
 function injectStyles() {
   let style = document.getElementById("dsh-work-switcher-css");
   if (style === null) {
@@ -1465,7 +1520,49 @@ function injectStyles() {
     style.id = "dsh-work-switcher-css";
     document.head.appendChild(style);
   }
-  style.textContent = `/* Right-panel Issues page: a fixed header, the scrolling issue list, and an
+  style.textContent = `/* The adoption error dialog's footer and message styles; the dialog itself is
+ * the shared Modal (same figma dialog family as the browser's own dialogs). */
+.ws_cbb302 {
+  min-width: 72px;
+}
+
+.ws_4b4f50,
+.ws_97dc21 {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.ws_4b4f50 {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.ws_97dc21,
+.ws_2f17ff {
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* A same-titled Workspace row: the title shrinks first and the path suffix
+ * keeps at least the leading segments that tell the rows apart. */
+.ws_af7a96 {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ws_c8a668,
+.ws_2f17ff {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws_2f17ff {
+  flex: none;
+  max-width: 75%;
+}
+
+/* Right-panel Issues page: a fixed header, the scrolling issue list, and an
    action footer that always shows the current Session's binding. */
 .ws_8fb4a0 {
   display: flex;
@@ -3215,6 +3312,656 @@ function injectStyles() {
   right: -2px;
   top: 6px;
   bottom: 6px;
+}
+
+.ws_d28b59 {
+  --workspace-toolbar-height: 36px;
+  --workspace-toolbar-gap: 0px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* The expanded section is at most one shell viewport tall: once the shell has
+   scrolled the navigation away, the toolbar sits at the top and the list below
+   it scrolls on its own. A section that fits leaves the shell nothing to scroll.
+   \`flex: none\` keeps the size; the parent column has no definite height, so a
+   percentage flex basis would size it to content. */
+.ws_d28b59:not(.rail) {
+  flex: none;
+  max-height: 100cqh;
+}
+
+/* Search keeps the full viewport height, so few or no results do not shorten the
+   section and pull the navigation back under a toolbar already at the top. */
+.ws_d28b59:not(.rail):has(.searchExpanded) {
+  height: 100cqh;
+}
+
+.ws_1639b9 {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* The action cluster animates its width and the search pill rounds its corners,
+ * so both clip an outer ring; these controls keep theirs inside instead. */
+.ws_1639b9:focus-visible,
+.ws_d04b48:focus-visible,
+.ws_fac5e5:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .ws_1639b9:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* View-options dropdown card: labels are short, so a content-sized card reads
+   cramped and its width shifts with the locale \u2014 hold a stable floor. */
+.ws_550015 {
+  min-width: 200px;
+}
+
+/* Section header: title, an inline search control, and the two trailing
+   actions. Expanding search collapses the action cluster and takes its room. */
+.ws_3eb83a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: var(--workspace-toolbar-height);
+  padding-left: var(--dsh-sidebar-row-padding);
+  margin-bottom: var(--workspace-toolbar-gap);
+  box-sizing: border-box;
+  border-radius: var(--dsw-radius-md);
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.ws_d28b59:not(.rail) .ws_3eb83a.ws_ebf2af {
+  transition:
+    margin-right 180ms var(--ds-ease-in-out),
+    padding-inline 180ms var(--ds-ease-in-out),
+    gap 180ms var(--ds-ease-in-out);
+}
+
+.ws_d28b59:not(.rail) .ws_3eb83a:not(:has(.searchExpanded)) {
+  margin-right: -4px;
+  padding-right: 1px;
+}
+
+.ws_2b7587 {
+  position: relative;
+  left: -1px;
+  flex: none;
+  max-width: 45%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 20px;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    max-width 180ms var(--ds-ease-in-out),
+    margin-right 180ms var(--ds-ease-in-out),
+    opacity 120ms var(--ds-ease-in-out),
+    transform 180ms var(--ds-ease-in-out),
+    visibility 0s linear;
+}
+
+.ws_6b7341 {
+  max-width: 0;
+  margin-right: -4px;
+  opacity: 0;
+  transform: translateX(-4px);
+  visibility: hidden;
+  transition-delay: 0s, 0s, 0s, 0s, 180ms;
+}
+
+.ws_a97b32 {
+  flex: 1;
+  max-width: 28px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  padding-left: 0;
+  box-sizing: border-box;
+  transition:
+    max-width 180ms var(--ds-ease-in-out),
+    padding-left 180ms var(--ds-ease-in-out);
+}
+
+.ws_0f4c68 {
+  max-width: 100%;
+  padding-left: 0;
+}
+
+.ws_462115 {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 60px;
+  opacity: 1;
+  overflow: hidden;
+  visibility: visible;
+  transition:
+    max-width 180ms var(--ds-ease-in-out),
+    opacity 120ms var(--ds-ease-in-out),
+    transform 180ms var(--ds-ease-in-out),
+    visibility 0s linear;
+}
+
+.ws_16155e {
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(4px);
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s, 0s, 0s, 180ms;
+}
+
+/* Inline search always fills the room between the title and trailing actions;
+   it grows farther right when the action cluster collapses. */
+.ws_559bfe {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  cursor: text;
+  color: var(--dsw-alias-label-secondary);
+  overflow: hidden;
+  transition:
+    width 180ms var(--ds-ease-in-out),
+    padding 180ms var(--ds-ease-in-out),
+    border-color 180ms var(--ds-ease-in-out),
+    background-color 180ms var(--ds-ease-in-out);
+}
+
+.ws_d28b59:not(.rail) .ws_3eb83a:has(.searchExpanded) {
+  margin-right: 0;
+  padding-inline: calc(var(--dsh-sidebar-paint-inset) + 1px);
+  gap: 0;
+}
+
+.ws_3eb83a .ws_a6373e.ws_6b7341 {
+  margin-right: 0;
+}
+
+.ws_2579ab {
+  width: 100%;
+  height: 32px;
+  margin-inline: 0;
+  padding: 0 4px 0 0;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.ws_d04b48 {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+}
+
+.ws_2579ab .ws_d04b48 {
+  width: 28px;
+  height: 32px;
+}
+
+@media (hover: hover) {
+  .ws_d04b48:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+
+  .ws_2579ab .ws_d04b48:hover {
+    background: transparent;
+  }
+}
+
+.ws_434abf {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-primary);
+  transition: opacity 120ms var(--ds-ease-in-out);
+}
+
+.ws_2579ab .ws_434abf {
+  margin-left: -2px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ws_434abf::placeholder {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.ws_fac5e5 {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--dsw-alias-label-secondary);
+}
+
+@media (hover: hover) {
+  .ws_fac5e5:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* Rail variant (own .ws_6a25bd class from the wide owner prop \u2014 the region never
+   reads the shell's class names): the two icon controls stack as 36x36
+   circles matching the shell's rail rhythm. Both use the rail's shared base
+   left anchor so the outer shell can translate the whole region uniformly. */
+.ws_6a25bd .ws_3eb83a {
+  gap: 0;
+  padding-left: 0;
+  margin-bottom: 12px;
+  justify-content: flex-start;
+}
+
+.ws_6a25bd .ws_462115 {
+  max-width: none;
+}
+
+.ws_6a25bd .ws_1639b9 {
+  width: 36px;
+  height: 36px;
+  /* Rail hovers share the shell rail's 12px rounding. */
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-primary);
+}
+
+.ws_6a25bd .ws_559bfe {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0 0 12px;
+  gap: 0;
+  /* The collapsed search frame clips its button's hover, so it must carry the
+     rail's 12px rounding itself. */
+  border-radius: var(--dsw-radius-md);
+  border-color: transparent;
+  background: transparent;
+}
+
+.ws_6a25bd .ws_d04b48 {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-primary);
+}
+
+@media (hover: hover) {
+  .ws_6a25bd .ws_d04b48:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* List seat: always mounted so the shell foot never moves. */
+.ws_6909f2 {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+/* Expanded, the seat is the section's own vertical scroller below the toolbar;
+   its rows keep their natural height. The left margin and padding keep 4px of
+   unclipped room for insertion markers. On the right, the seat reaches 2px from
+   the sidebar edge, where its scrollbar sits, and its padding returns rows to the
+   sidebar's inline padding. */
+.ws_d28b59:not(.rail) .ws_6909f2 {
+  display: block;
+  margin-left: -4px;
+  margin-right: calc(2px - var(--dsh-sidebar-inline-padding));
+  padding-left: 4px;
+  padding-right: calc(var(--dsh-sidebar-inline-padding) - var(--dsh-scrollbar-width) - 2px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+/* While the sidebar viewport can still scroll down, the seat does not take user
+   scrolling, so touch and native scrolling move the navigation away first. */
+@container scroll-state(scrollable: bottom) {
+  .ws_d28b59:not(.rail) .ws_6909f2 {
+    overflow-y: hidden;
+  }
+}
+
+/* Positions the top insertion marker and the exit overlay of animated rows. */
+.ws_407537 {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Wide-only content fades back in on expand remount (mirrors the shell). */
+.ws_a6373e {
+  animation: wide-in 200ms var(--ds-ease-in-out);
+}
+
+@keyframes wide-in {
+  from { opacity: 0; }
+}
+
+/* Rows keep their natural height inside the list seat's scroller. */
+.ws_b7c9fc {
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
+  /* Clears the shell's bottom fade at the end of the list. */
+  padding-bottom: 16px;
+}
+
+.ws_df54ff > * + *,
+.ws_bf46f4 > [role='treeitem'] + [role='treeitem'],
+.ws_fd513a > * + * {
+  margin-top: 2px;
+}
+
+.ws_b0d482 {
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* Pending content search: skeleton rows on searchResultRow metrics \u2014 a round
+   leading glyph beside a title bar and a wider snippet bar, breathing through
+   opacity (same pulse as the input-trigger menu skeleton). */
+.ws_27af9c {
+  display: flex;
+  /* Top alignment lines the 16px dot up with the equally tall title bar;
+     the paddings center the 35px content in the 48px row. */
+  align-items: flex-start;
+  gap: var(--dsh-sidebar-label-gap);
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 6px var(--dsh-sidebar-row-padding) 7px;
+}
+
+.ws_596d3a {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.ws_8025fc {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ws_596d3a,
+.ws_bf21c6 {
+  background: var(--dsw-alias-bg-skeleton);
+  animation: search-skeleton 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
+}
+
+.ws_bf21c6 {
+  width: 65%;
+  height: 16px;
+  border-radius: var(--dsw-radius-xs);
+}
+
+.ws_d5d99a {
+  width: 90%;
+  height: 13px;
+}
+
+@keyframes search-skeleton {
+  0% { opacity: 1; }
+  40% { opacity: 0.6; }
+  80%, 100% { opacity: 1; }
+}
+
+/* One workspace section: header row + a compact expanded session run. */
+.ws_fd513a {
+  position: relative;
+}
+
+.ws_fd513a + .ws_fd513a {
+  margin-top: 4px;
+}
+
+.ws_c9830f,
+.ws_1a2025::before,
+.ws_41cc81::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background:
+    linear-gradient(
+      55deg,
+      transparent calc(50% - 1px),
+      var(--dsw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ) 0 0 / 5px 7px no-repeat,
+    linear-gradient(
+      125deg,
+      transparent calc(50% - 1px),
+      var(--dsw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ) 0 5px / 5px 7px no-repeat,
+    linear-gradient(
+      var(--dsw-alias-state-business-primary) 0 0
+    ) 4px 5px / calc(100% - 4px) 2px no-repeat;
+  pointer-events: none;
+}
+
+/* The first insertion boundary keeps the same -8px coordinate as every
+   Workspace boundary, but lives outside the scrolling clip. */
+.ws_c9830f {
+  top: -8px;
+}
+
+.ws_8aa04a > .ws_1a2025:first-child::before {
+  display: none;
+}
+
+.ws_1a2025::before {
+  top: -8px;
+}
+
+.ws_41cc81::after {
+  bottom: -8px;
+}
+
+.ws_e4b0cc {
+  width: 100%;
+  height: 28px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  padding: 0 var(--dsh-sidebar-row-padding) 0 calc(var(--dsh-sidebar-row-padding) + 16px + var(--dsh-sidebar-label-gap) + var(--dsh-workspace-indent, 0px));
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.ws_fd513a > .ws_e4b0cc {
+  margin-top: 0;
+}
+
+@media (hover: hover) {
+  .ws_e4b0cc:hover {
+    background: transparent;
+    color: var(--dsw-alias-label-secondary);
+  }
+}
+
+.ws_6762c7 {
+  padding: 16px 12px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+
+.ws_c030d8 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 80px;
+  padding: 0 12px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.ws_c030d8 > svg {
+  margin-bottom: 4px;
+  color: var(--dsw-alias-label-caption);
+}
+
+.ws_bd807f {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-link);
+}
+
+/* Rename dialog form (same figma dialog family as the create modals). */
+.ws_5b6612 {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 7px 14px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-lg);
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.ws_5b6612:disabled {
+  color: var(--dsw-alias-label-dimmed);
+}
+
+.ws_3acd95 {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.ws_c64346:not(:disabled) {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.ws_7e1973 {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* The stop-and-archive dialog's list of work that will be stopped. */
+.ws_18ca20 {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.ws_18ca20 li {
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .ws_434abf,
+  .ws_5b6612 {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws_a6373e {
+    animation: none;
+  }
+
+  .ws_596d3a,
+  .ws_bf21c6 {
+    animation: none;
+  }
+
+  .ws_d28b59:not(.rail) .ws_3eb83a.ws_ebf2af,
+  .ws_559bfe,
+  .ws_2b7587,
+  .ws_a97b32,
+  .ws_434abf,
+  .ws_462115 {
+    transition: none;
+  }
 }
 `;
 }
