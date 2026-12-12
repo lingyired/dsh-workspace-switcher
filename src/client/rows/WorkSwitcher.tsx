@@ -362,25 +362,21 @@ export function WorkSwitcher({
               <span className={css.tileName}>{tile.title}</span>
               <span className={css.tileMeta}>
                 {tile.running && <span className={css.tileSpinner} role="img" aria-label={t('status.running')} />}
-                <span className={css.tileCount}>{tile.count}</span> {t('section.sessions')}
-              </span>
-            </span>
-            {(tile.unreadFailed || tile.unreadDone || tile.pending) && (
-              <span className={css.tileBadges}>
-                {tile.unreadFailed && (
-                  <span className={clsx(css.statusDot, css.dotFailed)} role="img"
-                    aria-label={t('status.failed')} title={t('status.failed')} />
+                {tile.pending && (
+                  <span className={clsx(css.statusDot, css.dotPending)} role="img"
+                    aria-label={t('section.needsYou')} title={t('section.needsYou')} />
                 )}
                 {tile.unreadDone && (
                   <span className={clsx(css.statusDot, css.dotDone)} role="img"
                     aria-label={t('status.unread')} title={t('status.unread')} />
                 )}
-                {tile.pending && (
-                  <span className={clsx(css.statusDot, css.dotPending)} role="img"
-                    aria-label={t('section.needsYou')} title={t('section.needsYou')} />
+                {tile.unreadFailed && (
+                  <span className={clsx(css.statusDot, css.dotFailed)} role="img"
+                    aria-label={t('status.failed')} title={t('status.failed')} />
                 )}
+                <span className={css.tileCount}>{tile.count}</span> {t('section.sessions')}
               </span>
-            )}
+            </span>
             <button
               type="button"
               className={css.tileAdd}

@@ -4664,39 +4664,37 @@ function WorkSwitcher2({
               /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileName, children: tile.title }),
               /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileMeta, children: [
                 tile.running && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileSpinner, role: "img", "aria-label": t("status.running") }),
+                tile.pending && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  "span",
+                  {
+                    className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotPending),
+                    role: "img",
+                    "aria-label": t("section.needsYou"),
+                    title: t("section.needsYou")
+                  }
+                ),
+                tile.unreadDone && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  "span",
+                  {
+                    className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotDone),
+                    role: "img",
+                    "aria-label": t("status.unread"),
+                    title: t("status.unread")
+                  }
+                ),
+                tile.unreadFailed && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  "span",
+                  {
+                    className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotFailed),
+                    role: "img",
+                    "aria-label": t("status.failed"),
+                    title: t("status.failed")
+                  }
+                ),
                 /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: WorkSwitcher_default.tileCount, children: tile.count }),
                 " ",
                 t("section.sessions")
               ] })
-            ] }),
-            (tile.unreadFailed || tile.unreadDone || tile.pending) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileBadges, children: [
-              tile.unreadFailed && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-                "span",
-                {
-                  className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotFailed),
-                  role: "img",
-                  "aria-label": t("status.failed"),
-                  title: t("status.failed")
-                }
-              ),
-              tile.unreadDone && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-                "span",
-                {
-                  className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotDone),
-                  role: "img",
-                  "aria-label": t("status.unread"),
-                  title: t("status.unread")
-                }
-              ),
-              tile.pending && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-                "span",
-                {
-                  className: clsx_default(WorkSwitcher_default.statusDot, WorkSwitcher_default.dotPending),
-                  role: "img",
-                  "aria-label": t("section.needsYou"),
-                  title: t("section.needsYou")
-                }
-              )
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "button",
