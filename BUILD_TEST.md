@@ -3,7 +3,7 @@
 目标：基于**官方基线** `da0d984253`（release 0.2.3-alpha.4）构建桌面 App，并装入插件
 `dsh-workspace-switcher`（分支 `plugin-native`），验证「官方 ui-workspace 保持原样 + 插件提供全部功能；禁用插件回官方」。
 
-插件仓库：https://github.com/lingyired/dsh-workspace-switcher （当前 private）
+插件仓库：https://github.com/lingyired/dsh-workspace-switcher （已转 public，构建机可直接拉取）
 - 用分支 `plugin-native`（纯插件迁移版）。建议用**具体 commit SHA** pin，保证可复现。
 
 ## 1. 检出基线
@@ -21,7 +21,7 @@ git checkout da0d984253
   - id: dsh-workspace-switcher
     name: dsh-workspace-switcher
   ```
-- 私有仓库鉴权：CI/构建机需能拉私有仓库——配 `GH_TOKEN`/PAT（带 repo 读权限）或用 `git config` 凭据；或先把插件仓库转 public。
+- 仓库已 public，无需额外鉴权。
 
 ## 3. 安装 + 构建 + 打包
 ```
