@@ -32,6 +32,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
 export interface Decoration {
   color?: string | null
   icon?: string | null
+  issue?: number | null
 }
 
 /** Full decorations document served by the Host half. */
@@ -94,4 +95,13 @@ export async function fetchIssues(workspaceId: string): Promise<{ status: string
  */
 export async function fetchIssue(workspaceId: string, number: number): Promise<{ status: string; issue?: IssueView & { body?: string; author?: string; state?: string; createdAt?: string }; message?: string }> {
   return await getJson(`/issue?workspaceId=${encodeURIComponent(workspaceId)}&number=${number}`)
+}
+
+/**
+ * Persist one session's bound GitHub issue number (or clear it).
+ * @param sessionId - target session id.
+ * @param issue - issue number, or null to clear.
+ */
+export async function putSessionIssue(sessionId: string, issue: number | null): Promise<void> {
+  await postJson('/sessions', { sessionId, issue })
 }

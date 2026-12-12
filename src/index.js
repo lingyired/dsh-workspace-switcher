@@ -284,7 +284,12 @@ export function apply(ctx, config = {}) {
               else delete current.icon
             }
           }
-          if (current.color === undefined && current.icon === undefined) delete doc[bucket][id]
+          if (bucket === 'sessions' && has('issue')) {
+            if (body.issue === null || body.issue === '' || body.issue === 0) delete current.issue
+            else if (typeof body.issue === 'number' && Number.isFinite(body.issue) && body.issue > 0) current.issue = body.issue
+          }
+          const empty = current.color === undefined && current.icon === undefined && current.issue === undefined
+          if (empty) delete doc[bucket][id]
           else doc[bucket][id] = current
           store.set(doc)
           sendJson(res, 200, { workspaces: doc.workspaces, sessions: doc.sessions, favorites: doc.favorites, settings: doc.settings, storage: store.status })

@@ -112,6 +112,9 @@ async function fetchIssues(workspaceId) {
 async function fetchIssue(workspaceId, number) {
   return await getJson(`/issue?workspaceId=${encodeURIComponent(workspaceId)}&number=${number}`);
 }
+async function putSessionIssue(sessionId, issue) {
+  await postJson("/sessions", { sessionId, issue });
+}
 
 // src/client/plugin-decorations.ts
 var state = { workspaces: {}, sessions: {} };
@@ -152,6 +155,14 @@ async function saveSessionDecoration(sessionId, patch) {
   emit();
   try {
     await putSessionDecoration(sessionId, patch);
+  } catch {
+  }
+}
+async function saveSessionIssue(sessionId, issue) {
+  state = { ...state, sessions: { ...state.sessions, [sessionId]: { ...state.sessions[sessionId], issue } } };
+  emit();
+  try {
+    await putSessionIssue(sessionId, issue);
   } catch {
   }
 }
@@ -5578,7 +5589,7 @@ function readLastSessionMap() {
 function SwitcherSection(props) {
   const list = props.useSessions((state3) => state3);
   const storedWorkspaces = props.useWorkspaces((state3) => state3.items);
-  const sessionIssues = props.useWorkspaces((state3) => state3.sessionIssues ?? {});
+  const officialSessionIssues = props.useWorkspaces((state3) => state3.sessionIssues ?? {});
   const officialSessionAppearance = props.useWorkspaces((state3) => state3.sessionAppearance ?? {});
   const decos = (0, import_react7.useSyncExternalStore)(subscribeDecorations, getDecorations, getDecorations);
   (0, import_react7.useEffect)(() => {
@@ -5589,6 +5600,14 @@ function SwitcherSection(props) {
     for (const [id, decor] of Object.entries(decos.sessions)) out[id] = { ...out[id], ...decor };
     return out;
   }, [officialSessionAppearance, decos]);
+  const sessionIssues = (0, import_react7.useMemo)(() => {
+    const out = { ...officialSessionIssues };
+    for (const [id, decor] of Object.entries(decos.sessions)) {
+      if (typeof decor.issue === "number" && decor.issue > 0) out[id] = decor.issue;
+      else if (decor.issue === null) delete out[id];
+    }
+    return out;
+  }, [officialSessionIssues, decos]);
   const pinnedSessionIds = props.useWorkspaces((state3) => state3.pinnedSessionIds);
   const archivedSessionIds = props.useWorkspaces((state3) => state3.archivedSessionIds);
   const activeWorkspaceKey = props.useStore((state3) => state3.activeWorkspaceKey ?? ALL_WORKSPACES_KEY);
@@ -5874,10 +5893,10 @@ function apply(ctx) {
       issuesPinOffLabel: tSwitcher("pinIssuesOff"),
       listIssues: (workspaceId) => fetchIssues(workspaceId),
       getIssue: (workspaceId, number) => fetchIssue(workspaceId, number),
-      bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue?.(sessionId, issue) ?? Promise.resolve(),
+      bindSessionIssue: (sessionId, issue) => saveSessionIssue(String(sessionId), issue),
       newSessionForIssue: (workspaceId, issue) => {
         void uiWorkspace.openWorkspace(workspaceId, (sessionId) => {
-          void workspaces.setSessionIssue?.(sessionId, issue);
+          void saveSessionIssue(String(sessionId), issue);
         }, { prompt: t("issues.prompt", { n: issue }) });
       },
       openExternal: (url) => {
@@ -5901,7 +5920,7 @@ function apply(ctx) {
     startSession: (workspaceId, options) => uiWorkspace.startSession(workspaceId, options),
     open: (sessionId) => uiWorkspace.openSession(sessionId),
     listIssues: (workspaceId) => fetchIssues(workspaceId),
-    bindSessionIssue: (sessionId, issue) => workspaces.setSessionIssue?.(sessionId, issue) ?? Promise.resolve(),
+    bindSessionIssue: (sessionId, issue) => saveSessionIssue(String(sessionId), issue),
     openIssuesPanel,
     setWorkspaceIcon: (workspaceId, icon) => saveWorkspaceDecoration(String(workspaceId), { icon }),
     setWorkspaceColor: (workspaceId, color) => saveWorkspaceDecoration(String(workspaceId), { color }),

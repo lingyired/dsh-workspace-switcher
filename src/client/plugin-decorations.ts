@@ -6,7 +6,7 @@
  */
 import {
   type DecorationsDocument, type Decoration,
-  fetchDecorations, putWorkspaceDecoration, putSessionDecoration,
+  fetchDecorations, putWorkspaceDecoration, putSessionDecoration, putSessionIssue,
 } from './plugin-routes.ts'
 
 let state: DecorationsDocument = { workspaces: {}, sessions: {} }
@@ -69,4 +69,15 @@ export async function saveSessionDecoration(sessionId: string, patch: Decoration
   state = { ...state, sessions: { ...state.sessions, [sessionId]: { ...state.sessions[sessionId], ...patch } } }
   emit()
   try { await putSessionDecoration(sessionId, patch) } catch { /* best-effort */ }
+}
+
+/**
+ * Optimistically bind/clear a session's GitHub issue and persist it.
+ * @param sessionId - target session id.
+ * @param issue - issue number, or null to clear.
+ */
+export async function saveSessionIssue(sessionId: string, issue: number | null): Promise<void> {
+  state = { ...state, sessions: { ...state.sessions, [sessionId]: { ...state.sessions[sessionId], issue } } }
+  emit()
+  try { await putSessionIssue(sessionId, issue) } catch { /* best-effort */ }
 }

@@ -24,7 +24,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { workspaceDisplayTitle } from './default-workspace.ts'
 import { getSectionSettings, subscribeSectionSettings } from './settings.ts'
-import { getDecorations, subscribeDecorations, loadDecorations, saveWorkspaceDecoration, saveSessionDecoration } from './plugin-decorations.ts'
+import { getDecorations, subscribeDecorations, loadDecorations, saveWorkspaceDecoration, saveSessionDecoration, saveSessionIssue } from './plugin-decorations.ts'
 import { fetchIssues, fetchIssue } from './plugin-routes.ts'
 import { SwitcherSettingsSection } from './SwitcherSettingsSection.tsx'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
@@ -93,7 +93,7 @@ function readLastSessionMap(): Record<string, string> {
 function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): ReactNode {
   const list = props.useSessions(state => state)
   const storedWorkspaces = props.useWorkspaces(state => state.items)
-  const sessionIssues = props.useWorkspaces(state => state.sessionIssues ?? {})
+  const officialSessionIssues = props.useWorkspaces(state => state.sessionIssues ?? {})
   const officialSessionAppearance = props.useWorkspaces(state => state.sessionAppearance ?? {})
   const decos = useSyncExternalStore(subscribeDecorations, getDecorations, getDecorations)
   useEffect(() => { void loadDecorations() }, [])
@@ -102,6 +102,14 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     for (const [id, decor] of Object.entries(decos.sessions)) out[id] = { ...(out[id] as Record<string, unknown> | undefined), ...decor }
     return out
   }, [officialSessionAppearance, decos])
+  const sessionIssues = useMemo(() => {
+    const out: Record<string, number> = { ...(officialSessionIssues as Record<string, number>) }
+    for (const [id, decor] of Object.entries(decos.sessions)) {
+      if (typeof decor.issue === 'number' && decor.issue > 0) out[id] = decor.issue
+      else if (decor.issue === null) delete out[id]
+    }
+    return out
+  }, [officialSessionIssues, decos])
   const pinnedSessionIds = props.useWorkspaces(state => state.pinnedSessionIds)
   const archivedSessionIds = props.useWorkspaces(state => state.archivedSessionIds)
   const activeWorkspaceKey = props.useStore(state => state.activeWorkspaceKey ?? ALL_WORKSPACES_KEY)
@@ -418,11 +426,10 @@ export function apply(ctx: any): void {
       issuesPinOffLabel: tSwitcher('pinIssuesOff'),
       listIssues: (workspaceId: WorkspaceId) => fetchIssues(workspaceId),
       getIssue: (workspaceId: WorkspaceId, number: number) => fetchIssue(workspaceId, number),
-      bindSessionIssue: (sessionId: SessionId, issue: number | null) =>
-        workspaces.setSessionIssue?.(sessionId, issue) ?? Promise.resolve(),
+      bindSessionIssue: (sessionId: SessionId, issue: number | null) => saveSessionIssue(String(sessionId), issue),
       newSessionForIssue: (workspaceId: WorkspaceId, issue: number) => {
         void uiWorkspace.openWorkspace(workspaceId, (sessionId: SessionId) => {
-          void workspaces.setSessionIssue?.(sessionId, issue)
+          void saveSessionIssue(String(sessionId), issue)
         }, { prompt: t('issues.prompt', { n: issue }) })
       },
       openExternal: (url: string) => { window.open(url, '_blank', 'noopener') },
@@ -445,8 +452,7 @@ export function apply(ctx: any): void {
       uiWorkspace.startSession(workspaceId, options),
     open: (sessionId: SessionId) => uiWorkspace.openSession(sessionId),
     listIssues: (workspaceId: WorkspaceId) => fetchIssues(workspaceId),
-    bindSessionIssue: (sessionId: SessionId, issue: number | null) =>
-      workspaces.setSessionIssue?.(sessionId, issue) ?? Promise.resolve(),
+    bindSessionIssue: (sessionId: SessionId, issue: number | null) => saveSessionIssue(String(sessionId), issue),
     openIssuesPanel,
     setWorkspaceIcon: (workspaceId: WorkspaceId, icon: string | null) =>
       saveWorkspaceDecoration(String(workspaceId), { icon }),
