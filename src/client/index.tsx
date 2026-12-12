@@ -24,6 +24,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { workspaceDisplayTitle } from './default-workspace.ts'
 import { getSectionSettings, subscribeSectionSettings } from './settings.ts'
+import { getDecorations, subscribeDecorations, loadDecorations, saveWorkspaceDecoration, saveSessionDecoration } from './plugin-decorations.ts'
 import { SwitcherSettingsSection } from './SwitcherSettingsSection.tsx'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -92,7 +93,14 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
   const list = props.useSessions(state => state)
   const storedWorkspaces = props.useWorkspaces(state => state.items)
   const sessionIssues = props.useWorkspaces(state => state.sessionIssues ?? {})
-  const sessionAppearance = props.useWorkspaces(state => state.sessionAppearance ?? {})
+  const officialSessionAppearance = props.useWorkspaces(state => state.sessionAppearance ?? {})
+  const decos = useSyncExternalStore(subscribeDecorations, getDecorations, getDecorations)
+  useEffect(() => { void loadDecorations() }, [])
+  const sessionAppearance = useMemo(() => {
+    const out: Record<string, unknown> = { ...(officialSessionAppearance as Record<string, unknown>) }
+    for (const [id, decor] of Object.entries(decos.sessions)) out[id] = { ...(out[id] as Record<string, unknown> | undefined), ...decor }
+    return out
+  }, [officialSessionAppearance, decos])
   const pinnedSessionIds = props.useWorkspaces(state => state.pinnedSessionIds)
   const archivedSessionIds = props.useWorkspaces(state => state.archivedSessionIds)
   const activeWorkspaceKey = props.useStore(state => state.activeWorkspaceKey ?? ALL_WORKSPACES_KEY)
@@ -100,11 +108,16 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
   const home = props.useHostInfo(info => info.home)
   const defaultWorkspaceName = props.t('workspace.defaultName')
   const workspaces = useMemo(
-    () => storedWorkspaces.map((workspace: WorkspaceView) => ({
-      ...workspace,
-      title: workspaceDisplayTitle(workspace.title, defaultWorkspaceName),
-    })),
-    [storedWorkspaces, defaultWorkspaceName],
+    () => storedWorkspaces.map((workspace: WorkspaceView) => {
+      const decor = decos.workspaces[String(workspace.workspaceId)]
+      return {
+        ...workspace,
+        title: workspaceDisplayTitle(workspace.title, defaultWorkspaceName),
+        ...(decor?.color !== undefined ? { color: decor.color } : {}),
+        ...(decor?.icon !== undefined ? { icon: decor.icon } : {}),
+      }
+    }),
+    [storedWorkspaces, defaultWorkspaceName, decos],
   )
   const rowState = useMemo<SessionRowState>(
     () => ({ pinnedSessionIds, archivedSessionIds, archivedFilter }),
@@ -188,7 +201,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
           key={appearanceRequest.sessionId}
           request={appearanceRequest}
           settle={props.settleSessionAppearance}
-          save={props.setSessionAppearance}
+          save={(sessionId, appearance) => saveSessionDecoration(String(sessionId), appearance as { color?: string | null; icon?: string | null })}
           t={props.t}
         />
       )}
@@ -202,11 +215,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
             icon={target?.icon}
             settle={() => { setWorkspaceAppearanceRequest(null) }}
             save={async (patch) => {
-              const id = wsAppearance.workspaceId as WorkspaceId
-              const work: Promise<void>[] = []
-              if (patch.color !== undefined) work.push(props.setWorkspaceColor?.(id, patch.color) ?? Promise.resolve())
-              if (patch.icon !== undefined) work.push(props.setWorkspaceIcon?.(id, patch.icon) ?? Promise.resolve())
-              await Promise.all(work)
+              await saveWorkspaceDecoration(String(wsAppearance.workspaceId), patch as { color?: string | null; icon?: string | null })
             }}
             t={props.t}
           />

@@ -76,6 +76,80 @@ function updateSectionSettings(patch) {
   for (const listener of listeners) listener();
 }
 
+// src/client/plugin-routes.ts
+var ROUTE_PREFIX = "/plugins/dsh-workspace-switcher";
+async function getJson(path) {
+  const response = await fetch(`${ROUTE_PREFIX}${path}`, {
+    credentials: "same-origin",
+    headers: { accept: "application/json" }
+  });
+  if (!response.ok) throw new Error(`GET ${path} -> ${response.status}`);
+  return await response.json();
+}
+async function postJson(path, body) {
+  const response = await fetch(`${ROUTE_PREFIX}${path}`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) throw new Error(`POST ${path} -> ${response.status}`);
+  return await response.json();
+}
+async function fetchDecorations() {
+  const doc = await getJson("/decorations");
+  return { workspaces: doc.workspaces ?? {}, sessions: doc.sessions ?? {} };
+}
+async function putWorkspaceDecoration(workspaceId, patch) {
+  await postJson("/workspaces", { workspaceId, ...patch });
+}
+async function putSessionDecoration(sessionId, patch) {
+  await postJson("/sessions", { sessionId, ...patch });
+}
+
+// src/client/plugin-decorations.ts
+var state = { workspaces: {}, sessions: {} };
+var listeners2 = /* @__PURE__ */ new Set();
+var loadStarted = false;
+function emit() {
+  for (const listener of listeners2) listener();
+}
+function getDecorations() {
+  return state;
+}
+function subscribeDecorations(listener) {
+  listeners2.add(listener);
+  return () => {
+    listeners2.delete(listener);
+  };
+}
+async function loadDecorations() {
+  if (loadStarted) return;
+  loadStarted = true;
+  try {
+    state = await fetchDecorations();
+    emit();
+  } catch {
+    loadStarted = false;
+  }
+}
+async function saveWorkspaceDecoration(workspaceId, patch) {
+  state = { ...state, workspaces: { ...state.workspaces, [workspaceId]: { ...state.workspaces[workspaceId], ...patch } } };
+  emit();
+  try {
+    await putWorkspaceDecoration(workspaceId, patch);
+  } catch {
+  }
+}
+async function saveSessionDecoration(sessionId, patch) {
+  state = { ...state, sessions: { ...state.sessions, [sessionId]: { ...state.sessions[sessionId], ...patch } } };
+  emit();
+  try {
+    await putSessionDecoration(sessionId, patch);
+  } catch {
+  }
+}
+
 // src/client/SwitcherSettingsSection.tsx
 var import_react = require("react");
 var import_jsx_runtime = require("react/jsx-runtime");
@@ -174,8 +248,8 @@ function projectedString(values, key) {
   const value = Reflect.get(values, key);
   return typeof value === "string" ? value : void 0;
 }
-function selectSessionDirectory(state2, sessionId) {
-  return projectedString(state2.projectionsBySession[sessionId]?.values, "workingDirectory") ?? projectedString(state2.byId[sessionId]?.projectionValues, "workingDirectory") ?? state2.byId[sessionId]?.cwd;
+function selectSessionDirectory(state3, sessionId) {
+  return projectedString(state3.projectionsBySession[sessionId]?.values, "workingDirectory") ?? projectedString(state3.byId[sessionId]?.projectionValues, "workingDirectory") ?? state3.byId[sessionId]?.cwd;
 }
 
 // ../deepseek-harness/.agents/worktrees/sidebar-workspace-sections/.agents/worktrees/workspace-switcher-v2/node_modules/.pnpm/fuzzysort@4.0.2/node_modules/fuzzysort/fuzzysort.js
@@ -1245,42 +1319,42 @@ function load2() {
     return { byAccount: {} };
   }
 }
-var state = load2();
-var listeners2 = /* @__PURE__ */ new Set();
+var state2 = load2();
+var listeners3 = /* @__PURE__ */ new Set();
 function getOrderState() {
-  return state;
+  return state2;
 }
 function subscribeOrder(listener) {
-  listeners2.add(listener);
-  return () => {
-    listeners2.delete(listener);
-  };
-}
-function setAccountOrder(accountKey, order) {
-  state = { byAccount: { ...state.byAccount, [accountKey]: [...order] } };
-  try {
-    globalThis.localStorage?.setItem(ORDER_KEY, JSON.stringify(state));
-  } catch {
-  }
-  for (const listener of listeners2) listener();
-}
-
-// src/client/workspace-appearance-request.ts
-var request = null;
-var listeners3 = /* @__PURE__ */ new Set();
-function getWorkspaceAppearanceRequest() {
-  return request;
-}
-function subscribeWorkspaceAppearanceRequest(listener) {
   listeners3.add(listener);
   return () => {
     listeners3.delete(listener);
   };
 }
+function setAccountOrder(accountKey, order) {
+  state2 = { byAccount: { ...state2.byAccount, [accountKey]: [...order] } };
+  try {
+    globalThis.localStorage?.setItem(ORDER_KEY, JSON.stringify(state2));
+  } catch {
+  }
+  for (const listener of listeners3) listener();
+}
+
+// src/client/workspace-appearance-request.ts
+var request = null;
+var listeners4 = /* @__PURE__ */ new Set();
+function getWorkspaceAppearanceRequest() {
+  return request;
+}
+function subscribeWorkspaceAppearanceRequest(listener) {
+  listeners4.add(listener);
+  return () => {
+    listeners4.delete(listener);
+  };
+}
 function setWorkspaceAppearanceRequest(next) {
   if (request === next) return;
   request = next;
-  for (const listener of listeners3) listener();
+  for (const listener of listeners4) listener();
 }
 
 // src/client/rows/Rows.tsx
@@ -4539,7 +4613,7 @@ function WorkSwitcher2({
   renderFactorySlot,
   t
 }) {
-  const statuses = useSessionStatus((state2) => state2);
+  const statuses = useSessionStatus((state3) => state3);
   const { getTriggerProps } = useContextMenu();
   const [tilesExpanded, setTilesExpanded] = (0, import_react3.useState)(false);
   const iconTarget = (0, import_react3.useRef)(null);
@@ -5194,8 +5268,8 @@ function IssuesPanel2({
 }) {
   const { tab } = useTabInfo();
   const params = tab.navigation.params;
-  const items = useWorkspaces((state2) => state2.items);
-  const sessionIssues = useWorkspaces((state2) => state2.sessionIssues ?? {});
+  const items = useWorkspaces((state3) => state3.items);
+  const sessionIssues = useWorkspaces((state3) => state3.sessionIssues ?? {});
   const selectedKey = useSelectedWorkspaceKey((key) => key);
   const issuesPinned = useIssuesPinned((value) => value);
   const followedWorkspaceId = selectedKey !== void 0 && selectedKey !== ALL_WORKSPACES_KEY && items.some((workspace) => workspace.workspaceId === selectedKey) ? selectedKey : void 0;
@@ -5496,22 +5570,36 @@ function readLastSessionMap() {
   }
 }
 function SwitcherSection(props) {
-  const list = props.useSessions((state2) => state2);
-  const storedWorkspaces = props.useWorkspaces((state2) => state2.items);
-  const sessionIssues = props.useWorkspaces((state2) => state2.sessionIssues ?? {});
-  const sessionAppearance = props.useWorkspaces((state2) => state2.sessionAppearance ?? {});
-  const pinnedSessionIds = props.useWorkspaces((state2) => state2.pinnedSessionIds);
-  const archivedSessionIds = props.useWorkspaces((state2) => state2.archivedSessionIds);
-  const activeWorkspaceKey = props.useStore((state2) => state2.activeWorkspaceKey ?? ALL_WORKSPACES_KEY);
-  const archivedFilter = props.useStore((state2) => state2.archivedFilter ?? "default");
+  const list = props.useSessions((state3) => state3);
+  const storedWorkspaces = props.useWorkspaces((state3) => state3.items);
+  const sessionIssues = props.useWorkspaces((state3) => state3.sessionIssues ?? {});
+  const officialSessionAppearance = props.useWorkspaces((state3) => state3.sessionAppearance ?? {});
+  const decos = (0, import_react7.useSyncExternalStore)(subscribeDecorations, getDecorations, getDecorations);
+  (0, import_react7.useEffect)(() => {
+    void loadDecorations();
+  }, []);
+  const sessionAppearance = (0, import_react7.useMemo)(() => {
+    const out = { ...officialSessionAppearance };
+    for (const [id, decor] of Object.entries(decos.sessions)) out[id] = { ...out[id], ...decor };
+    return out;
+  }, [officialSessionAppearance, decos]);
+  const pinnedSessionIds = props.useWorkspaces((state3) => state3.pinnedSessionIds);
+  const archivedSessionIds = props.useWorkspaces((state3) => state3.archivedSessionIds);
+  const activeWorkspaceKey = props.useStore((state3) => state3.activeWorkspaceKey ?? ALL_WORKSPACES_KEY);
+  const archivedFilter = props.useStore((state3) => state3.archivedFilter ?? "default");
   const home = props.useHostInfo((info) => info.home);
   const defaultWorkspaceName = props.t("workspace.defaultName");
   const workspaces = (0, import_react7.useMemo)(
-    () => storedWorkspaces.map((workspace) => ({
-      ...workspace,
-      title: workspaceDisplayTitle(workspace.title, defaultWorkspaceName)
-    })),
-    [storedWorkspaces, defaultWorkspaceName]
+    () => storedWorkspaces.map((workspace) => {
+      const decor = decos.workspaces[String(workspace.workspaceId)];
+      return {
+        ...workspace,
+        title: workspaceDisplayTitle(workspace.title, defaultWorkspaceName),
+        ...decor?.color !== void 0 ? { color: decor.color } : {},
+        ...decor?.icon !== void 0 ? { icon: decor.icon } : {}
+      };
+    }),
+    [storedWorkspaces, defaultWorkspaceName, decos]
   );
   const rowState = (0, import_react7.useMemo)(
     () => ({ pinnedSessionIds, archivedSessionIds, archivedFilter }),
@@ -5592,7 +5680,7 @@ function SwitcherSection(props) {
       {
         request: appearanceRequest,
         settle: props.settleSessionAppearance,
-        save: props.setSessionAppearance,
+        save: (sessionId, appearance) => saveSessionDecoration(String(sessionId), appearance),
         t: props.t
       },
       appearanceRequest.sessionId
@@ -5610,11 +5698,7 @@ function SwitcherSection(props) {
             setWorkspaceAppearanceRequest(null);
           },
           save: async (patch) => {
-            const id = wsAppearance.workspaceId;
-            const work = [];
-            if (patch.color !== void 0) work.push(props.setWorkspaceColor?.(id, patch.color) ?? Promise.resolve());
-            if (patch.icon !== void 0) work.push(props.setWorkspaceIcon?.(id, patch.icon) ?? Promise.resolve());
-            await Promise.all(work);
+            await saveWorkspaceDecoration(String(wsAppearance.workspaceId), patch);
           },
           t: props.t
         }
