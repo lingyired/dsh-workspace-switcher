@@ -97,7 +97,7 @@
   flex-direction: column;
   gap: 1px;
   min-width: 0;
-  padding-right: 10px;
+  padding-right: 26px;
 }
 
 .tileName {
@@ -170,6 +170,32 @@
 
 .dotFailed {
   background: var(--dsw-alias-state-error-primary);
+}
+
+/* "+" on a Workspace card: start a new Session in that Workspace. */
+.tileAdd {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .tileAdd:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--dsw-alias-border-l3);
+    color: var(--dsw-alias-label-primary);
+  }
 }
 
 .more {

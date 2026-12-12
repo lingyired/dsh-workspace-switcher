@@ -13,7 +13,7 @@ import type {
 } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import {
-  IconFolderCloseRegular,
+  IconFolderCloseRegular, IconPlusOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
 import { ALL_WORKSPACES_KEY, FLAT_SESSION_ORDER_KEY } from '../stores.ts'
@@ -87,6 +87,8 @@ export interface WorkSwitcherProps {
   settings: SwitcherSectionSettings
   activeWorkspaceKey: string
   onSelectWorkspace: (key: string) => void
+  /** Start a new Session in the given Workspace. */
+  onNewSession: (workspaceId: WorkspaceId) => void
   onOpen: (id: SessionId) => void
   listIssues: (workspaceId: WorkspaceId) => Promise<WorkspaceIssuesValue>
   openIssuesPanel: (workspaceId: WorkspaceId, issueNumber?: number) => void
@@ -123,6 +125,7 @@ export function WorkSwitcher({
   settings,
   activeWorkspaceKey,
   onSelectWorkspace,
+  onNewSession,
   onOpen,
   setWorkspaceIcon,
   insertWorkspaceBefore,
@@ -379,6 +382,16 @@ export function WorkSwitcher({
                 )}
               </span>
             )}
+            <button
+              type="button"
+              className={css.tileAdd}
+              aria-label={t('actions.newSession')}
+              title={t('actions.newSession')}
+              onClick={(event) => { event.stopPropagation(); onNewSession(tile.workspaceId) }}
+              onKeyDown={(event) => { event.stopPropagation() }}
+            >
+              <IconPlusOutlineRegular size={14} />
+            </button>
           </div>
         ))}
       </div>

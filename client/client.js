@@ -1371,6 +1371,7 @@ var classMap = {
     "dotPending": "ws_f63730",
     "dotDone": "ws_45bf30",
     "dotFailed": "ws_ffe1a4",
+    "tileAdd": "ws_bc7964",
     "more": "ws_7b122e",
     "sections": "ws_3b26a5",
     "section": "ws_de203d",
@@ -2621,7 +2622,7 @@ function injectStyles() {
   flex-direction: column;
   gap: 1px;
   min-width: 0;
-  padding-right: 10px;
+  padding-right: 26px;
 }
 
 .ws_660375 {
@@ -2694,6 +2695,32 @@ function injectStyles() {
 
 .ws_ffe1a4 {
   background: var(--dsw-alias-state-error-primary);
+}
+
+/* "+" on a Workspace card: start a new Session in that Workspace. */
+.ws_bc7964 {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .ws_bc7964:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--dsw-alias-border-l3);
+    color: var(--dsw-alias-label-primary);
+  }
 }
 
 .ws_7b122e {
@@ -4381,6 +4408,7 @@ function WorkSwitcher2({
   settings,
   activeWorkspaceKey,
   onSelectWorkspace,
+  onNewSession,
   onOpen,
   setWorkspaceIcon,
   insertWorkspaceBefore,
@@ -4644,7 +4672,24 @@ function WorkSwitcher2({
                   title: t("section.needsYou")
                 }
               )
-            ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              "button",
+              {
+                type: "button",
+                className: WorkSwitcher_default.tileAdd,
+                "aria-label": t("actions.newSession"),
+                title: t("actions.newSession"),
+                onClick: (event) => {
+                  event.stopPropagation();
+                  onNewSession(tile.workspaceId);
+                },
+                onKeyDown: (event) => {
+                  event.stopPropagation();
+                },
+                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client3.IconPlusOutlineRegular, { size: 14 })
+              }
+            )
           ]
         },
         tile.key
@@ -5301,6 +5346,9 @@ function SwitcherSection(props) {
         settings: sectionSettings,
         activeWorkspaceKey,
         allSessionsLabel: props.allSessionsLabel ?? "",
+        onNewSession: (workspaceId) => {
+          props.startSession(workspaceId);
+        },
         onSelectWorkspace: handleSelectWorkspace,
         onOpen: props.open,
         listIssues: props.listIssues,

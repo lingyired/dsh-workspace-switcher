@@ -161,6 +161,7 @@ function SwitcherSection(props: WorkspaceBrowserProps & IssuesPanelInput): React
     settings={sectionSettings}
     activeWorkspaceKey={activeWorkspaceKey}
     allSessionsLabel={(props as unknown as { allSessionsLabel?: string }).allSessionsLabel ?? ''}
+    onNewSession={(workspaceId) => { props.startSession(workspaceId) }}
     onSelectWorkspace={handleSelectWorkspace}
     onOpen={props.open}
     listIssues={props.listIssues}
