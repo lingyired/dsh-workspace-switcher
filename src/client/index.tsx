@@ -270,8 +270,38 @@ export function apply(ctx: any): void {
     return items.some(workspace => workspace.workspaceId === key) ? key as WorkspaceId : undefined
   }
   const originalStartSession = uiWorkspace.startSession.bind(uiWorkspace)
+  // A plain New Session reuses the Workspace's existing blank draft
+  // (ui-workspace's connectBlank), which may still carry an issue binding and
+  // prompt from an earlier Issues-panel start. Only the Issues flow should
+  // bind an issue, so a plain + / New Session resets that blank first.
+  const clearIssueDraft = (workspaceId: WorkspaceId): void => {
+    try {
+      const snapshot = workspaces.list.getSnapshot()
+      const workspace = (snapshot.items as readonly WorkspaceView[]).find(item => item.workspaceId === workspaceId)
+      if (workspace === undefined) return
+      const list = sessions.list.getSnapshot()
+      const blank = list.ids.find((id: SessionId) => {
+        const summary = list.byId[id]
+        return summary !== undefined && summary.blank === true
+          && summary.cwd === (workspace as { path?: string }).path
+          && workspace.sessionIds.includes(id)
+          && !snapshot.archivedSessionIds.includes(id)
+      })
+      if (blank === undefined) return
+      if (typeof getDecorations().sessions[String(blank)]?.issue !== 'number') return
+      void saveSessionIssue(String(blank), null)
+      const binding = (sessions as { binding?: (id: SessionId) => unknown }).binding?.(blank)
+      const conversation = ctx.get('conversation')
+      if (binding !== undefined && conversation !== undefined) {
+        conversation.input.requestDraftInitialization(binding, { whenDraftExists: 'replace' })
+      }
+    } catch (reason: unknown) {
+      console.warn('could not clear the issue draft before a new session:', reason)
+    }
+  }
   const patchedStartSession = (workspaceId?: WorkspaceId, options?: unknown): void => {
     const target = workspaceId ?? (options === undefined ? selectedWorkspaceId() : undefined)
+    if (options === undefined && target !== undefined) clearIssueDraft(target)
     originalStartSession(target, options)
   }
   try {

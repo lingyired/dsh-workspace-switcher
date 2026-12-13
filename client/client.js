@@ -7255,8 +7255,31 @@ function apply(ctx) {
     return items.some((workspace) => workspace.workspaceId === key) ? key : void 0;
   };
   const originalStartSession = uiWorkspace.startSession.bind(uiWorkspace);
+  const clearIssueDraft = (workspaceId) => {
+    try {
+      const snapshot = workspaces.list.getSnapshot();
+      const workspace = snapshot.items.find((item) => item.workspaceId === workspaceId);
+      if (workspace === void 0) return;
+      const list = sessions.list.getSnapshot();
+      const blank = list.ids.find((id) => {
+        const summary = list.byId[id];
+        return summary !== void 0 && summary.blank === true && summary.cwd === workspace.path && workspace.sessionIds.includes(id) && !snapshot.archivedSessionIds.includes(id);
+      });
+      if (blank === void 0) return;
+      if (typeof getDecorations().sessions[String(blank)]?.issue !== "number") return;
+      void saveSessionIssue(String(blank), null);
+      const binding = sessions.binding?.(blank);
+      const conversation = ctx.get("conversation");
+      if (binding !== void 0 && conversation !== void 0) {
+        conversation.input.requestDraftInitialization(binding, { whenDraftExists: "replace" });
+      }
+    } catch (reason) {
+      console.warn("could not clear the issue draft before a new session:", reason);
+    }
+  };
   const patchedStartSession = (workspaceId, options) => {
     const target = workspaceId ?? (options === void 0 ? selectedWorkspaceId() : void 0);
+    if (options === void 0 && target !== void 0) clearIssueDraft(target);
     originalStartSession(target, options);
   };
   try {
