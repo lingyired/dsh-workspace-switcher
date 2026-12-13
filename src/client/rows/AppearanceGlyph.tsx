@@ -30,8 +30,11 @@ export function AppearanceGlyph({ icon, size = 14 }: {
   readonly size?: number
 }): ReactNode {
   if (icon.startsWith('data:')) return <img className={css.image} src={icon} alt="" />
-  if (icon.startsWith('icon:')) {
-    const key = icon.slice(5)
+  // Sessions store `icon:<catalog id>`; Workspaces store the catalog id alone
+  // (`lucide:…` / `brand:…`). Both resolve against the same artwork.
+  const prefixed = icon.startsWith('icon:')
+  if (prefixed || icon.startsWith('lucide:') || icon.startsWith('brand:')) {
+    const key = prefixed ? icon.slice(5) : icon
     const body = APPEARANCE_ICON_BODIES[key]
     if (body !== undefined) return <IconBody body={body} size={size} />
     const entry = APPEARANCE_ICONS.find(candidate => candidate.name === key)

@@ -26,6 +26,7 @@ import {
 } from '../tree.ts'
 import { SessionNodeItem } from './Rows.tsx'
 import { encodeWorkspaceIcon } from '../workspace-icon.ts'
+import { AppearanceGlyph } from './AppearanceGlyph.tsx'
 import css from './WorkSwitcher.module.css'
 
 /** One in-flight tile drag: source identity plus the current insertion marker. */
@@ -354,7 +355,7 @@ export function WorkSwitcher({
             >
               {tile.icon === undefined
                 ? <IconFolderCloseRegular />
-                : <img className={css.tileImage} src={tile.icon} alt="" />}
+                : <AppearanceGlyph icon={tile.icon} size={14} />}
             </button>
             <span className={css.tileText}>
               <span className={css.tileName}>{tile.title}</span>

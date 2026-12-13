@@ -3,10 +3,11 @@
  * icon that can be picked from an image file. Mirrors the Session appearance
  * dialog's layout; opened from the workspace context menu or the tile icon.
  */
-import { type CSSProperties, type ReactNode, useState } from 'react'
+import { type CSSProperties, type ReactNode, useMemo, useState } from 'react'
 import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
-import { SESSION_COLOR_PRESETS } from './appearance-icons.ts'
+import { APPEARANCE_PLUGIN_ICONS, SESSION_COLOR_PRESETS } from './appearance-icons.ts'
+import { AppearanceGlyph, IconBody } from './AppearanceGlyph.tsx'
 import { encodeWorkspaceIcon } from '../workspace-icon.ts'
 import type { WorkspaceAppearanceRequest } from '../workspace-appearance-request.ts'
 import css from './SessionAppearanceEditor.module.css'
@@ -30,6 +31,15 @@ export function WorkspaceAppearanceEditor({ request, title, color: initialColor,
   const [icon, setIcon] = useState<string | undefined>(initialIcon)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
+  const [query, setQuery] = useState('')
+  const normalizedQuery = query.trim().toLowerCase()
+  const icons = useMemo(
+    () => normalizedQuery === ''
+      ? APPEARANCE_PLUGIN_ICONS
+      : APPEARANCE_PLUGIN_ICONS.filter(entry =>
+        entry.keywords.some(keyword => keyword.toLowerCase().includes(normalizedQuery))),
+    [normalizedQuery],
+  )
   const clearAll = (): void => { setColor(undefined); setIcon(undefined) }
   const confirm = (): void => {
     setSaving(true)
@@ -93,7 +103,7 @@ export function WorkspaceAppearanceEditor({ request, title, color: initialColor,
             <span className={css.iconPreview}>
               {icon === undefined
                 ? <span className={css.iconPlaceholder}>{t('appearance.icon')}</span>
-                : <img src={icon} alt="" className={css.iconPreviewImage} />}
+                : <AppearanceGlyph icon={icon} size={22} />}
             </span>
             <label className={css.filePick}>
               {t('workspace.changeIcon')}
@@ -114,6 +124,27 @@ export function WorkspaceAppearanceEditor({ request, title, color: initialColor,
                 {t('menu.clearAppearance')}
               </button>
             )}
+          </div>
+          <input
+            className={css.search}
+            value={query}
+            placeholder={t('appearance.search')}
+            onChange={(event) => { setQuery(event.target.value) }}
+          />
+          <div className={css.icons}>
+            {icons.map(entry => (
+              <button
+                key={entry.id}
+                type="button"
+                className={css.iconButton}
+                aria-label={entry.label}
+                aria-pressed={icon === entry.id}
+                onClick={() => { setIcon(entry.id) }}
+              >
+                <IconBody body={entry.body} size={16} />
+              </button>
+            ))}
+            {icons.length === 0 && <span className={css.note}>{t('appearance.noMatch')}</span>}
           </div>
           {error && <span className={css.error}>{t('appearance.saveFailed')}</span>}
         </section>

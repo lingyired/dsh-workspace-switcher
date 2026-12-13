@@ -4227,8 +4227,9 @@ function IconBody({ body, size }) {
 }
 function AppearanceGlyph2({ icon, size = 14 }) {
   if (icon.startsWith("data:")) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { className: AppearanceGlyph_default.image, src: icon, alt: "" });
-  if (icon.startsWith("icon:")) {
-    const key = icon.slice(5);
+  const prefixed = icon.startsWith("icon:");
+  if (prefixed || icon.startsWith("lucide:") || icon.startsWith("brand:")) {
+    const key = prefixed ? icon.slice(5) : icon;
     const body = APPEARANCE_ICON_BODIES[key];
     if (body !== void 0) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(IconBody, { body, size });
     const entry = APPEARANCE_ICONS.find((candidate) => candidate.name === key);
@@ -4838,7 +4839,7 @@ function WorkSwitcher2({
                   event.stopPropagation();
                   setWorkspaceAppearanceRequest({ workspaceId: String(tile.workspaceId) });
                 },
-                children: tile.icon === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client3.IconFolderCloseRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { className: WorkSwitcher_default.tileImage, src: tile.icon, alt: "" })
+                children: tile.icon === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client3.IconFolderCloseRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(AppearanceGlyph2, { icon: tile.icon, size: 14 })
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: WorkSwitcher_default.tileText, children: [
@@ -5105,6 +5106,12 @@ function WorkspaceAppearanceEditor({ request: request3, title, color: initialCol
   const [icon, setIcon] = (0, import_react5.useState)(initialIcon);
   const [saving, setSaving] = (0, import_react5.useState)(false);
   const [error, setError] = (0, import_react5.useState)(false);
+  const [query, setQuery] = (0, import_react5.useState)("");
+  const normalizedQuery = query.trim().toLowerCase();
+  const icons = (0, import_react5.useMemo)(
+    () => normalizedQuery === "" ? APPEARANCE_PLUGIN_ICONS : APPEARANCE_PLUGIN_ICONS.filter((entry) => entry.keywords.some((keyword) => keyword.toLowerCase().includes(normalizedQuery))),
+    [normalizedQuery]
+  );
   const clearAll = () => {
     setColor(void 0);
     setIcon(void 0);
@@ -5171,7 +5178,7 @@ function WorkspaceAppearanceEditor({ request: request3, title, color: initialCol
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: SessionAppearanceEditor_default.section, children: [
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { className: SessionAppearanceEditor_default.heading, children: t("appearance.icon") }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: SessionAppearanceEditor_default.iconRow, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.iconPreview, children: icon === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.iconPlaceholder, children: t("appearance.icon") }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { src: icon, alt: "", className: SessionAppearanceEditor_default.iconPreviewImage }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.iconPreview, children: icon === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.iconPlaceholder, children: t("appearance.icon") }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(AppearanceGlyph2, { icon, size: 22 }) }),
             /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("label", { className: SessionAppearanceEditor_default.filePick, children: [
               t("workspace.changeIcon"),
               /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
@@ -5194,6 +5201,34 @@ function WorkspaceAppearanceEditor({ request: request3, title, color: initialCol
             icon !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: SessionAppearanceEditor_default.removeIcon, onClick: () => {
               setIcon(void 0);
             }, children: t("menu.clearAppearance") })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+            "input",
+            {
+              className: SessionAppearanceEditor_default.search,
+              value: query,
+              placeholder: t("appearance.search"),
+              onChange: (event) => {
+                setQuery(event.target.value);
+              }
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: SessionAppearanceEditor_default.icons, children: [
+            icons.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+              "button",
+              {
+                type: "button",
+                className: SessionAppearanceEditor_default.iconButton,
+                "aria-label": entry.label,
+                "aria-pressed": icon === entry.id,
+                onClick: () => {
+                  setIcon(entry.id);
+                },
+                children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(IconBody, { body: entry.body, size: 16 })
+              },
+              entry.id
+            )),
+            icons.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.note, children: t("appearance.noMatch") })
           ] }),
           error && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: SessionAppearanceEditor_default.error, children: t("appearance.saveFailed") })
         ] })
