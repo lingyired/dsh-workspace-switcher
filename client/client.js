@@ -4960,11 +4960,11 @@ var SessionAppearanceEditor_default = SessionAppearanceEditor;
 
 // src/client/rows/SessionAppearanceEditor.tsx
 var import_jsx_runtime5 = require("react/jsx-runtime");
-function SessionAppearanceEditor2({ request: request2, settle, save, t }) {
-  const [color, setColor] = (0, import_react4.useState)(request2.appearance?.color);
-  const [icon, setIcon] = (0, import_react4.useState)(request2.appearance?.icon);
+function SessionAppearanceEditor2({ request: request3, settle, save, t }) {
+  const [color, setColor] = (0, import_react4.useState)(request3.appearance?.color);
+  const [icon, setIcon] = (0, import_react4.useState)(request3.appearance?.icon);
   const [query, setQuery] = (0, import_react4.useState)("");
-  const [custom, setCustom] = (0, import_react4.useState)(request2.appearance?.icon?.startsWith("icon:") === true ? "" : request2.appearance?.icon ?? "");
+  const [custom, setCustom] = (0, import_react4.useState)(request3.appearance?.icon?.startsWith("icon:") === true ? "" : request3.appearance?.icon ?? "");
   const [saving, setSaving] = (0, import_react4.useState)(false);
   const [error, setError] = (0, import_react4.useState)(false);
   const normalizedQuery = query.trim().toLowerCase();
@@ -4988,14 +4988,14 @@ function SessionAppearanceEditor2({ request: request2, settle, save, t }) {
       ...color === void 0 ? {} : { color },
       ...icon === void 0 ? {} : { icon }
     };
-    save(request2.sessionId, next).then(() => {
+    save(request3.sessionId, next).then(() => {
       setSaving(false);
       settle();
     }).catch(() => {
       setSaving(false);
       setError(true);
     });
-  }, [color, icon, request2.sessionId, save, settle]);
+  }, [color, icon, request3.sessionId, save, settle]);
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
     import_client4.Modal,
     {
@@ -5003,7 +5003,7 @@ function SessionAppearanceEditor2({ request: request2, settle, save, t }) {
       onClose: close,
       closeLabel: t("close"),
       title: t("menu.appearance"),
-      description: request2.displayTitle,
+      description: request3.displayTitle,
       footer: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "ghost", className: SessionAppearanceEditor_default.footerClear, disabled: saving, onClick: clearAll, children: t("menu.clearAppearance") }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client4.Button, { variant: "outline", disabled: saving, onClick: close, children: t("cancel") }),
@@ -5100,7 +5100,7 @@ function SessionAppearanceEditor2({ request: request2, settle, save, t }) {
 var import_react5 = require("react");
 var import_client5 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var import_jsx_runtime6 = require("react/jsx-runtime");
-function WorkspaceAppearanceEditor({ request: request2, title, color: initialColor, icon: initialIcon, settle, save, t }) {
+function WorkspaceAppearanceEditor({ request: request3, title, color: initialColor, icon: initialIcon, settle, save, t }) {
   const [color, setColor] = (0, import_react5.useState)(initialColor);
   const [icon, setIcon] = (0, import_react5.useState)(initialIcon);
   const [saving, setSaving] = (0, import_react5.useState)(false);
@@ -5200,6 +5200,24 @@ function WorkspaceAppearanceEditor({ request: request2, title, color: initialCol
       ] })
     }
   );
+}
+
+// src/client/session-appearance-request.ts
+var request2 = null;
+var listeners5 = /* @__PURE__ */ new Set();
+function getSessionAppearanceRequest() {
+  return request2;
+}
+function subscribeSessionAppearanceRequest(listener) {
+  listeners5.add(listener);
+  return () => {
+    listeners5.delete(listener);
+  };
+}
+function setSessionAppearanceRequest(next) {
+  if (request2 === next) return;
+  request2 = next;
+  for (const listener of listeners5) listener();
 }
 
 // src/client/issues/definition.ts
@@ -7269,6 +7287,30 @@ function apply(ctx) {
       }
     }]
   }), "dsh-workspace-switcher: workspace appearance menu");
+  ctx.effect(() => ctx.contextMenus.register({
+    id: "session.dsw-appearance",
+    target: "session",
+    order: 155,
+    resolve: ({ sessionId, displayTitle: displayTitle2 }) => [{
+      id: "dsw-appearance",
+      label: ctx.locale.bind("workspace-switcher")("menu.appearance"),
+      icon: { key: "workspace.appearance" },
+      run: () => {
+        const official = workspaces.list.getSnapshot().sessionAppearance?.[String(sessionId)];
+        const decor = getDecorations().sessions[String(sessionId)];
+        const merged = { ...official ?? {}, ...decor ?? {} };
+        const appearance = {
+          ...typeof merged.color === "string" ? { color: merged.color } : {},
+          ...typeof merged.icon === "string" ? { icon: merged.icon } : {}
+        };
+        setSessionAppearanceRequest({
+          sessionId,
+          displayTitle: displayTitle2,
+          ...Object.keys(appearance).length === 0 ? {} : { appearance }
+        });
+      }
+    }]
+  }), "dsh-workspace-switcher: session appearance menu");
   ctx.effect(() => {
     const workspaceLocale = ctx.locale.bind("workspace-switcher");
     const hidden = /* @__PURE__ */ new Set([workspaceLocale("workspace.changeIcon"), workspaceLocale("menu.colorGroup")]);
@@ -7288,21 +7330,13 @@ function apply(ctx) {
       observer.disconnect();
     };
   }, "dsh-workspace-switcher: hide built-in workspace icon/color menu rows");
-  let sessionAppearanceRequest = constantObservable(null);
-  let settleSessionAppearance = () => {
+  const sessionAppearanceRequest = {
+    getSnapshot: getSessionAppearanceRequest,
+    subscribe: subscribeSessionAppearanceRequest
   };
-  try {
-    const entries = ctx.slots.entriesOfSlot("sidebar.workspaces");
-    const builtin = entries.find((entry) => entry.children !== void 0 && typeof entry.inject === "function");
-    const injectedBuiltin = builtin?.inject?.();
-    const request2 = injectedBuiltin?.hooks?.sessionAppearanceRequest;
-    if (request2 !== void 0) {
-      sessionAppearanceRequest = request2;
-      if (typeof injectedBuiltin?.settleSessionAppearance === "function") settleSessionAppearance = injectedBuiltin.settleSessionAppearance;
-    }
-  } catch (reason) {
-    console.warn("could not reach the built-in appearance wiring:", reason);
-  }
+  const settleSessionAppearance = () => {
+    setSessionAppearanceRequest(null);
+  };
   const openIssuesPanel = (workspaceId, issueNumber) => {
     try {
       sidebarRight?.openTab(ISSUES_KIND, {

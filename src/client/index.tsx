@@ -40,6 +40,9 @@ import { WorkspaceAppearanceEditor } from './rows/WorkspaceAppearanceEditor.tsx'
 import {
   getWorkspaceAppearanceRequest, setWorkspaceAppearanceRequest, subscribeWorkspaceAppearanceRequest,
 } from './workspace-appearance-request.ts'
+import {
+  getSessionAppearanceRequest, setSessionAppearanceRequest, subscribeSessionAppearanceRequest,
+} from './session-appearance-request.ts'
 import type { SessionAppearanceRequest, WorkspaceBrowserProps } from './contract/slots.ts'
 import { ISSUES_ID, ISSUES_KIND, issuesDefinition } from './issues/definition.ts'
 import { IssuesPanel, type IssuesPanelInjected } from './issues/IssuesPanel.tsx'
@@ -298,6 +301,35 @@ export function apply(ctx: any): void {
       run: () => { setWorkspaceAppearanceRequest({ workspaceId: String(workspaceId) }) },
     }],
   }), 'dsh-workspace-switcher: workspace appearance menu')
+  // Session context-menu entry for the same shared icon-and-colour dialog.
+  // Stock ui-workspace registers no appearance action for sessions, so the
+  // plugin owns both the entry and the request store it feeds.
+  ctx.effect(() => ctx.contextMenus.register({
+    id: 'session.dsw-appearance',
+    target: 'session',
+    order: 155,
+    resolve: ({ sessionId, displayTitle }: { sessionId: SessionId; displayTitle: string }) => [{
+      id: 'dsw-appearance',
+      label: ctx.locale.bind('workspace-switcher')('menu.appearance'),
+      icon: { key: 'workspace.appearance' },
+      run: () => {
+        const official = (workspaces.list.getSnapshot() as {
+          sessionAppearance?: Record<string, { color?: string; icon?: string }>
+        }).sessionAppearance?.[String(sessionId)]
+        const decor = getDecorations().sessions[String(sessionId)]
+        const merged = { ...(official ?? {}), ...(decor ?? {}) }
+        const appearance = {
+          ...(typeof merged.color === 'string' ? { color: merged.color } : {}),
+          ...(typeof merged.icon === 'string' ? { icon: merged.icon } : {}),
+        }
+        setSessionAppearanceRequest({
+          sessionId,
+          displayTitle,
+          ...(Object.keys(appearance).length === 0 ? {} : { appearance }),
+        })
+      },
+    }],
+  }), 'dsh-workspace-switcher: session appearance menu')
   // The built-in ui-workspace still contributes its own "更改图标" and "颜色"
   // entries, which we cannot unregister. Hide those two rows in the shared menu
   // so only our combined "图标与颜色" remains.
@@ -316,29 +348,13 @@ export function apply(ctx: any): void {
     observer.observe(document.body, { childList: true, subtree: true })
     return () => { observer.disconnect() }
   }, 'dsh-workspace-switcher: hide built-in workspace icon/color menu rows')
-  // The row "图标与颜色" action lives on the built-in ui-workspace context menu
-  // and feeds the built-in WorkspaceBrowser's appearance store. Our plugin
-  // replaces that browser, so adopt the built-in occupant's injected hooks (the
-  // request store + settle) to render the editor ourselves — otherwise the menu
-  // item opens nothing.
-  let sessionAppearanceRequest: HostObservable<SessionAppearanceRequest | null> = constantObservable(null)
-  let settleSessionAppearance = (): void => {}
-  try {
-    const entries = ctx.slots.entriesOfSlot('sidebar.workspaces') as readonly {
-      children?: unknown
-      inject?: (...args: never[]) => Record<string, unknown>
-    }[]
-    const builtin = entries.find(entry => entry.children !== undefined && typeof entry.inject === 'function')
-    const injectedBuiltin = builtin?.inject?.() as
-      { hooks?: { sessionAppearanceRequest?: HostObservable<SessionAppearanceRequest | null> }; settleSessionAppearance?: () => void } | undefined
-    const request = injectedBuiltin?.hooks?.sessionAppearanceRequest
-    if (request !== undefined) {
-      sessionAppearanceRequest = request
-      if (typeof injectedBuiltin?.settleSessionAppearance === 'function') settleSessionAppearance = injectedBuiltin.settleSessionAppearance
-    }
-  } catch (reason: unknown) {
-    console.warn('could not reach the built-in appearance wiring:', reason)
+  // Session appearance wiring owned by this plugin: the menu entry above sets
+  // the request, the switcher body renders the editor, and settle dismisses it.
+  const sessionAppearanceRequest: HostObservable<SessionAppearanceRequest | null> = {
+    getSnapshot: getSessionAppearanceRequest,
+    subscribe: subscribeSessionAppearanceRequest,
   }
+  const settleSessionAppearance = (): void => { setSessionAppearanceRequest(null) }
   const openIssuesPanel = (workspaceId: WorkspaceId, issueNumber?: number): void => {
     try {
       sidebarRight?.openTab(ISSUES_KIND, {
