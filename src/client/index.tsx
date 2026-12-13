@@ -431,10 +431,21 @@ export function apply(ctx: any): void {
       listIssues: (workspaceId: WorkspaceId) => fetchIssues(workspaceId),
       getIssue: (workspaceId: WorkspaceId, number: number) => fetchIssue(workspaceId, number),
       bindSessionIssue: (sessionId: SessionId, issue: number | null) => saveSessionIssue(String(sessionId), issue),
-      newSessionForIssue: (workspaceId: WorkspaceId, issue: number) => {
+      newSessionForIssue: (workspaceId: WorkspaceId, issue: number, title: string) => {
+        // `openWorkspace` only forwards `agentPreset`, so initialize the draft
+        // through the conversation input the same way ui-workspace's
+        // `startSession` does, while the beforeOpen hook still has the new id.
+        const conversation = ctx.get('conversation')
         void uiWorkspace.openWorkspace(workspaceId, (sessionId: SessionId) => {
           void saveSessionIssue(String(sessionId), issue)
-        }, { prompt: t('issues.prompt', { n: issue }) })
+          const binding = sessions.binding(sessionId)
+          if (binding !== undefined && conversation !== undefined) {
+            conversation.input.requestDraftInitialization(binding, {
+              prompt: t('issues.prompt', { n: issue, title }),
+              whenDraftExists: 'append',
+            })
+          }
+        })
       },
       openExternal: (url: string) => { window.open(url, '_blank', 'noopener') },
       noLabelText: tSwitcher('noLabel'),

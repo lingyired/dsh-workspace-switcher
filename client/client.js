@@ -5522,7 +5522,7 @@ function IssuesPanel2({
             disabled: selectedIssue === void 0 || workspaceId === void 0,
             onClick: () => {
               if (selectedIssue !== void 0 && workspaceId !== void 0) {
-                newSessionForIssue(workspaceId, selectedIssue.number);
+                newSessionForIssue(workspaceId, selectedIssue.number, selectedIssue.title);
               }
             },
             children: t("issues.newSession")
@@ -5581,7 +5581,7 @@ var zh = {
   "issues.labelsExcluded": "\u5DF2\u6392\u9664 {n} \u4E2A",
   "issues.labelsSelectAll": "\u5168\u9009",
   "issues.boundToCurrent": "\u5DF2\u7ED1\u5B9A\u5F53\u524D\u4F1A\u8BDD",
-  "issues.prompt": "\u8BF7\u5904\u7406 issue#{n}",
+  "issues.prompt": "\u5904\u7406 #issue {n} \u300C{title}\u300D",
   "issues.refreshing": "\u5237\u65B0\u4E2D\u2026",
   "issues.allLabels": "\u5168\u90E8",
   "issues.filterLabel": "\u6309\u6807\u7B7E\u7B5B\u9009",
@@ -5767,7 +5767,7 @@ var en = {
   "issues.labelsExcluded": "{n} excluded",
   "issues.labelsSelectAll": "Select all",
   "issues.boundToCurrent": "Bound to current session",
-  "issues.prompt": "Please handle issue #{n}",
+  "issues.prompt": 'Handle #issue {n} "{title}"',
   "issues.refreshing": "Refreshing\u2026",
   "issues.allLabels": "All",
   "issues.filterLabel": "Filter by label",
@@ -5953,7 +5953,7 @@ var ja = {
   "issues.labelsExcluded": "{n} \u4EF6\u3092\u9664\u5916",
   "issues.labelsSelectAll": "\u3059\u3079\u3066\u9078\u629E",
   "issues.boundToCurrent": "\u73FE\u5728\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u30D0\u30A4\u30F3\u30C9\u6E08\u307F",
-  "issues.prompt": "issue #{n} \u306B\u5BFE\u5FDC\u3057\u3066\u304F\u3060\u3055\u3044",
+  "issues.prompt": "#issue {n}\u300C{title}\u300D\u306B\u5BFE\u5FDC\u3057\u3066\u304F\u3060\u3055\u3044",
   "issues.refreshing": "\u66F4\u65B0\u4E2D\u2026",
   "issues.allLabels": "\u3059\u3079\u3066",
   "issues.filterLabel": "\u30E9\u30D9\u30EB\u3067\u7D5E\u308A\u8FBC\u3080",
@@ -6139,7 +6139,7 @@ var es = {
   "issues.labelsExcluded": "{n} excluidas",
   "issues.labelsSelectAll": "Seleccionar todo",
   "issues.boundToCurrent": "Vinculado a la sesi\xF3n actual",
-  "issues.prompt": "Gestiona el issue #{n}",
+  "issues.prompt": "Gestiona el #issue {n} \xAB{title}\xBB",
   "issues.refreshing": "Actualizando\u2026",
   "issues.allLabels": "Todos",
   "issues.filterLabel": "Filtrar por etiqueta",
@@ -6325,7 +6325,7 @@ var fr = {
   "issues.labelsExcluded": "{n} exclus",
   "issues.labelsSelectAll": "Tout s\xE9lectionner",
   "issues.boundToCurrent": "Li\xE9 \xE0 la session actuelle",
-  "issues.prompt": "Veuillez traiter l'issue #{n}",
+  "issues.prompt": "Traiter #issue {n} \xAB {title} \xBB",
   "issues.refreshing": "Actualisation\u2026",
   "issues.allLabels": "Tous",
   "issues.filterLabel": "Filtrer par label",
@@ -6511,7 +6511,7 @@ var de = {
   "issues.labelsExcluded": "{n} ausgeschlossen",
   "issues.labelsSelectAll": "Alle ausw\xE4hlen",
   "issues.boundToCurrent": "An aktuelle Session gebunden",
-  "issues.prompt": "Bitte Issue #{n} bearbeiten",
+  "issues.prompt": "#issue {n} \u201E{title}\u201C bearbeiten",
   "issues.refreshing": "Wird aktualisiert\u2026",
   "issues.allLabels": "Alle",
   "issues.filterLabel": "Nach Label filtern",
@@ -6697,7 +6697,7 @@ var ru = {
   "issues.labelsExcluded": "\u0418\u0441\u043A\u043B\u044E\u0447\u0435\u043D\u043E: {n}",
   "issues.labelsSelectAll": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435",
   "issues.boundToCurrent": "\u041F\u0440\u0438\u0432\u044F\u0437\u0430\u043D\u043E \u043A \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u0441\u0435\u0441\u0441\u0438\u0438",
-  "issues.prompt": "\u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430, \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u0430\u0439\u0442\u0435 issue #{n}",
+  "issues.prompt": "\u041E\u0431\u0440\u0430\u0431\u043E\u0442\u0430\u0439\u0442\u0435 #issue {n} \xAB{title}\xBB",
   "issues.refreshing": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435\u2026",
   "issues.allLabels": "\u0412\u0441\u0435",
   "issues.filterLabel": "\u0424\u0438\u043B\u044C\u0442\u0440 \u043F\u043E \u043C\u0435\u0442\u043A\u0435",
@@ -6883,7 +6883,7 @@ var pt = {
   "issues.labelsExcluded": "{n} exclu\xEDdos",
   "issues.labelsSelectAll": "Selecionar tudo",
   "issues.boundToCurrent": "Vinculado \xE0 sess\xE3o atual",
-  "issues.prompt": "Por favor, trate o issue #{n}",
+  "issues.prompt": 'Trate o #issue {n} "{title}"',
   "issues.refreshing": "Atualizando\u2026",
   "issues.allLabels": "Todos",
   "issues.filterLabel": "Filtrar por r\xF3tulo",
@@ -7394,10 +7394,18 @@ function apply(ctx) {
       listIssues: (workspaceId) => fetchIssues(workspaceId),
       getIssue: (workspaceId, number) => fetchIssue(workspaceId, number),
       bindSessionIssue: (sessionId, issue) => saveSessionIssue(String(sessionId), issue),
-      newSessionForIssue: (workspaceId, issue) => {
+      newSessionForIssue: (workspaceId, issue, title) => {
+        const conversation = ctx.get("conversation");
         void uiWorkspace.openWorkspace(workspaceId, (sessionId) => {
           void saveSessionIssue(String(sessionId), issue);
-        }, { prompt: t("issues.prompt", { n: issue }) });
+          const binding = sessions.binding(sessionId);
+          if (binding !== void 0 && conversation !== void 0) {
+            conversation.input.requestDraftInitialization(binding, {
+              prompt: t("issues.prompt", { n: issue, title }),
+              whenDraftExists: "append"
+            });
+          }
+        });
       },
       openExternal: (url) => {
         window.open(url, "_blank", "noopener");

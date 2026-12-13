@@ -33,8 +33,8 @@ export interface IssuesPanelInjected {
   getIssue: (workspaceId: WorkspaceId, number: number) => Promise<WorkspaceIssueValue>
   /** Link or unlink the current Session's issue. */
   bindSessionIssue: (sessionId: SessionId, issue: number | null) => Promise<void>
-  /** Open a new Session already bound to the issue. */
-  newSessionForIssue: (workspaceId: WorkspaceId, issue: number) => void
+  /** Open a new Session already bound to the issue, with a prompt draft. */
+  newSessionForIssue: (workspaceId: WorkspaceId, issue: number, title: string) => void
   /** Open a URL outside the harness. */
   openExternal: (url: string) => void
   /** Localized label for the synthetic "no label" filter chip. */
@@ -392,7 +392,7 @@ export function IssuesPanel({
             onClick={() => {
               /* v8 ignore next 3 -- a disabled button cannot dispatch clicks; the guard protects programmatic dispatch. */
               if (selectedIssue !== undefined && workspaceId !== undefined) {
-                newSessionForIssue(workspaceId, selectedIssue.number)
+                newSessionForIssue(workspaceId, selectedIssue.number, selectedIssue.title)
               }
             }}
           >
