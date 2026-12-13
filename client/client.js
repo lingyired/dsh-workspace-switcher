@@ -258,7 +258,7 @@ function SwitcherSettingsSection() {
 // src/client/stores.ts
 var import_dsh_client_store = require("@deepseek-ai/dsh-client-store");
 
-// ../dsh-build-030/packages/api/session-controller/lib/types/client/sessions/directories.js
+// ../../github/dsh-build-030/packages/api/session-controller/lib/types/client/sessions/directories.js
 function projectedString(values, key) {
   if (values === void 0)
     return void 0;
@@ -269,7 +269,7 @@ function selectSessionDirectory(state3, sessionId) {
   return projectedString(state3.projectionsBySession[sessionId]?.values, "workingDirectory") ?? projectedString(state3.byId[sessionId]?.projectionValues, "workingDirectory") ?? state3.byId[sessionId]?.cwd;
 }
 
-// ../dsh-build-030/node_modules/.pnpm/fuzzysort@4.0.2/node_modules/fuzzysort/fuzzysort.js
+// ../../github/dsh-build-030/node_modules/.pnpm/fuzzysort@4.0.2/node_modules/fuzzysort/fuzzysort.js
 function highlight(result, open = "<b>", close = "</b>", threshold = 0.5) {
   let callback = typeof open === "function" ? open : null;
   let target = result.target;
@@ -428,11 +428,11 @@ var customAsciiRemappings = false;
 var heap = createHeap();
 var noTarget = prepTarget("");
 
-// ../dsh-build-030/packages/util/text-search/lib/index.js
+// ../../github/dsh-build-030/packages/util/text-search/lib/index.js
 var UPPER = new RegExp("\\p{Lu}", "u");
 var LOWER = new RegExp("\\p{Ll}", "u");
 
-// ../dsh-build-030/packages/util/values/lib/index.js
+// ../../github/dsh-build-030/packages/util/values/lib/index.js
 var SIMPLE_ESCAPES = {
   '"': '"',
   "\\": "\\",
@@ -1054,7 +1054,7 @@ function assertNever(value, context) {
   throw new Error(`unreachable variant${context ? ` in ${context}` : ""}: ${rendered}`);
 }
 
-// ../dsh-build-030/packages/util/workspace-path/lib/index.js
+// ../../github/dsh-build-030/packages/util/workspace-path/lib/index.js
 function isWindowsStylePath(value) {
   return /^[A-Za-z]:[/\\]/.test(value) || value.startsWith("\\\\");
 }
@@ -1305,7 +1305,7 @@ function createWorkspaceViewStore() {
 // src/client/rows/WorkSwitcher.tsx
 var import_react3 = require("react");
 
-// ../dsh-build-030/node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs
+// ../../github/dsh-build-030/node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -5730,7 +5730,11 @@ var zh = {
   "time.days": "{n}\u5929",
   "time.months": "{n}\u4E2A\u6708",
   "time.years": "{n}\u5E74",
-  "time.ago": "{t}\u524D"
+  "time.ago": "{t}\u524D",
+  "cancel": "\u53D6\u6D88",
+  "close": "\u5173\u95ED",
+  "copy": "\u590D\u5236",
+  "save": "\u4FDD\u5B58"
 };
 var en = {
   "defaultWorkspace.failed": "Unable to create default workspace. Use Choose workspace to select a folder.",
@@ -5912,7 +5916,11 @@ var en = {
   "time.days": "{n}d",
   "time.months": "{n}mo",
   "time.years": "{n}y",
-  "time.ago": "{t} ago"
+  "time.ago": "{t} ago",
+  "cancel": "Cancel",
+  "close": "Close",
+  "copy": "Copy",
+  "save": "Save"
 };
 var ja = {
   "defaultWorkspace.failed": "\u30C7\u30D5\u30A9\u30EB\u30C8\u306E\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u4F5C\u6210\u3067\u304D\u307E\u305B\u3093\u3002\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u3092\u9078\u629E\u3057\u3066\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044\u3002",
@@ -6094,7 +6102,11 @@ var ja = {
   "time.days": "{n}\u65E5",
   "time.months": "{n}\u304B\u6708",
   "time.years": "{n}\u5E74",
-  "time.ago": "{t}\u524D"
+  "time.ago": "{t}\u524D",
+  "cancel": "\u30AD\u30E3\u30F3\u30BB\u30EB",
+  "close": "\u9589\u3058\u308B",
+  "copy": "\u30B3\u30D4\u30FC",
+  "save": "\u4FDD\u5B58"
 };
 var es = {
   "defaultWorkspace.failed": "No se puede crear el espacio de trabajo predeterminado. Utilice Elegir espacio de trabajo para seleccionar una carpeta.",
@@ -6276,7 +6288,11 @@ var es = {
   "time.days": "{n}d",
   "time.months": "{n}mo",
   "time.years": "{n}y",
-  "time.ago": "Hace {t}"
+  "time.ago": "Hace {t}",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "copy": "Copiar",
+  "save": "Guardar"
 };
 var fr = {
   "defaultWorkspace.failed": "Impossible de cr\xE9er un espace de travail par d\xE9faut. Utilisez Choisir un espace de travail pour s\xE9lectionner un dossier.",
@@ -6458,7 +6474,11 @@ var fr = {
   "time.days": "{n}d",
   "time.months": "{n}mo",
   "time.years": "{n}y",
-  "time.ago": "Il y a {t}"
+  "time.ago": "Il y a {t}",
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "copy": "Copier",
+  "save": "Enregistrer"
 };
 var de = {
   "defaultWorkspace.failed": "Der Standardarbeitsbereich kann nicht erstellt werden. Verwenden Sie \u201EArbeitsbereich ausw\xE4hlen\u201C, um einen Ordner auszuw\xE4hlen.",
@@ -6640,7 +6660,11 @@ var de = {
   "time.days": "{n}d",
   "time.months": "{n}mo",
   "time.years": "{n}y",
-  "time.ago": "Vor {t}"
+  "time.ago": "Vor {t}",
+  "cancel": "Abbrechen",
+  "close": "Schlie\xDFen",
+  "copy": "Kopieren",
+  "save": "Speichern"
 };
 var ru = {
   "defaultWorkspace.failed": "\u041D\u0435\u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E \u0441\u043E\u0437\u0434\u0430\u0442\u044C \u0440\u0430\u0431\u043E\u0447\u0443\u044E \u043E\u0431\u043B\u0430\u0441\u0442\u044C \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \xAB\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0440\u0430\u0431\u043E\u0447\u0435\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u043E\xBB, \u0447\u0442\u043E\u0431\u044B \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u043F\u0430\u043F\u043A\u0443.",
@@ -6822,7 +6846,11 @@ var ru = {
   "time.days": "{n}d",
   "time.months": "{n}mo",
   "time.years": "{n}y",
-  "time.ago": "{t} \u043D\u0430\u0437\u0430\u0434"
+  "time.ago": "{t} \u043D\u0430\u0437\u0430\u0434",
+  "cancel": "\u041E\u0442\u043C\u0435\u043D\u0430",
+  "close": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+  "copy": "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "save": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C"
 };
 var pt = {
   "defaultWorkspace.failed": "N\xE3o foi poss\xEDvel criar o espa\xE7o de trabalho padr\xE3o. Use Escolher espa\xE7o de trabalho para selecionar uma pasta.",
@@ -7004,7 +7032,11 @@ var pt = {
   "time.days": "{n}d",
   "time.months": "{n} m\xEAs",
   "time.years": "{n}s",
-  "time.ago": "{t} atr\xE1s"
+  "time.ago": "{t} atr\xE1s",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "copy": "Copiar",
+  "save": "Salvar"
 };
 
 // src/client/index.tsx

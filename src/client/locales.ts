@@ -186,6 +186,10 @@ export const zh = {
   'time.months': '{n}个月',
   'time.years': '{n}年',
   'time.ago': '{t}前',
+  'cancel': '取消',
+  'close': '关闭',
+  'copy': '复制',
+  'save': '保存',
 } satisfies Record<string, string>
 
 /** The workspace namespace key union. */
@@ -373,6 +377,10 @@ export const en = {
   'time.months': '{n}mo',
   'time.years': '{n}y',
   'time.ago': '{t} ago',
+  'cancel': 'Cancel',
+  'close': 'Close',
+  'copy': 'Copy',
+  'save': 'Save',
 } satisfies Record<WorkspaceKey, string>
 
 /** Japanese copy, checked against the English keys. */
@@ -557,6 +565,10 @@ export const ja = {
   'time.months': '{n}か月',
   'time.years': '{n}年',
   'time.ago': '{t}前',
+  'cancel': 'キャンセル',
+  'close': '閉じる',
+  'copy': 'コピー',
+  'save': '保存',
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary, checked against the English keys. */
@@ -741,6 +753,10 @@ export const es = {
   'time.months': '{n}mo',
   'time.years': '{n}y',
   'time.ago': 'Hace {t}',
+  'cancel': 'Cancelar',
+  'close': 'Cerrar',
+  'copy': 'Copiar',
+  'save': 'Guardar',
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary, checked against the English keys. */
@@ -925,6 +941,10 @@ export const fr = {
   'time.months': '{n}mo',
   'time.years': '{n}y',
   'time.ago': 'Il y a {t}',
+  'cancel': 'Annuler',
+  'close': 'Fermer',
+  'copy': 'Copier',
+  'save': 'Enregistrer',
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary, checked against the English keys. */
@@ -1109,6 +1129,10 @@ export const de = {
   'time.months': '{n}mo',
   'time.years': '{n}y',
   'time.ago': 'Vor {t}',
+  'cancel': 'Abbrechen',
+  'close': 'Schließen',
+  'copy': 'Kopieren',
+  'save': 'Speichern',
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary, checked against the English keys. */
@@ -1293,6 +1317,10 @@ export const ru = {
   'time.months': '{n}mo',
   'time.years': '{n}y',
   'time.ago': '{t} назад',
+  'cancel': 'Отмена',
+  'close': 'Закрыть',
+  'copy': 'Копировать',
+  'save': 'Сохранить',
 } satisfies Record<keyof typeof en, string>
 
 /** Portuguese dictionary, checked against the English keys. */
@@ -1477,4 +1505,8 @@ export const pt = {
   'time.months': '{n} mês',
   'time.years': '{n}s',
   'time.ago': '{t} atrás',
+  'cancel': 'Cancelar',
+  'close': 'Fechar',
+  'copy': 'Copiar',
+  'save': 'Salvar',
 } satisfies Record<keyof typeof en, string>
