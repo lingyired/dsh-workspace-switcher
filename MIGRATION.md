@@ -9,7 +9,8 @@
 - Host 半（`src/index.js` + `src/issues-routes.js`）：
   - 装饰存储：`dataDir/decorations.json`（workspace/session 的 color/icon、session 的 issue），原子写；单测已验持久化。
   - 路由（`/plugins/dsh-workspace-switcher/*`）：`GET /decorations`、`POST /workspaces`、`POST /sessions`、`GET /issues?workspaceId=`、`GET /issue?workspaceId=&number=`。
-  - Issues 通过 `gh` 拉 GitHub（可后续换 HTTPS+token）。
+  - Issues 走 GitHub REST API（HTTPS）：仓库从工作区 git remote 解析，token 依次取插件配置
+    `githubToken`、环境变量 `GH_TOKEN`/`GITHUB_TOKEN`、`gh auth token`；API 失败时回退 `gh` CLI。
 - 依赖的官方服务仅是**官方基线本来就有**的：`workspaces`（rename/delete/insertBefore/pin/unpin/unarchive）、`uiWorkspace`（open/startSession/archive）、`sessions`（search）、`sidebarRight`。
 
 ## 已知未完成

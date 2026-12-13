@@ -33,6 +33,7 @@ export const Config = z.object({
   workspaceIconSize: z.number().min(10).max(48).default(22),
   sessionIconSize: z.number().min(8).max(40).default(14),
   workspaceFontSize: z.number().min(9).max(28).default(15),
+  githubToken: z.string().required(false),
 })
 
 /** Route prefix owned by this plugin; the browser half uses the same constant. */
@@ -219,7 +220,7 @@ function cleanSettings(input) {
 export function apply(ctx, config = {}) {
   try {
     if (ctx === undefined || ctx === null || typeof ctx.inject !== 'function') return
-    registerIssueRoutes(ctx)
+    registerIssueRoutes(ctx, config)
     const store = createStore(config === null || config === undefined ? undefined : config.dataDir)
     const settings = resolveSettings(config)
     ctx.inject(['webServer', 'connection'], (hostCtx) => {
