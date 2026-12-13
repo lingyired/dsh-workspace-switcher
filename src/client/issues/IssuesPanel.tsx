@@ -59,6 +59,13 @@ export type IssuesPanelProps = PropsRuntime<'sidebar.right.pane.tab'>
 /** Markdown image syntax, the form GitHub issue bodies use for screenshots. */
 const MARKDOWN_IMAGE = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu
 
+/**
+ * Last good issue list per Workspace, kept for the lifetime of the page. A
+ * Workspace switch shows the cached list at once and revalidates in the
+ * background, so the panel never blanks while reloading.
+ */
+const issuesCache = new Map<string, WorkspaceIssuesValue>()
+
 /** Rewrite an HTML image tag into the markdown form so one renderer handles both. */
 function normalizeIssueImages(body: string): string {
   return body.replace(
@@ -163,15 +170,22 @@ export function IssuesPanel({
       return
     }
     let cancelled = false
+    // Stale-while-revalidate: show the cached list immediately, then always
+    // reload and replace it with fresh data.
+    const cached = issuesCache.get(workspaceId)
+    if (cached !== undefined) setPage(cached)
     setLoading(true)
     listIssues(workspaceId).then((value) => {
       if (cancelled) return
+      issuesCache.set(workspaceId, value)
       setPage(value)
       setLoading(false)
     }).catch((reason: unknown) => {
       if (cancelled) return
       console.warn('issue panel lookup failed:', reason)
-      setPage({ status: 'unavailable', repo: null, reason: 'gh-failed' })
+      // Keep a list that is already on screen; only report the failure when
+      // there is nothing cached to show for this Workspace.
+      if (cached === undefined) setPage({ status: 'unavailable', repo: null, reason: 'gh-failed' })
       setLoading(false)
     })
     return () => { cancelled = true }

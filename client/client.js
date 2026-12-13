@@ -5285,6 +5285,7 @@ var IssuesPanel_default = IssuesPanel;
 var import_jsx_runtime7 = require("react/jsx-runtime");
 var NO_LABEL = "__no_label__";
 var MARKDOWN_IMAGE = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu;
+var issuesCache = /* @__PURE__ */ new Map();
 function normalizeIssueImages(body) {
   return body.replace(
     /<img\b[^>]*?\bsrc\s*=\s*["'](https?:\/\/[^"']+)["'][^>]*>/giu,
@@ -5371,15 +5372,18 @@ function IssuesPanel2({
       return;
     }
     let cancelled = false;
+    const cached = issuesCache.get(workspaceId);
+    if (cached !== void 0) setPage(cached);
     setLoading(true);
     listIssues(workspaceId).then((value) => {
       if (cancelled) return;
+      issuesCache.set(workspaceId, value);
       setPage(value);
       setLoading(false);
     }).catch((reason) => {
       if (cancelled) return;
       console.warn("issue panel lookup failed:", reason);
-      setPage({ status: "unavailable", repo: null, reason: "gh-failed" });
+      if (cached === void 0) setPage({ status: "unavailable", repo: null, reason: "gh-failed" });
       setLoading(false);
     });
     return () => {
