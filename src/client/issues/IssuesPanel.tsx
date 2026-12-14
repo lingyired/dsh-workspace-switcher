@@ -335,7 +335,7 @@ export function IssuesPanel({
               }}
             >
               <span className={clsx(css.number, issueKind(issue) === 'pr' && css.prNumber)}>
-                {issueKind(issue) === 'pr' ? 'PR #' : '#'}{issue.number}
+                {issueKind(issue) === 'pr' ? 'PR#' : '#'}{issue.number}
               </span>
               <span className={css.rowText}>
                 <span className={css.titleLine}>

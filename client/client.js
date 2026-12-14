@@ -5518,7 +5518,7 @@ function IssuesPanel2({
             },
             children: [
               /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: clsx_default(IssuesPanel_default.number, issueKind(issue) === "pr" && IssuesPanel_default.prNumber), children: [
-                issueKind(issue) === "pr" ? "PR #" : "#",
+                issueKind(issue) === "pr" ? "PR#" : "#",
                 issue.number
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.rowText, children: [
