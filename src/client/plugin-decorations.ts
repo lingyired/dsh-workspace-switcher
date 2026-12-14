@@ -57,7 +57,7 @@ export async function loadDecorations(): Promise<void> {
 export async function saveWorkspaceDecoration(workspaceId: string, patch: Decoration): Promise<void> {
   state = { ...state, workspaces: { ...state.workspaces, [workspaceId]: { ...state.workspaces[workspaceId], ...patch } } }
   emit()
-  try { await putWorkspaceDecoration(workspaceId, patch) } catch { /* best-effort; UI keeps optimistic value */ }
+  try { await putWorkspaceDecoration(workspaceId, patch) } catch (reason) { console.warn('workspace decoration not saved:', reason) }
 }
 
 /**
@@ -68,7 +68,7 @@ export async function saveWorkspaceDecoration(workspaceId: string, patch: Decora
 export async function saveSessionDecoration(sessionId: string, patch: Decoration): Promise<void> {
   state = { ...state, sessions: { ...state.sessions, [sessionId]: { ...state.sessions[sessionId], ...patch } } }
   emit()
-  try { await putSessionDecoration(sessionId, patch) } catch { /* best-effort */ }
+  try { await putSessionDecoration(sessionId, patch) } catch (reason) { console.warn('session decoration not saved:', reason) }
 }
 
 /**

@@ -147,7 +147,8 @@ async function saveWorkspaceDecoration(workspaceId, patch) {
   emit();
   try {
     await putWorkspaceDecoration(workspaceId, patch);
-  } catch {
+  } catch (reason) {
+    console.warn("workspace decoration not saved:", reason);
   }
 }
 async function saveSessionDecoration(sessionId, patch) {
@@ -155,7 +156,8 @@ async function saveSessionDecoration(sessionId, patch) {
   emit();
   try {
     await putSessionDecoration(sessionId, patch);
-  } catch {
+  } catch (reason) {
+    console.warn("session decoration not saved:", reason);
   }
 }
 async function saveSessionIssue(sessionId, issue) {

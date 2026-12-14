@@ -13,7 +13,7 @@
  * Everything is defensive: a Host half that throws can take Host boot down with
  * it, so every step degrades to "no durable store" instead of failing.
  */
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import z from '@deepseek-ai/schemastery'
 import { registerIssueRoutes } from './issues-routes.js'
@@ -162,6 +162,31 @@ export function createStore(dataDir) {
   return { get, set, status: { persistence: file === null ? 'session' : 'file' } }
 }
 
+/**
+ * Bring the predecessor plugin's decorations over once. `dsh-session-row-tint`
+ * kept the same document shape in the sibling data directory; while this
+ * plugin has no store file yet, its document seeds ours. The legacy file is
+ * left untouched, so later choices here always win.
+ * @param store - the durable store just created.
+ * @param dataDir - this plugin's configured data directory.
+ */
+function seedLegacyDecorations(store, dataDir) {
+  if (typeof dataDir !== 'string' || !isAbsolute(dataDir)) return
+  try {
+    if (existsSync(join(dataDir, 'decorations.json'))) return
+    const legacy = join(dirname(dataDir), 'dsh-session-row-tint', 'decorations.json')
+    if (!existsSync(legacy)) return
+    const raw = JSON.parse(readFileSync(legacy, 'utf8'))
+    const doc = {
+      workspaces: cleanMap(raw?.workspaces),
+      sessions: cleanMap(raw?.sessions),
+      favorites: Array.isArray(raw?.favorites) ? cleanFavorites(raw.favorites) : undefined,
+    }
+    if (Object.keys(doc.workspaces).length === 0 && Object.keys(doc.sessions).length === 0) return
+    store.set(doc)
+  } catch { /* a missing or malformed legacy store is not an error */ }
+}
+
 /** Read a JSON object body, refusing anything oversized or mislabelled. */
 async function readJson(req, limit = BODY_CAP) {
   const contentType = String(req.headers?.['content-type'] ?? '').split(';', 1)[0].trim().toLowerCase()
@@ -221,7 +246,9 @@ export function apply(ctx, config = {}) {
   try {
     if (ctx === undefined || ctx === null || typeof ctx.inject !== 'function') return
     registerIssueRoutes(ctx, config)
-    const store = createStore(config === null || config === undefined ? undefined : config.dataDir)
+    const dataDir = config === null || config === undefined ? undefined : config.dataDir
+    const store = createStore(dataDir)
+    seedLegacyDecorations(store, dataDir)
     const settings = resolveSettings(config)
     ctx.inject(['webServer', 'connection'], (hostCtx) => {
       try {
