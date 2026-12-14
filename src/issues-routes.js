@@ -81,7 +81,9 @@ function toView(issue, kind) {
   return {
     number: issue.number,
     title: issue.title,
-    url: issue.url ?? issue.html_url,
+    // REST rows carry both the API endpoint as `url` and the web page as
+    // `html_url`; the panel's "open on GitHub" must land on the web page.
+    url: issue.html_url ?? issue.url,
     labels: labels.map(label => (typeof label === 'string' ? label : label.name)),
     labelColors: Object.fromEntries(labels.flatMap(label =>
       typeof label === 'object' && typeof label.color === 'string' && /^[0-9a-f]{6}$/iu.test(label.color)
