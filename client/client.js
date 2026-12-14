@@ -117,11 +117,46 @@ async function putSessionIssue(sessionId, issue) {
 }
 
 // src/client/plugin-decorations.ts
-var state = { workspaces: {}, sessions: {} };
+var LOCAL_KEY = "dsh-workspace-switcher:decorations";
+function readLocal() {
+  try {
+    const raw = globalThis.localStorage?.getItem(LOCAL_KEY);
+    const parsed = raw === null || raw === void 0 ? void 0 : JSON.parse(raw);
+    if (parsed !== null && typeof parsed === "object") {
+      const doc = parsed;
+      return { workspaces: doc.workspaces ?? {}, sessions: doc.sessions ?? {} };
+    }
+  } catch {
+  }
+  return { workspaces: {}, sessions: {} };
+}
+function writeLocal(doc) {
+  try {
+    globalThis.localStorage?.setItem(LOCAL_KEY, JSON.stringify(doc));
+  } catch {
+  }
+}
+var state = readLocal();
 var listeners2 = /* @__PURE__ */ new Set();
 var loadStarted = false;
 function emit() {
   for (const listener of listeners2) listener();
+}
+function patched(entry, patch) {
+  const next = { ...entry, ...patch };
+  if (next.color === null) delete next.color;
+  if (next.icon === null) delete next.icon;
+  if (next.issue === null) delete next.issue;
+  return Object.keys(next).length === 0 ? void 0 : next;
+}
+function setEntry(bucket, id, patch) {
+  const entries = { ...state[bucket] };
+  const entry = patched(entries[id], patch);
+  if (entry === void 0) delete entries[id];
+  else entries[id] = entry;
+  state = { ...state, [bucket]: entries };
+  writeLocal(state);
+  emit();
 }
 function getDecorations() {
   return state;
@@ -136,36 +171,39 @@ async function loadDecorations() {
   if (loadStarted) return;
   loadStarted = true;
   try {
-    state = await fetchDecorations();
+    const host = await fetchDecorations();
+    state = {
+      workspaces: { ...host.workspaces, ...state.workspaces },
+      sessions: { ...host.sessions, ...state.sessions }
+    };
+    writeLocal(state);
     emit();
   } catch {
     loadStarted = false;
   }
 }
 async function saveWorkspaceDecoration(workspaceId, patch) {
-  state = { ...state, workspaces: { ...state.workspaces, [workspaceId]: { ...state.workspaces[workspaceId], ...patch } } };
-  emit();
+  setEntry("workspaces", workspaceId, patch);
   try {
     await putWorkspaceDecoration(workspaceId, patch);
   } catch (reason) {
-    console.warn("workspace decoration not saved:", reason);
+    console.warn("workspace decoration not saved to the Host:", reason);
   }
 }
 async function saveSessionDecoration(sessionId, patch) {
-  state = { ...state, sessions: { ...state.sessions, [sessionId]: { ...state.sessions[sessionId], ...patch } } };
-  emit();
+  setEntry("sessions", sessionId, patch);
   try {
     await putSessionDecoration(sessionId, patch);
   } catch (reason) {
-    console.warn("session decoration not saved:", reason);
+    console.warn("session decoration not saved to the Host:", reason);
   }
 }
 async function saveSessionIssue(sessionId, issue) {
-  state = { ...state, sessions: { ...state.sessions, [sessionId]: { ...state.sessions[sessionId], issue } } };
-  emit();
+  setEntry("sessions", sessionId, { issue });
   try {
     await putSessionIssue(sessionId, issue);
-  } catch {
+  } catch (reason) {
+    console.warn("session issue not saved to the Host:", reason);
   }
 }
 
