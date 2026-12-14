@@ -1392,6 +1392,7 @@ var classMap = {
     "row": "ws_b9a2f8",
     "selected": "ws_1b325e",
     "number": "ws_a42b9f",
+    "prNumber": "ws_2fd793",
     "title": "ws_9f7bd9",
     "bound": "ws_04ad8a",
     "note": "ws_0e1036",
@@ -1688,6 +1689,11 @@ function injectStyles() {
   font-weight: 600;
   line-height: 17px;
   font-variant-numeric: tabular-nums;
+}
+
+/* Pull requests share the list but keep GitHub's purple identity. */
+.ws_2fd793 {
+  color: light-dark(#8250df, #a371f7);
 }
 
 .ws_9f7bd9 {
@@ -5284,6 +5290,9 @@ var IssuesPanel_default = IssuesPanel;
 // src/client/issues/IssuesPanel.tsx
 var import_jsx_runtime7 = require("react/jsx-runtime");
 var NO_LABEL = "__no_label__";
+function issueKind(row) {
+  return row.kind === "pr" ? "pr" : "issue";
+}
 var MARKDOWN_IMAGE = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu;
 var issuesCache = /* @__PURE__ */ new Map();
 function normalizeIssueImages(body) {
@@ -5508,8 +5517,8 @@ function IssuesPanel2({
               loadDetail(issue.number);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.number, children: [
-                "#",
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: clsx_default(IssuesPanel_default.number, issueKind(issue) === "pr" && IssuesPanel_default.prNumber), children: [
+                issueKind(issue) === "pr" ? "PR #" : "#",
                 issue.number
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.rowText, children: [
@@ -5626,19 +5635,19 @@ var zh = {
   "shortcut.forkFailed": "\u65E0\u6CD5\u5206\u53C9\u4F1A\u8BDD\uFF0C\u8BF7\u91CD\u8BD5",
   "section.workspaces": "\u5DE5\u4F5C\u533A",
   "section.sessions": "\u4F1A\u8BDD",
-  "section.issues": "Issues",
+  "section.issues": "GitHub",
   "issues.openCount": "{n} \u4E2A open",
-  "issues.empty": "\u6CA1\u6709 open \u7684 issue",
+  "issues.empty": "\u6CA1\u6709 open \u7684 issue \u6216 PR",
   "issues.noRepo": "\u8FD9\u4E2A\u5DE5\u4F5C\u533A\u6CA1\u6709 GitHub \u4ED3\u5E93",
   "issues.unavailable": "gh \u4E0D\u53EF\u7528\uFF0C\u65E0\u6CD5\u8BFB\u53D6 issue",
   "issues.failed": "\u8BFB\u53D6 issue \u5931\u8D25",
-  "issues.noBody": "\u8FD9\u4E2A issue \u6CA1\u6709\u63CF\u8FF0",
+  "issues.noBody": "\u6CA1\u6709\u63CF\u8FF0",
   "issues.refresh": "\u5237\u65B0 issue",
   "issues.labelsMenu": "\u6807\u7B7E",
   "issues.labelsExcluded": "\u5DF2\u6392\u9664 {n} \u4E2A",
   "issues.labelsSelectAll": "\u5168\u9009",
   "issues.boundToCurrent": "\u5DF2\u7ED1\u5B9A\u5F53\u524D\u4F1A\u8BDD",
-  "issues.prompt": "\u5904\u7406 #issue {n} \u300C{title}\u300D",
+  "issues.prompt": "\u5904\u7406 #{n} \u300C{title}\u300D",
   "issues.refreshing": "\u5237\u65B0\u4E2D\u2026",
   "issues.allLabels": "\u5168\u90E8",
   "issues.filterLabel": "\u6309\u6807\u7B7E\u7B5B\u9009",
@@ -5648,10 +5657,10 @@ var zh = {
   "issues.unbind": "\u53D6\u6D88\u7ED1\u5B9A",
   "issues.newSession": "\u65B0\u5EFA\u4F1A\u8BDD",
   "issues.openInGitHub": "\u5728 GitHub \u6253\u5F00",
-  "issues.panel.none": "\u9009\u62E9\u4E00\u4E2A issue\uFF0C\u7136\u540E\u65B0\u5EFA\u6216\u7ED1\u5B9A\u4F1A\u8BDD",
+  "issues.panel.none": "\u9009\u62E9\u4E00\u6761 issue \u6216 PR\uFF0C\u7136\u540E\u65B0\u5EFA\u6216\u7ED1\u5B9A\u4F1A\u8BDD",
   "issues.panel.current": "\u5F53\u524D\u4F1A\u8BDD\u5DF2\u7ED1\u5B9A #{n}",
   "issues.panel.selected": "\u5DF2\u9009\u62E9 #{n}\uFF0C\u53EF\u65B0\u5EFA\u4F1A\u8BDD\u6216\u7ED1\u5B9A",
-  "issues.guide.description": "\u67E5\u770B\u5F53\u524D\u5DE5\u4F5C\u533A\u7684 GitHub open issues\uFF0C\u5E76\u65B0\u5EFA\u6216\u7ED1\u5B9A\u4F1A\u8BDD",
+  "issues.guide.description": "\u67E5\u770B\u5F53\u524D\u5DE5\u4F5C\u533A\u7684 GitHub open issue \u4E0E PR\uFF0C\u5E76\u65B0\u5EFA\u6216\u7ED1\u5B9A\u4F1A\u8BDD",
   "switcher.all": "\u5168\u90E8",
   "switcher.more": "\u8FD8\u6709 {n} \u4E2A",
   "section.today": "\u4ECA\u5929",
@@ -5812,19 +5821,19 @@ var en = {
   "shortcut.forkFailed": "Could not fork the session. Try again.",
   "section.workspaces": "Workspaces",
   "section.sessions": "Sessions",
-  "section.issues": "Issues",
+  "section.issues": "GitHub",
   "issues.openCount": "{n} open",
-  "issues.empty": "No open issues",
+  "issues.empty": "No open issues or pull requests",
   "issues.noRepo": "This workspace has no GitHub repository",
   "issues.unavailable": "gh is unavailable; issues cannot be read",
   "issues.failed": "Reading issues failed",
-  "issues.noBody": "This issue has no description",
+  "issues.noBody": "No description",
   "issues.refresh": "Refresh issues",
   "issues.labelsMenu": "Labels",
   "issues.labelsExcluded": "{n} excluded",
   "issues.labelsSelectAll": "Select all",
   "issues.boundToCurrent": "Bound to current session",
-  "issues.prompt": 'Handle #issue {n} "{title}"',
+  "issues.prompt": 'Handle #{n} "{title}"',
   "issues.refreshing": "Refreshing\u2026",
   "issues.allLabels": "All",
   "issues.filterLabel": "Filter by label",
@@ -5834,10 +5843,10 @@ var en = {
   "issues.unbind": "Unbind",
   "issues.newSession": "New session",
   "issues.openInGitHub": "Open on GitHub",
-  "issues.panel.none": "Select an issue to start or bind a session",
+  "issues.panel.none": "Select an issue or pull request to start or bind a session",
   "issues.panel.current": "Current session is bound to #{n}",
   "issues.panel.selected": "Selected #{n}; start a session or bind it",
-  "issues.guide.description": "Open GitHub issues for this workspace, and start or bind a session",
+  "issues.guide.description": "Open GitHub issues and pull requests for this workspace, and start or bind a session",
   "switcher.all": "All",
   "switcher.more": "{n} more",
   "section.today": "Today",
@@ -5998,7 +6007,7 @@ var ja = {
   "shortcut.forkFailed": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30D5\u30A9\u30FC\u30AF\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
   "section.workspaces": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9",
   "section.sessions": "\u30BB\u30C3\u30B7\u30E7\u30F3",
-  "section.issues": "Issues",
+  "section.issues": "GitHub",
   "issues.openCount": "open {n} \u4EF6",
   "issues.empty": "open \u306E issue \u306F\u3042\u308A\u307E\u305B\u3093",
   "issues.noRepo": "\u3053\u306E\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u306B GitHub \u30EA\u30DD\u30B8\u30C8\u30EA\u304C\u3042\u308A\u307E\u305B\u3093",
@@ -6184,7 +6193,7 @@ var es = {
   "shortcut.forkFailed": "No se pudo bifurcar la sesi\xF3n. Intentar otra vez.",
   "section.workspaces": "Espacios de trabajo",
   "section.sessions": "Sesiones",
-  "section.issues": "Issues",
+  "section.issues": "GitHub",
   "issues.openCount": "{n} abiertos",
   "issues.empty": "No hay issues abiertos",
   "issues.noRepo": "Este espacio de trabajo no tiene repositorio de GitHub",
@@ -6370,7 +6379,7 @@ var fr = {
   "shortcut.forkFailed": "Impossible de bifurquer la session. Essayer \xE0 nouveau.",
   "section.workspaces": "Espaces de travail",
   "section.sessions": "S\xE9ances",
-  "section.issues": "Issues",
+  "section.issues": "GitHub",
   "issues.openCount": "{n} ouverts",
   "issues.empty": "Aucun issue ouvert",
   "issues.noRepo": "Cet espace de travail n'a pas de d\xE9p\xF4t GitHub",
@@ -6556,7 +6565,7 @@ var de = {
   "shortcut.forkFailed": "Die Sitzung konnte nicht aufgeteilt werden. Versuchen Sie es erneut.",
   "section.workspaces": "Arbeitsbereiche",
   "section.sessions": "Sitzungen",
-  "section.issues": "Issues",
+  "section.issues": "GitHub",
   "issues.openCount": "{n} offen",
   "issues.empty": "Keine offenen Issues",
   "issues.noRepo": "Dieser Arbeitsbereich hat kein GitHub-Repository",
@@ -6742,7 +6751,7 @@ var ru = {
   "shortcut.forkFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0440\u0430\u0437\u0432\u0435\u0442\u0432\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0435 \u0440\u0430\u0437.",
   "section.workspaces": "\u0420\u0430\u0431\u043E\u0447\u0438\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430",
   "section.sessions": "\u0421\u0435\u0441\u0441\u0438\u0438",
-  "section.issues": "Issues",
+  "section.issues": "GitHub",
   "issues.openCount": "{n} \u043E\u0442\u043A\u0440\u044B\u0442\u043E",
   "issues.empty": "\u041D\u0435\u0442 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0445 issues",
   "issues.noRepo": "\u0423 \u044D\u0442\u043E\u0433\u043E \u0440\u0430\u0431\u043E\u0447\u0435\u0433\u043E \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430 \u043D\u0435\u0442 \u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u044F GitHub",
@@ -6928,7 +6937,7 @@ var pt = {
   "shortcut.forkFailed": "N\xE3o foi poss\xEDvel bifurcar a sess\xE3o. Tente novamente.",
   "section.workspaces": "Espa\xE7os de trabalho",
   "section.sessions": "Sess\xF5es",
-  "section.issues": "Issues",
+  "section.issues": "GitHub",
   "issues.openCount": "{n} abertos",
   "issues.empty": "Nenhum issue aberto",
   "issues.noRepo": "Este espa\xE7o de trabalho n\xE3o tem reposit\xF3rio do GitHub",
@@ -7411,8 +7420,8 @@ function apply(ctx) {
   const sidebarRightTabs = ctx.get("sidebarRightTabs");
   const SWITCHER_NS = "workspace-switcher";
   const SWITCHER_TEXTS = {
-    zh: { noLabel: "\u65E0\u6807\u7B7E", pinIssuesOn: "\u53D6\u6D88\u56FA\u5B9A\u53F3\u4FA7 Issues", pinIssuesOff: "\u56FA\u5B9A\u53F3\u4FA7 Issues", allSessions: "\u5168\u90E8\u4F1A\u8BDD" },
-    en: { noLabel: "No label", pinIssuesOn: "Unpin the Issues panel", pinIssuesOff: "Pin the Issues panel", allSessions: "All sessions" },
+    zh: { noLabel: "\u65E0\u6807\u7B7E", pinIssuesOn: "\u53D6\u6D88\u56FA\u5B9A\u53F3\u4FA7 GitHub \u9762\u677F", pinIssuesOff: "\u56FA\u5B9A\u53F3\u4FA7 GitHub \u9762\u677F", allSessions: "\u5168\u90E8\u4F1A\u8BDD" },
+    en: { noLabel: "No label", pinIssuesOn: "Unpin the GitHub panel", pinIssuesOff: "Pin the GitHub panel", allSessions: "All sessions" },
     ja: { noLabel: "\u30E9\u30D9\u30EB\u306A\u3057", pinIssuesOn: "Issues \u30D1\u30CD\u30EB\u306E\u56FA\u5B9A\u3092\u89E3\u9664", pinIssuesOff: "Issues \u30D1\u30CD\u30EB\u3092\u56FA\u5B9A", allSessions: "\u3059\u3079\u3066\u306E\u30BB\u30C3\u30B7\u30E7\u30F3" },
     es: { noLabel: "Sin etiqueta", pinIssuesOn: "Desfijar el panel Issues", pinIssuesOff: "Fijar el panel Issues", allSessions: "Todas las sesiones" },
     fr: { noLabel: "Sans \xE9tiquette", pinIssuesOn: "D\xE9tacher le panneau Issues", pinIssuesOff: "\xC9pingler le panneau Issues", allSessions: "Toutes les sessions" },

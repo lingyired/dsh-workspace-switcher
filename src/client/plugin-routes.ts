@@ -68,7 +68,7 @@ export async function putSessionDecoration(sessionId: string, patch: Decoration)
   await postJson('/sessions', { sessionId, ...patch })
 }
 
-/** One GitHub issue row as the switcher UI expects it. */
+/** One GitHub issue or pull-request row as the switcher UI expects it. */
 export interface IssueView {
   number: number
   title: string
@@ -77,6 +77,8 @@ export interface IssueView {
   labelColors: Record<string, string>
   assignees: string[]
   updatedAt: string
+  /** Which row this is; both share one number sequence. */
+  kind?: 'issue' | 'pr'
 }
 
 /**

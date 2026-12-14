@@ -132,6 +132,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Pull requests share the list but keep GitHub's purple identity. */
+.prNumber {
+  color: light-dark(#8250df, #a371f7);
+}
+
 .title {
   flex: 1;
   min-width: 0;

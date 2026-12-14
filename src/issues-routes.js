@@ -69,10 +69,13 @@ async function repoForPath(dir) {
 
 /**
  * Normalize a `gh --json` row or a REST issue object into the view the UI uses.
- * @param issue - GitHub issue payload.
+ * GitHub numbers issues and pull requests in one sequence, so a row carries
+ * `kind` to tell the two apart in the shared list.
+ * @param issue - GitHub issue or pull request payload.
+ * @param kind - explicit kind for `gh pr` rows (the payload carries no marker there).
  * @returns the issue view.
  */
-function toView(issue) {
+function toView(issue, kind) {
   const labels = issue.labels ?? []
   const assignees = issue.assignees ?? []
   return {
@@ -86,6 +89,7 @@ function toView(issue) {
         : [])),
     assignees: assignees.map(assignee => (typeof assignee === 'string' ? assignee : assignee.login)),
     updatedAt: issue.updatedAt ?? issue.updated_at,
+    kind: kind ?? (issue.pull_request === undefined ? 'issue' : 'pr'),
   }
 }
 
@@ -108,15 +112,28 @@ async function apiGet(repo, path, token) {
   return await response.json()
 }
 
-/** List open issues via the `gh` CLI. */
+/**
+ * List open issues and pull requests via the `gh` CLI. `gh issue list` omits
+ * pull requests, so both commands run and their rows merge by last update.
+ * A failing pull-request lookup must not hide the issues.
+ */
 async function listIssuesViaGh(dir, limit) {
-  const { stdout } = await run('gh', [
-    'issue', 'list',
-    '--json', 'number,title,url,labels,assignees,updatedAt',
-    '--limit', String(limit), '--state', 'open',
-  ], { cwd: dir, timeout: COMMAND_TIMEOUT_MS, maxBuffer: MAX_OUTPUT_BYTES })
-  const rows = JSON.parse(stdout)
-  return Array.isArray(rows) ? rows.map(toView) : []
+  const fields = 'number,title,url,labels,assignees,updatedAt'
+  const options = { cwd: dir, timeout: COMMAND_TIMEOUT_MS, maxBuffer: MAX_OUTPUT_BYTES }
+  const [issueRun, prRun] = await Promise.all([
+    run('gh', ['issue', 'list', '--json', fields, '--limit', String(limit), '--state', 'open'], options),
+    run('gh', ['pr', 'list', '--json', fields, '--limit', String(limit), '--state', 'open'], options)
+      .catch(() => ({ stdout: '[]' })),
+  ])
+  const issues = JSON.parse(issueRun.stdout)
+  const pullRequests = JSON.parse(prRun.stdout)
+  const rows = [
+    ...(Array.isArray(issues) ? issues.map(row => toView(row, 'issue')) : []),
+    ...(Array.isArray(pullRequests) ? pullRequests.map(row => toView(row, 'pr')) : []),
+  ]
+  return rows
+    .sort((a, b) => (Date.parse(b.updatedAt ?? '') || 0) - (Date.parse(a.updatedAt ?? '') || 0))
+    .slice(0, limit)
 }
 
 /** Read one issue via the `gh` CLI. */
@@ -129,12 +146,13 @@ async function getIssueViaGh(dir, number) {
 }
 
 /**
- * List open issues over the REST API. The issues endpoint also returns pull
- * requests, so it pages until `limit` real issues are collected.
+ * List open issues and pull requests over the REST API. The issues endpoint
+ * returns both (pull requests carry a `pull_request` marker), already sorted
+ * by last update, so rows are collected until `limit` is reached.
  * @param repo - `owner/name`.
  * @param limit - max rows.
  * @param token - GitHub token, or null.
- * @returns issue views.
+ * @returns issue and pull-request views.
  */
 async function listIssuesViaApi(repo, limit, token) {
   const perPage = Math.min(100, Math.max(limit, 30))
@@ -143,7 +161,6 @@ async function listIssuesViaApi(repo, limit, token) {
     const rows = await apiGet(repo, `/issues?state=open&sort=updated&direction=desc&per_page=${perPage}&page=${page}`, token)
     if (!Array.isArray(rows) || rows.length === 0) break
     for (const row of rows) {
-      if (row.pull_request !== undefined) continue
       out.push(toView(row))
       if (out.length >= limit) break
     }
@@ -164,12 +181,12 @@ function detailOf(row) {
 }
 
 /**
- * List a repo directory's open GitHub issues: REST API when the checkout is on
- * github.com, `gh` as the fallback (and for other GitHub hosts).
+ * List a repo directory's open GitHub issues and pull requests: REST API when
+ * the checkout is on github.com, `gh` as the fallback (and for other GitHub hosts).
  * @param dir - a filesystem path inside a GitHub checkout.
  * @param limit - max rows.
  * @param options - `{ token }` to override the resolved GitHub token.
- * @returns issue views.
+ * @returns issue and pull-request views.
  */
 export async function listIssuesForPath(dir, limit = 50, options = {}) {
   const repo = await repoForPath(dir)

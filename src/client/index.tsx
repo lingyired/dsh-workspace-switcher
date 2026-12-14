@@ -408,8 +408,8 @@ export function apply(ctx: any): void {
   // own namespace, so it never collides with the built-in dictionary.
   const SWITCHER_NS = 'workspace-switcher'
   const SWITCHER_TEXTS: Record<string, { noLabel: string; pinIssuesOn: string; pinIssuesOff: string; allSessions: string }> = {
-    zh: { noLabel: '无标签', pinIssuesOn: '取消固定右侧 Issues', pinIssuesOff: '固定右侧 Issues', allSessions: '全部会话' },
-    en: { noLabel: 'No label', pinIssuesOn: 'Unpin the Issues panel', pinIssuesOff: 'Pin the Issues panel', allSessions: 'All sessions' },
+    zh: { noLabel: '无标签', pinIssuesOn: '取消固定右侧 GitHub 面板', pinIssuesOff: '固定右侧 GitHub 面板', allSessions: '全部会话' },
+    en: { noLabel: 'No label', pinIssuesOn: 'Unpin the GitHub panel', pinIssuesOff: 'Pin the GitHub panel', allSessions: 'All sessions' },
     ja: { noLabel: 'ラベルなし', pinIssuesOn: 'Issues パネルの固定を解除', pinIssuesOff: 'Issues パネルを固定', allSessions: 'すべてのセッション' },
     es: { noLabel: 'Sin etiqueta', pinIssuesOn: 'Desfijar el panel Issues', pinIssuesOff: 'Fijar el panel Issues', allSessions: 'Todas las sesiones' },
     fr: { noLabel: 'Sans étiquette', pinIssuesOn: 'Détacher le panneau Issues', pinIssuesOff: 'Épingler le panneau Issues', allSessions: 'Toutes les sessions' },

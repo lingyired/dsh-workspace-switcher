@@ -1,7 +1,7 @@
 /**
- * Right-panel Issues page: every open GitHub issue of one Workspace, with the
- * actions that turn one into work — start a new Session bound to it, or bind
- * the current Session to it.
+ * Right-panel GitHub page: every open GitHub issue and pull request of one
+ * Workspace, with the actions that turn one into work — start a new Session
+ * bound to it, or bind the current Session to it.
  */
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useMemo, useState } from 'react'
 import clsx from 'clsx'
@@ -49,6 +49,18 @@ export interface IssuesPanelInjected {
 
 /** Sentinel filter key standing for issues that carry no label at all. */
 const NO_LABEL = '__no_label__'
+
+/** GitHub numbers issues and pull requests in one sequence; a row says which. */
+type IssueKind = 'issue' | 'pr'
+
+/**
+ * Read a row's kind, defaulting to a plain issue.
+ * @param row - a list row (older Host responses carry no kind).
+ * @returns the row kind.
+ */
+function issueKind(row: { readonly kind?: IssueKind }): IssueKind {
+  return row.kind === 'pr' ? 'pr' : 'issue'
+}
 
 /** Props assembled by the right-panel tab seat. */
 export type IssuesPanelProps = PropsRuntime<'sidebar.right.pane.tab'>
@@ -322,7 +334,9 @@ export function IssuesPanel({
                 loadDetail(issue.number)
               }}
             >
-              <span className={css.number}>#{issue.number}</span>
+              <span className={clsx(css.number, issueKind(issue) === 'pr' && css.prNumber)}>
+                {issueKind(issue) === 'pr' ? 'PR #' : '#'}{issue.number}
+              </span>
               <span className={css.rowText}>
                 <span className={css.titleLine}>
                   <span className={css.title}>{issue.title}</span>
