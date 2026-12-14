@@ -186,22 +186,22 @@ function detailOf(row) {
  * @param dir - a filesystem path inside a GitHub checkout.
  * @param limit - max rows.
  * @param options - `{ token }` to override the resolved GitHub token.
- * @returns issue and pull-request views.
+ * @returns the resolved `owner/name` (or null) plus issue and pull-request views.
  */
 export async function listIssuesForPath(dir, limit = 50, options = {}) {
   const repo = await repoForPath(dir)
   if (repo !== null) {
     try {
-      return await listIssuesViaApi(repo, limit, await resolveToken(options.token))
+      return { repo, issues: await listIssuesViaApi(repo, limit, await resolveToken(options.token)) }
     } catch (error) {
       try {
-        return await listIssuesViaGh(dir, limit)
+        return { repo, issues: await listIssuesViaGh(dir, limit) }
       } catch {
         throw error
       }
     }
   }
-  return await listIssuesViaGh(dir, limit)
+  return { repo: null, issues: await listIssuesViaGh(dir, limit) }
 }
 
 /**
@@ -274,8 +274,8 @@ export function registerIssueRoutes(ctx, config) {
           const dir = pathOf(workspaceId)
           if (dir === undefined) { sendJson(res, 404, { status: 'error', message: 'unknown workspace' }); return }
           try {
-            const issues = await listIssuesForPath(dir, 50, { token })
-            sendJson(res, 200, { status: 'ok', issues })
+            const { repo, issues } = await listIssuesForPath(dir, 50, { token })
+            sendJson(res, 200, { status: 'ok', repo, issues })
           } catch (error) {
             sendJson(res, 200, { status: 'error', message: String(error?.message ?? error) })
           }

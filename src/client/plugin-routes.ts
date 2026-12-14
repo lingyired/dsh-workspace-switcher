@@ -82,11 +82,11 @@ export interface IssueView {
 }
 
 /**
- * List a workspace's open GitHub issues through the plugin Host route.
+ * List a workspace's open GitHub issues and pull requests through the plugin Host route.
  * @param workspaceId - workspace id.
- * @returns status plus issue rows.
+ * @returns status, the resolved repo, and issue/PR rows.
  */
-export async function fetchIssues(workspaceId: string): Promise<{ status: string; issues?: IssueView[]; message?: string }> {
+export async function fetchIssues(workspaceId: string): Promise<{ status: string; repo?: string | null; issues?: IssueView[]; message?: string }> {
   return await getJson(`/issues?workspaceId=${encodeURIComponent(workspaceId)}`)
 }
 

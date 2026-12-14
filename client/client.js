@@ -5428,7 +5428,7 @@ function IssuesPanel2({
   }, [requestedIssue, page]);
   return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.root, children: [
     /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.header, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.repo, children: page?.status === "ok" ? page.repo : t("section.issues") }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.repo, children: page?.status === "ok" ? page.repo ?? t("section.issues") : t("section.issues") }),
       page?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.count, children: t("issues.openCount", { n: issues.length }) }),
       loading && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.refreshing, children: t("issues.refreshing") }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(

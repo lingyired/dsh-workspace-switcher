@@ -244,7 +244,7 @@ export function IssuesPanel({
   return (
     <div className={css.root}>
       <div className={css.header}>
-        <span className={css.repo}>{page?.status === 'ok' ? page.repo : t('section.issues')}</span>
+        <span className={css.repo}>{page?.status === 'ok' ? page.repo ?? t('section.issues') : t('section.issues')}</span>
         {page?.status === 'ok' && (
           <span className={css.count}>{t('issues.openCount', { n: issues.length })}</span>
         )}
