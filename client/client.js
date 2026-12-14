@@ -5261,6 +5261,23 @@ function setSessionAppearanceRequest(next) {
   for (const listener of listeners5) listener();
 }
 
+// src/client/issues/GithubIcon.tsx
+var import_jsx_runtime7 = require("react/jsx-runtime");
+function GithubIcon({ size = 16, className }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    "svg",
+    {
+      width: size,
+      height: size,
+      viewBox: "0 0 16 16",
+      fill: "currentColor",
+      className,
+      "aria-hidden": "true",
+      children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" })
+    }
+  );
+}
+
 // src/client/issues/definition.ts
 var ISSUES_KIND = "workspace-issues";
 var ISSUES_ID = "dsh-workspace-switcher#issues";
@@ -5273,6 +5290,7 @@ function issuesDefinition(t) {
     guide: [{
       id: "workspace-issues",
       order: 40,
+      icon: GithubIcon,
       title: () => t("section.issues"),
       description: () => t("issues.guide.description")
     }]
@@ -5288,7 +5306,7 @@ var import_client7 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var IssuesPanel_default = IssuesPanel;
 
 // src/client/issues/IssuesPanel.tsx
-var import_jsx_runtime7 = require("react/jsx-runtime");
+var import_jsx_runtime8 = require("react/jsx-runtime");
 var NO_LABEL = "__no_label__";
 function issueKind(row) {
   return row.kind === "pr" ? "pr" : "issue";
@@ -5308,9 +5326,9 @@ function IssueBody({ body, t }) {
   let index = 0;
   for (const match of normalized.matchAll(MARKDOWN_IMAGE)) {
     const start = match.index ?? 0;
-    if (start > cursor) parts.push(/* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor, start) }, `t${index}`));
+    if (start > cursor) parts.push(/* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor, start) }, `t${index}`));
     parts.push(
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "img",
         {
           className: IssuesPanel_default.bodyImage,
@@ -5325,9 +5343,9 @@ function IssueBody({ body, t }) {
     cursor = start + match[0].length;
     index += 1;
   }
-  if (cursor < normalized.length) parts.push(/* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor) }, `t${index}`));
-  if (parts.length === 0) parts.push(/* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.bodyText, children: t("issues.noBody") }, "empty"));
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_jsx_runtime7.Fragment, { children: parts });
+  if (cursor < normalized.length) parts.push(/* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: IssuesPanel_default.bodyText, children: normalized.slice(cursor) }, `t${index}`));
+  if (parts.length === 0) parts.push(/* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: IssuesPanel_default.bodyText, children: t("issues.noBody") }, "empty"));
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_jsx_runtime8.Fragment, { children: parts });
 }
 function IssuesPanel2({
   sessionId,
@@ -5426,12 +5444,12 @@ function IssuesPanel2({
     setSelected(requestedIssue);
     loadDetail(requestedIssue);
   }, [requestedIssue, page]);
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.root, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.header, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.repo, children: page?.status === "ok" ? page.repo ?? t("section.issues") : t("section.issues") }),
-      page?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.count, children: t("issues.openCount", { n: issues.length }) }),
-      loading && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.refreshing, children: t("issues.refreshing") }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: IssuesPanel_default.root, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: IssuesPanel_default.header, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: IssuesPanel_default.repo, children: page?.status === "ok" ? page.repo ?? t("section.issues") : t("section.issues") }),
+      page?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: IssuesPanel_default.count, children: t("issues.openCount", { n: issues.length }) }),
+      loading && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: IssuesPanel_default.refreshing, children: t("issues.refreshing") }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "button",
         {
           type: "button",
@@ -5440,10 +5458,10 @@ function IssuesPanel2({
           "aria-label": issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
           title: issuesPinned ? issuesPinOnLabel : issuesPinOffLabel,
           onClick: toggleIssuesPin,
-          children: issuesPinned ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconPinFillRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconPinOutlineRegular, {})
+          children: issuesPinned ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client7.IconPinFillRegular, {}) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client7.IconPinOutlineRegular, {})
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "button",
         {
           type: "button",
@@ -5454,12 +5472,12 @@ function IssuesPanel2({
           onClick: () => {
             setRefresh((value) => value + 1);
           },
-          children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconRefreshOutlineRegular, {})
+          children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client7.IconRefreshOutlineRegular, {})
         }
       )
     ] }),
-    page?.status === "ok" && issues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.filters, "aria-label": t("issues.filterLabel"), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    page?.status === "ok" && issues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: IssuesPanel_default.filters, "aria-label": t("issues.filterLabel"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "button",
         {
           type: "button",
@@ -5471,7 +5489,7 @@ function IssuesPanel2({
           children: noLabelText
         }
       ),
-      labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "button",
         {
           type: "button",
@@ -5484,7 +5502,7 @@ function IssuesPanel2({
         },
         label
       )),
-      excludedLabels.size > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      excludedLabels.size > 0 && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "button",
         {
           type: "button",
@@ -5496,12 +5514,12 @@ function IssuesPanel2({
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.list, children: [
-      loading && page === null && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.note, children: "\u2026" }),
-      page?.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.note, children: page.reason === "no-repo" ? t("issues.noRepo") : page.reason === "subprocess-unavailable" ? t("issues.unavailable") : page.message === void 0 ? t("issues.failed") : page.message }),
-      page?.status === "ok" && issues.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.note, children: t("issues.empty") }),
-      visibleIssues.map((issue) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_react6.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: IssuesPanel_default.list, children: [
+      loading && page === null && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: IssuesPanel_default.note, children: "\u2026" }),
+      page?.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: IssuesPanel_default.note, children: page.reason === "no-repo" ? t("issues.noRepo") : page.reason === "subprocess-unavailable" ? t("issues.unavailable") : page.message === void 0 ? t("issues.failed") : page.message }),
+      page?.status === "ok" && issues.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: IssuesPanel_default.note, children: t("issues.empty") }),
+      visibleIssues.map((issue) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_react6.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
           "button",
           {
             type: "button",
@@ -5517,14 +5535,14 @@ function IssuesPanel2({
               loadDetail(issue.number);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: clsx_default(IssuesPanel_default.number, issueKind(issue) === "pr" && IssuesPanel_default.prNumber), children: [
+              /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: clsx_default(IssuesPanel_default.number, issueKind(issue) === "pr" && IssuesPanel_default.prNumber), children: [
                 issueKind(issue) === "pr" ? "PR#" : "#",
                 issue.number
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.rowText, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.titleLine, children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: IssuesPanel_default.title, children: issue.title }),
-                  issue.labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: IssuesPanel_default.rowText, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: IssuesPanel_default.titleLine, children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: IssuesPanel_default.title, children: issue.title }),
+                  issue.labels.map((label) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
                     "span",
                     {
                       className: IssuesPanel_default.label,
@@ -5534,8 +5552,8 @@ function IssuesPanel2({
                     label
                   ))
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.meta, children: [
-                  boundIssue === issue.number && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: IssuesPanel_default.bound, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: IssuesPanel_default.meta, children: [
+                  boundIssue === issue.number && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: IssuesPanel_default.bound, children: [
                     "\u25CF ",
                     t("issues.boundToCurrent")
                   ] }),
@@ -5548,24 +5566,24 @@ function IssuesPanel2({
             ]
           }
         ),
-        selected === issue.number && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.detail, children: [
-          detailLoading && detail === null && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.detailNote, children: "\u2026" }),
-          detail?.number === issue.number && detail.value.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.detailNote, children: detail.value.reason === "no-repo" ? t("issues.noRepo") : detail.value.reason === "subprocess-unavailable" ? t("issues.unavailable") : detail.value.message ?? t("issues.failed") }),
-          detail?.number === issue.number && detail.value.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.detailMeta, children: [
+        selected === issue.number && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: IssuesPanel_default.detail, children: [
+          detailLoading && detail === null && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: IssuesPanel_default.detailNote, children: "\u2026" }),
+          detail?.number === issue.number && detail.value.status === "unavailable" && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: IssuesPanel_default.detailNote, children: detail.value.reason === "no-repo" ? t("issues.noRepo") : detail.value.reason === "subprocess-unavailable" ? t("issues.unavailable") : detail.value.message ?? t("issues.failed") }),
+          detail?.number === issue.number && detail.value.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: IssuesPanel_default.detailMeta, children: [
               detail.value.issue.author,
               " \xB7 ",
               detail.value.issue.state
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.body, children: detail.value.issue.body.trim() === "" ? t("issues.noBody") : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(IssueBody, { body: detail.value.issue.body, t }) })
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: IssuesPanel_default.body, children: detail.value.issue.body.trim() === "" ? t("issues.noBody") : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(IssueBody, { body: detail.value.issue.body, t }) })
           ] })
         ] })
       ] }, issue.number))
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.footer, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: IssuesPanel_default.status, children: boundIssue !== void 0 ? t("issues.panel.current", { n: boundIssue }) : selectedIssue === void 0 ? t("issues.panel.none") : t("issues.panel.selected", { n: selectedIssue.number }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: IssuesPanel_default.actions, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: IssuesPanel_default.footer, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: IssuesPanel_default.status, children: boundIssue !== void 0 ? t("issues.panel.current", { n: boundIssue }) : selectedIssue === void 0 ? t("issues.panel.none") : t("issues.panel.selected", { n: selectedIssue.number }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: IssuesPanel_default.actions, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
           "button",
           {
             type: "button",
@@ -5575,12 +5593,12 @@ function IssuesPanel2({
               if (selectedIssue !== void 0) openExternal(selectedIssue.url);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client7.IconRightUpOutlineRegular, {}),
+              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client7.IconRightUpOutlineRegular, {}),
               t("issues.openInGitHub")
             ]
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
           "button",
           {
             type: "button",
@@ -5594,7 +5612,7 @@ function IssuesPanel2({
             children: t("issues.newSession")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
           "button",
           {
             type: "button",
@@ -5635,7 +5653,7 @@ var zh = {
   "shortcut.forkFailed": "\u65E0\u6CD5\u5206\u53C9\u4F1A\u8BDD\uFF0C\u8BF7\u91CD\u8BD5",
   "section.workspaces": "\u5DE5\u4F5C\u533A",
   "section.sessions": "\u4F1A\u8BDD",
-  "section.issues": "GitHub",
+  "section.issues": "Issues",
   "issues.openCount": "{n} \u4E2A open",
   "issues.empty": "\u6CA1\u6709 open \u7684 issue \u6216 PR",
   "issues.noRepo": "\u8FD9\u4E2A\u5DE5\u4F5C\u533A\u6CA1\u6709 GitHub \u4ED3\u5E93",
@@ -5821,7 +5839,7 @@ var en = {
   "shortcut.forkFailed": "Could not fork the session. Try again.",
   "section.workspaces": "Workspaces",
   "section.sessions": "Sessions",
-  "section.issues": "GitHub",
+  "section.issues": "Issues",
   "issues.openCount": "{n} open",
   "issues.empty": "No open issues or pull requests",
   "issues.noRepo": "This workspace has no GitHub repository",
@@ -6007,7 +6025,7 @@ var ja = {
   "shortcut.forkFailed": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u30D5\u30A9\u30FC\u30AF\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
   "section.workspaces": "\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9",
   "section.sessions": "\u30BB\u30C3\u30B7\u30E7\u30F3",
-  "section.issues": "GitHub",
+  "section.issues": "Issues",
   "issues.openCount": "open {n} \u4EF6",
   "issues.empty": "open \u306E issue \u306F\u3042\u308A\u307E\u305B\u3093",
   "issues.noRepo": "\u3053\u306E\u30EF\u30FC\u30AF\u30B9\u30DA\u30FC\u30B9\u306B GitHub \u30EA\u30DD\u30B8\u30C8\u30EA\u304C\u3042\u308A\u307E\u305B\u3093",
@@ -6193,7 +6211,7 @@ var es = {
   "shortcut.forkFailed": "No se pudo bifurcar la sesi\xF3n. Intentar otra vez.",
   "section.workspaces": "Espacios de trabajo",
   "section.sessions": "Sesiones",
-  "section.issues": "GitHub",
+  "section.issues": "Issues",
   "issues.openCount": "{n} abiertos",
   "issues.empty": "No hay issues abiertos",
   "issues.noRepo": "Este espacio de trabajo no tiene repositorio de GitHub",
@@ -6379,7 +6397,7 @@ var fr = {
   "shortcut.forkFailed": "Impossible de bifurquer la session. Essayer \xE0 nouveau.",
   "section.workspaces": "Espaces de travail",
   "section.sessions": "S\xE9ances",
-  "section.issues": "GitHub",
+  "section.issues": "Issues",
   "issues.openCount": "{n} ouverts",
   "issues.empty": "Aucun issue ouvert",
   "issues.noRepo": "Cet espace de travail n'a pas de d\xE9p\xF4t GitHub",
@@ -6565,7 +6583,7 @@ var de = {
   "shortcut.forkFailed": "Die Sitzung konnte nicht aufgeteilt werden. Versuchen Sie es erneut.",
   "section.workspaces": "Arbeitsbereiche",
   "section.sessions": "Sitzungen",
-  "section.issues": "GitHub",
+  "section.issues": "Issues",
   "issues.openCount": "{n} offen",
   "issues.empty": "Keine offenen Issues",
   "issues.noRepo": "Dieser Arbeitsbereich hat kein GitHub-Repository",
@@ -6751,7 +6769,7 @@ var ru = {
   "shortcut.forkFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0440\u0430\u0437\u0432\u0435\u0442\u0432\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0435 \u0440\u0430\u0437.",
   "section.workspaces": "\u0420\u0430\u0431\u043E\u0447\u0438\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430",
   "section.sessions": "\u0421\u0435\u0441\u0441\u0438\u0438",
-  "section.issues": "GitHub",
+  "section.issues": "Issues",
   "issues.openCount": "{n} \u043E\u0442\u043A\u0440\u044B\u0442\u043E",
   "issues.empty": "\u041D\u0435\u0442 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0445 issues",
   "issues.noRepo": "\u0423 \u044D\u0442\u043E\u0433\u043E \u0440\u0430\u0431\u043E\u0447\u0435\u0433\u043E \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430 \u043D\u0435\u0442 \u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u044F GitHub",
@@ -6937,7 +6955,7 @@ var pt = {
   "shortcut.forkFailed": "N\xE3o foi poss\xEDvel bifurcar a sess\xE3o. Tente novamente.",
   "section.workspaces": "Espa\xE7os de trabalho",
   "section.sessions": "Sess\xF5es",
-  "section.issues": "GitHub",
+  "section.issues": "Issues",
   "issues.openCount": "{n} abertos",
   "issues.empty": "Nenhum issue aberto",
   "issues.noRepo": "Este espa\xE7o de trabalho n\xE3o tem reposit\xF3rio do GitHub",
@@ -7106,7 +7124,7 @@ var pt = {
 };
 
 // src/client/index.tsx
-var import_jsx_runtime8 = require("react/jsx-runtime");
+var import_jsx_runtime9 = require("react/jsx-runtime");
 var name = "dsh-workspace-switcher";
 var inject = [
   "slots",
@@ -7220,8 +7238,8 @@ function SwitcherSection(props) {
     if (!issuesPinned || selectedWorkspaceId === void 0) return;
     props.openIssuesPanel(selectedWorkspaceId);
   }, [issuesPinned, selectedWorkspaceId, currentRowId]);
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
       WorkSwitcher2,
       {
         list,
@@ -7256,7 +7274,7 @@ function SwitcherSection(props) {
         t: props.t
       }
     ),
-    appearanceRequest !== null && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    appearanceRequest !== null && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
       SessionAppearanceEditor2,
       {
         request: appearanceRequest,
@@ -7268,7 +7286,7 @@ function SwitcherSection(props) {
     ),
     wsAppearance !== null && (() => {
       const target = workspaces.find((workspace) => workspace.workspaceId === wsAppearance.workspaceId);
-      return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
         WorkspaceAppearanceEditor,
         {
           request: wsAppearance,
@@ -7420,8 +7438,8 @@ function apply(ctx) {
   const sidebarRightTabs = ctx.get("sidebarRightTabs");
   const SWITCHER_NS = "workspace-switcher";
   const SWITCHER_TEXTS = {
-    zh: { noLabel: "\u65E0\u6807\u7B7E", pinIssuesOn: "\u53D6\u6D88\u56FA\u5B9A\u53F3\u4FA7 GitHub \u9762\u677F", pinIssuesOff: "\u56FA\u5B9A\u53F3\u4FA7 GitHub \u9762\u677F", allSessions: "\u5168\u90E8\u4F1A\u8BDD" },
-    en: { noLabel: "No label", pinIssuesOn: "Unpin the GitHub panel", pinIssuesOff: "Pin the GitHub panel", allSessions: "All sessions" },
+    zh: { noLabel: "\u65E0\u6807\u7B7E", pinIssuesOn: "\u53D6\u6D88\u56FA\u5B9A\u53F3\u4FA7 Issues", pinIssuesOff: "\u56FA\u5B9A\u53F3\u4FA7 Issues", allSessions: "\u5168\u90E8\u4F1A\u8BDD" },
+    en: { noLabel: "No label", pinIssuesOn: "Unpin the Issues panel", pinIssuesOff: "Pin the Issues panel", allSessions: "All sessions" },
     ja: { noLabel: "\u30E9\u30D9\u30EB\u306A\u3057", pinIssuesOn: "Issues \u30D1\u30CD\u30EB\u306E\u56FA\u5B9A\u3092\u89E3\u9664", pinIssuesOff: "Issues \u30D1\u30CD\u30EB\u3092\u56FA\u5B9A", allSessions: "\u3059\u3079\u3066\u306E\u30BB\u30C3\u30B7\u30E7\u30F3" },
     es: { noLabel: "Sin etiqueta", pinIssuesOn: "Desfijar el panel Issues", pinIssuesOff: "Fijar el panel Issues", allSessions: "Todas las sesiones" },
     fr: { noLabel: "Sans \xE9tiquette", pinIssuesOn: "D\xE9tacher le panneau Issues", pinIssuesOff: "\xC9pingler le panneau Issues", allSessions: "Toutes les sessions" },

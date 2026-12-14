@@ -5,6 +5,7 @@
 import type { SidebarRightTabDefinition } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
 import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import { GithubIcon } from './GithubIcon.tsx'
 
 /** The tab kind this package owns. */
 export const ISSUES_KIND = 'workspace-issues'
@@ -38,6 +39,7 @@ export function issuesDefinition(t: TranslateNS<'workspace'>): SidebarRightTabDe
     guide: [{
       id: 'workspace-issues',
       order: 40,
+      icon: GithubIcon,
       title: () => t('section.issues'),
       description: () => t('issues.guide.description'),
     }],
