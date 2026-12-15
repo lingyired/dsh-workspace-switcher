@@ -1506,6 +1506,7 @@ var classMap = {
     "issuePrefix": "ws_66cb44",
     "tinted": "ws_1f2017",
     "appearanceGlyph": "ws_1b7e31",
+    "statusBadge": "ws_f4b49f",
     "runningSpinner": "ws_ee068c"
   },
   "SessionAppearanceEditor": {
@@ -2503,12 +2504,23 @@ function injectStyles() {
 }
 
 .ws_1b7e31 {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 16px;
   height: 16px;
   font-size: 13px;
   line-height: 1;
+}
+
+/* Status dot riding a custom glyph's corner: the glyph no longer hides it. */
+.ws_f4b49f {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  display: inline-flex;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-layer-1);
 }
 
 /* Animated ring shown before a running Session's title, replacing the static status dot. */
@@ -4501,7 +4513,10 @@ function SessionNodeItem({
           {
             className: Rows_default.slot,
             "data-leading": appearance?.icon !== void 0 || showStatus ? "filled" : "slot",
-            children: !row.archived && !row.blank && node.running ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.runningSpinner, role: "img", "aria-label": t("status.running") }) : !row.archived && !row.blank && node.pendingInteraction !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionStatusDots, { statuses }) : appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.appearanceGlyph, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AppearanceGlyph2, { icon: appearance.icon }) }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
+            children: !row.archived && !row.blank && node.running ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.runningSpinner, role: "img", "aria-label": t("status.running") }) : appearance?.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: Rows_default.appearanceGlyph, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AppearanceGlyph2, { icon: appearance.icon }),
+              !row.archived && !row.blank && showStatus && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: Rows_default.statusBadge, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_client2.StateDot, { state: primaryStatus.state, size: 8 }) })
+            ] }) : !row.archived && !row.blank && (showStatus ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionStatusDots, { statuses }) : renderSlot("sidebar.session.row.leading", { sessionId: node.id }))
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(

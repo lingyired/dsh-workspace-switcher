@@ -525,12 +525,23 @@
 }
 
 .appearanceGlyph {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 16px;
   height: 16px;
   font-size: 13px;
   line-height: 1;
+}
+
+/* Status dot riding a custom glyph's corner: the glyph no longer hides it. */
+.statusBadge {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  display: inline-flex;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-layer-1);
 }
 
 /* Animated ring shown before a running Session's title, replacing the static status dot. */

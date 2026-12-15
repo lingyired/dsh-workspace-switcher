@@ -653,27 +653,31 @@ export function SessionNodeItem({
           drag.drop(rowHalf(e))
         }}
     >
-      {/* Pending interaction and own or descendant activity outrank the
-          unread reminder, which returns after activity stops
-          and clears after the visible content is acknowledged. Archived rows keep the slot
-          blank — the grayed row carries the archived look — and their live
-          status stays on the hover card only. */}
+      {/* Live activity outranks a custom glyph: a running Session shows the
+          animated spinner. Otherwise a custom glyph keeps the status legible as
+          a corner dot (unread completion, pending interaction), and without a
+          glyph the dot takes the whole slot. Archived rows keep the slot blank
+          — the grayed row carries the archived look. */}
       <span
         className={css.slot}
         data-leading={appearance?.icon !== undefined || showStatus ? 'filled' : 'slot'}
       >
-        {/* Live activity outranks a custom glyph: a running Session shows the
-            animated spinner (covering the icon), a waiting one its status dot,
-            and the icon returns once the Session settles. */}
         {!row.archived && !row.blank && node.running
           ? <span className={css.runningSpinner} role="img" aria-label={t('status.running')} />
-          : !row.archived && !row.blank && node.pendingInteraction !== undefined
-            ? <SessionStatusDots statuses={statuses} />
-            : appearance?.icon !== undefined
-              ? <span className={css.appearanceGlyph}><AppearanceGlyph icon={appearance.icon} /></span>
-              : !row.archived && !row.blank && (showStatus
-                ? <SessionStatusDots statuses={statuses} />
-                : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
+          : appearance?.icon !== undefined
+            ? (
+              <span className={css.appearanceGlyph}>
+                <AppearanceGlyph icon={appearance.icon} />
+                {!row.archived && !row.blank && showStatus && (
+                  <span className={css.statusBadge}>
+                    <StateDot state={primaryStatus.state} size={8} />
+                  </span>
+                )}
+              </span>
+            )
+            : !row.archived && !row.blank && (showStatus
+              ? <SessionStatusDots statuses={statuses} />
+              : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
       </span>
       <MarqueeText
         ref={titleRef}
